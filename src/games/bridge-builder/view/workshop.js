@@ -24,7 +24,7 @@ export async function mountWorkshop(G) {
   const s = G.session; const f = s.free; const { W, H } = G; const portrait = H > W * 1.05;
   const pz = workshopPuzzle({ width: f.width, creek: f.creek, who: f.who });
   const members = toM(cleanMembers(pz, f.draft));
-  const reserve = portrait ? { top: 70, bottom: 170 } : { left: 96, right: 96, bottom: 70 };
+  const reserve = portrait ? { top: 70, bottom: W < 520 ? 250 : 262 } : { left: 96, right: 96, bottom: 70 };
   let replaceMode = false; let passedKey = '';
   const keyOf = (ms) => fromM(ms).map((m) => m.join(':')).sort().join(',');
   const b = await mountBoard(G, {
@@ -48,11 +48,10 @@ export async function mountWorkshop(G) {
     if (f.shelf.length < 12) { f.shelf.push(newItem()); G.wsNote = 'Your bridge is on the shelf.'; } else { f.lastDraft = { width: f.width, creek: f.creek, who: f.who, members: fromM(ms) }; G.wsNote = 'Your bridge is put aside. Tap Bring back.'; }
   }
   // width and creek
-  const col = h('div', 'ws-controls', ui); col.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;top:${G.inset.top + (W < 520 ? 124 : 96)}px;display:flex;gap:${W < 520 ? 10 : 18}px;align-items:flex-start;justify-content:center` : `position:absolute;left:${G.inset.left + 18}px;top:${G.inset.top + 118}px;display:flex;flex-direction:column;gap:30px;align-items:center;width:72px`; col.classList.add('ws-small-labels');
+  const col = h('div', 'ws-controls', ui); col.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;top:${G.inset.top + (W < 520 ? 124 : 96)}px;display:flex;gap:${W < 520 ? 10 : 18}px;align-items:flex-start;justify-content:center` : `position:absolute;left:${G.inset.left + 18}px;top:${G.inset.top + 118}px;display:flex;flex-direction:column;gap:44px;align-items:center;width:72px`; col.classList.add('ws-small-labels');
   const wrap = (el) => { const w = h('div', '', col); w.style.cssText = 'position:relative;width:64px;height:64px;pointer-events:none'; el.style.position = 'absolute'; el.style.left = '0'; el.style.top = '0'; w.appendChild(el); return w; };
   wrap(mk({ name: 'narrower', label: UI.narrower, icon: 'minus', tone: 'cel', size: 64, onPress: () => { if (f.width > 4) { change({ width: f.width - 1 }); restart(); } } }));
-  const stones = h('div', 'stones', col); stones.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;width:64px;justify-content:center;margin:-8px 0;pointer-events:none'; stones.setAttribute('aria-label', `${f.width} ken wide`);
-  for (let i = 0; i < f.width; i++) { const st = h('span', '', stones); st.style.cssText = `width:12px;height:10px;border-radius:5px 5px 2px 2px;background:${PAL.stone};border:2px solid ${PAL.key}`; }
+  const stones = h('div', 'stones', col); stones.style.cssText = `width:64px;text-align:center;margin:-4px 0;pointer-events:none;font-family:'Shippori Mincho',serif;font-weight:700;font-size:20px;line-height:1.1;color:${PAL.paper};-webkit-text-stroke:4px ${PAL.key};paint-order:stroke fill`; stones.textContent = `${f.width} ken`; stones.setAttribute('aria-label', `${f.width} ken wide`);
   wrap(mk({ name: 'wider', label: UI.wider, icon: 'plus', tone: 'cel', size: 64, onPress: () => { if (f.width < 8) { change({ width: f.width + 1 }); restart(); } } }));
   const cb = wrap(mk({ name: 'shallow', label: UI.shallow, icon: 'rib', tone: f.creek === 'shallow' ? 'ver' : 'cel', size: 64, onPress: () => { change({ creek: 'shallow' }); restart(); } }));
   wrap(mk({ name: 'gorge', label: UI.gorge, icon: 'arch', tone: f.creek === 'gorge' ? 'ver' : 'cel', size: 64, onPress: () => { change({ creek: 'gorge' }); restart(); } })); void cb;

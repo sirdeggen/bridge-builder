@@ -180,7 +180,7 @@ export function sagi(pose = {}) {
 <g transform="translate(${r1(head.x)} ${r1(head.y)})"><path d="M-6 -4Q-26 -12 -34 4Q-22 2 -14 4Q-24 8 -28 16Q-14 10 -8 8Z" fill="${PAL.paper}" ${st(2)}/>
 <circle r="13" fill="#C6D3CC" ${st()}/><path d="M-8 -4Q0 -10 12 -4" stroke="${PAL.indigo}" stroke-width="5" fill="none" stroke-linecap="round"/>
 <path d="M10 -3L${46} ${r1(-2 + open * -0.3)}L12 ${r1(3 - open * 0.2)}Z" fill="${PAL.cedar}" ${st(2.4)}/><path d="M12 ${r1(5)}L${42} ${r1(8 + open)}L10 8Z" fill="${PAL.cedarShade}" ${st(2.4)}/>
-<circle cx="4" cy="-1" r="2.6" fill="${K}"/><circle cx="4" cy="-1" r="9" fill="none" stroke="${K}" stroke-width="2"/><circle cx="14" cy="-1" r="0" fill="none"/><path d="M13 -1H-6" stroke="${K}" stroke-width="1.6"/></g>
+<circle cx="4" cy="-1" r="6.4" fill="#FBF7EA" stroke="${K}" stroke-width="2"/><circle cx="5" cy="-0.5" r="3.6" fill="#E3A52E"/><circle cx="5.4" cy="-0.5" r="2.1" fill="${K}"/><circle cx="6.4" cy="-1.8" r="1.1" fill="#FBF7EA"/><path d="M-2 -6.6Q4 -11 10 -6.6" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M13 3Q26 6 41 6.4" stroke="${K}" stroke-width="1.6" fill="none" opacity=".6"/><ellipse cx="-1" cy="5.4" rx="3" ry="2" fill="#F2B8A6" opacity=".7"/></g>
 <path d="M14 -112L36 -108L33 -80L12 -84Z" fill="${PAL.cedar}" ${st(2.4)}/><path d="M18 -100q5 4 10 0M18 -92q5 4 10 0" stroke="${PAL.cedarShade}" stroke-width="1.6" fill="none"/><path d="M16 -111Q4 -122 -4 -118" stroke="${K}" stroke-width="2" fill="none"/></g></g>`;
 }
 

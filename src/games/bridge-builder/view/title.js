@@ -50,7 +50,7 @@ export async function mountTitle(G, { afterReset = false } = {}) {
     cell.style.cssText = `position:absolute;left:${16 + c * cellW}px;top:${14 + r * cellH}px;width:${cellW}px;height:${cellH}px;display:flex;flex-direction:column;align-items:center;pointer-events:auto`;
     const size = it.seal.size; const b = seal({ ...it.seal, aria: it.seal.aria }); b.style.position = 'relative'; b.style.marginTop = `${(84 - size) / 2}px`; cell.appendChild(b);
   });
-  if (whereTxt) { const wh = h('div', 'where', tray); wh.textContent = whereTxt; wh.style.cssText = `position:absolute;left:12px;right:12px;bottom:6px;height:${subH}px;display:flex;align-items:center;justify-content:center;font-family:Andika,sans-serif;font-size:${phone ? 16 : 18}px;color:${PAL.paper};opacity:.92;white-space:nowrap`; }
+  if (whereTxt) { const wh = h('div', 'where', tray); wh.textContent = whereTxt; wh.style.cssText = `position:absolute;left:12px;right:12px;bottom:6px;height:${subH}px;display:flex;align-items:center;justify-content:center;font-family:Andika,sans-serif;font-size:${phone ? 16 : 18}px;font-weight:700;color:${PAL.key};white-space:nowrap`; }
   const setSound = (on) => { G.setSetting('sound', on); G.setSetting('voice', on); };
   const mkSound = () => { const on = s.settings.sound !== false; const b = seal({ name: 'sound', aria: on ? 'Sound on. Tap to mute sound and voice.' : 'Sound off. Tap to turn sound and voice on.', icon: on ? 'speaker' : 'mute', tone: 'indigo', size: 64, noLabel: true, onPress: () => { setSound(s.settings.sound === false); b.replaceWith(mkSound()); } }); b.style.right = `${G.inset.right + 10}px`; b.style.top = `${G.inset.top + 8}px`; b.style.pointerEvents = 'auto'; return b; };
   ui.appendChild(mkSound());

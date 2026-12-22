@@ -26,11 +26,12 @@ ${word(title[0], ty1)}${word(title[1], ty2)}
 <rect x="${-hw - 22}" y="-9" width="${w + 44}" height="17" rx="8.5" fill="${PAL.bamboo}" stroke="${K}" stroke-width="3.4"/><path d="M${-hw + 24} -9V8M${hw - 24} -9V8M0 -9V8" stroke="${K}" stroke-width="2.2" opacity=".7"/><path d="M${-hw - 18} -3H${hw + 18}" stroke="${PAL.paper}" stroke-width="2" opacity=".45"/>`;
 }
 
-/** The dark lacquer strip the buttons sit on: indigo with a cream trim and a row of small waves. Size w by h. */
+/** The plank the buttons sit on: pale cedar with long grain, a rope along the edge and a vermilion hanko in the corner. Size w by h. */
 export function trayStrip(w, h) {
-  let wv = ''; for (let x = 14; x < w - 8; x += 22) wv += `<path d="M${x - 9} ${h - 7}Q${x} ${h - 19} ${x + 9} ${h - 7}" fill="none" stroke="${PAL.pale}" stroke-width="1.5" opacity=".28"/>`;
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="position:absolute;left:0;top:0"><defs><linearGradient id="trayg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26357A"/><stop offset="1" stop-color="#121B47"/></linearGradient></defs>
-<rect x="5" y="6" width="${w - 6}" height="${h - 6}" rx="16" fill="${PAL.key}" opacity=".4"/><rect x="2" y="2" width="${w - 6}" height="${h - 6}" rx="16" fill="url(#trayg)" stroke="${PAL.key}" stroke-width="3.4"/>
-<rect x="8" y="8" width="${w - 18}" height="${h - 18}" rx="11" fill="none" stroke="${PAL.paper}" stroke-width="1.6" opacity=".55"/>${wv}
-</svg>`;
+  let grain = ''; for (let y = 14; y < h - 10; y += 7 + ((y * 7) % 6)) { const a = 1.2 + ((y * 13) % 5); grain += `<path d="M10 ${y}Q${w * 0.3} ${y + a} ${w * 0.55} ${y - a * 0.6}T${w - 10} ${y + a * 0.5}" fill="none" stroke="${y % 3 ? PAL.cedarShade : PAL.paper}" stroke-width="${y % 3 ? 1.3 : 1.8}" opacity="${y % 3 ? 0.5 : 0.35}" stroke-linecap="round"/>`; }
+  let knots = ''; for (const [kx, ky] of [[0.18, 0.6], [0.7, 0.3]]) for (let r = 1; r <= 3; r++) knots += `<ellipse cx="${w * kx}" cy="${h * ky}" rx="${9 * r}" ry="${3.2 * r}" fill="none" stroke="${PAL.cedarShade}" stroke-width="1.2" opacity=".5"/>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="trayg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBCB92"/><stop offset="1" stop-color="#C79B5C"/></linearGradient></defs>
+<rect x="5" y="7" width="${w - 6}" height="${h - 6}" rx="8" fill="${PAL.key}" opacity=".4"/><rect x="2" y="2" width="${w - 6}" height="${h - 6}" rx="8" fill="url(#trayg)" stroke="${PAL.key}" stroke-width="3.6"/>${grain}${knots}
+<rect x="9" y="9" width="${w - 20}" height="${h - 20}" rx="5" fill="none" stroke="${PAL.key}" stroke-width="2.4" opacity=".55"/><rect x="9" y="9" width="${w - 20}" height="${h - 20}" rx="5" fill="none" stroke="${PAL.straw}" stroke-width="5" stroke-dasharray="7 3" opacity=".9"/>
+<g transform="translate(${w - 26} 22) rotate(6)"><rect x="-16" y="-16" width="32" height="32" fill="${PAL.ver}" stroke="${PAL.key}" stroke-width="2.6"/><path d="M-10 8Q0 -10 10 8" fill="none" stroke="${PAL.paper}" stroke-width="3.4" stroke-linecap="round"/></g></svg>`;
 }
