@@ -12,7 +12,11 @@ const flatSky = (colour) => (ctx, w, h) => { ctx.fillStyle = colour; ctx.fillRec
 
 /** One shared grain-and-mottle overlay per size. */
 export function paperLayer(W, H) {
-  return bake('paper', W, H, `<rect width="${W}" height="${H}" filter="url(#paper)" opacity=".85"/><rect width="${W}" height="${H}" filter="url(#mott)" opacity=".5"/>`);
+  // washi fibres (short pale and tan hairs) and the odd chip where the block did not take the ink
+  const R = rng(W * 7 + H); let fib = ''; const n = Math.round(W * H / 2600);
+  for (let i = 0; i < n; i++) { const x = R() * W; const y = R() * H; const l = 7 + R() * 20; const a = R() * 6.28; const dx = Math.cos(a) * l; const dy = Math.sin(a) * l; fib += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}q${(dx / 2 + R() * 6 - 3).toFixed(1)} ${(dy / 2 + R() * 6 - 3).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)}" stroke="${R() > 0.45 ? '#FFF6E2' : '#8A6A46'}" stroke-width="${(0.6 + R() * 0.6).toFixed(1)}" fill="none" opacity="${(0.16 + R() * 0.2).toFixed(2)}" stroke-linecap="round"/>`; }
+  for (let i = 0; i < n / 14; i++) { const x = R() * W; const y = R() * H; fib += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}l${(2 + R() * 4).toFixed(1)} ${(R() * 3).toFixed(1)}l${(R() * 3).toFixed(1)} ${(2 + R() * 3).toFixed(1)}l${(-2 - R() * 3).toFixed(1)} 1Z" fill="#F4EEDC" opacity="${(0.35 + R() * 0.3).toFixed(2)}"/>`; }
+  return bake('paper', W, H, `<rect width="${W}" height="${H}" filter="url(#paper)" opacity=".85"/><rect width="${W}" height="${H}" filter="url(#mott)" opacity=".5"/>${fib}`);
 }
 
 /**
