@@ -119,7 +119,7 @@ export async function mountMap(G, o = {}) {
 
   // chapter rail: one lantern seal per reached chapter
   const rail = h('div', 'rail', ui); rail.style.cssText = portrait ? `position:absolute;right:${G.inset.right + 8}px;top:${G.inset.top + 92}px;display:flex;flex-direction:column;gap:14px` : `position:absolute;left:0;right:0;top:${G.inset.top + 8}px;display:flex;gap:12px;justify-content:center`;
-  if (mode === 'visit') panels.forEach((c) => { const b = seal({ name: `chapter:${c}`, aria: `Chapter ${c}, ${CHAPTERS[c].name}`, icon: 'lantern', tone: 'indigo', size: 64, noLabel: true, onPress: () => { G.sound.cue('chime'); leaveZoom(); tweenTo(Math.max(0, Math.min(maxScroll(), rod + (c - 1) * (axis === 'x' ? pw : ph) - (axis === 'x' ? 0 : (H - ph) / 2))), 520); } }); b.style.position = 'relative'; b.style.pointerEvents = 'auto'; const n = h('span', 'num', b); n.textContent = String(c); n.style.cssText = 'position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 17px "Shippori Mincho",serif;color:#F4EEDC;-webkit-text-stroke:3px #0B1430;paint-order:stroke fill;pointer-events:none'; rail.appendChild(b); });
+  if (mode === 'visit' && !o.focus) panels.forEach((c) => { const b = seal({ name: `chapter:${c}`, aria: `Chapter ${c}, ${CHAPTERS[c].name}`, icon: 'lantern', tone: 'indigo', size: 64, noLabel: true, onPress: () => { G.sound.cue('chime'); leaveZoom(); tweenTo(Math.max(0, Math.min(maxScroll(), rod + (c - 1) * (axis === 'x' ? pw : ph) - (axis === 'x' ? 0 : (H - ph) / 2))), 520); } }); b.style.position = 'relative'; b.style.pointerEvents = 'auto'; const n = h('span', 'num', b); n.textContent = String(c); n.style.cssText = 'position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 17px "Shippori Mincho",serif;color:#F4EEDC;-webkit-text-stroke:3px #0B1430;paint-order:stroke fill;pointer-events:none'; rail.appendChild(b); });
 
   // word seals along the margin
   const words = h('div', 'words', ui); words.style.cssText = `position:absolute;left:${G.inset.left + 10}px;right:${G.inset.right + 10}px;bottom:${G.inset.bottom + 8}px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none;padding:8px 6px;`;
@@ -163,7 +163,7 @@ export async function mountMap(G, o = {}) {
   }
   let visiting = null; let walkT = -1; let poke0 = null;
   if (mode === 'visit' && o.from === 'board') { /* back to the board with the Home seal and the scroll's own top bar only */ }
-  if (o.from) { const bk = seal({ name: 'close', label: UI.back, icon: 'back', tone: 'cel', size: 72, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.leaveReplay(); else G.openTitle(); } }); bk.style.cssText += `;right:${G.inset.right + 14}px;top:${G.inset.top + 8}px;pointer-events:auto`; if (portrait) bk.style.top = `${G.inset.top + 8}px`; ui.appendChild(bk); }
+  if (o.from) { const bk = seal({ name: 'close', label: UI.back, icon: 'back', tone: 'cel', size: 72, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.leaveReplay(); else if (o.from === 'scroll') G.openScroll(o.back || {}); else G.openTitle(); } }); bk.style.cssText += `;right:${G.inset.right + 14}px;top:${G.inset.top + 8}px;pointer-events:auto`; if (portrait) bk.style.top = `${G.inset.top + 8}px`; ui.appendChild(bk); }
   if (mode === 'ending') { const dn = h('div', 'done-seal', ui); dn.innerHTML = '<svg viewBox="-50 -50 100 100" width="100" height="100" aria-hidden="true"><rect x="-38" y="-38" width="76" height="76" fill="#D9432A" stroke="#0B1430" stroke-width="4" transform="rotate(3)"/><path d="M-26 22Q0 -24 26 22" fill="none" stroke="#F4EEDC" stroke-width="6" stroke-linecap="round" transform="rotate(3)"/><text y="-16" text-anchor="middle" font-family="Shippori Mincho" font-weight="700" font-size="20" fill="#F4EEDC" transform="rotate(3)">done</text></svg>'; dn.style.cssText = `position:absolute;right:${G.inset.right + 18}px;top:${G.inset.top + 18}px;opacity:0;transform:scale(1.5) rotate(3deg);transition:transform 160ms ease-out, opacity 160ms;pointer-events:none`; setTimeout(() => { dn.style.opacity = '.96'; dn.style.transform = 'scale(1) rotate(3deg)'; G.sound.cue('stamp'); }, 1600); }
   if (mode === 'rest' || mode === 'ending') { const lines = mode === 'rest' ? [...(REST[o.chapter] || []), ...(o.chapter === 5 && s.choices.note && s.choices.note !== 'carried' ? MEND.other : [])] : END; if (lines.length) { let i = 0; const run = () => { const l = lines[i]; say(l.text, l.who === 'N' ? 'N' : 'sagi', l.word); i++; if (i < lines.length) setTimeout(run, 3800); }; setTimeout(run, 700); } }
 
@@ -206,6 +206,7 @@ export async function mountMap(G, o = {}) {
   const order = [...panels].sort((a, b) => Math.abs(a - (o.chapter || reached)) - Math.abs(b - (o.chapter || reached)));
   await bakePanel(order[0]); if (order[1]) await bakePanel(order[1]);
   order.slice(2).forEach((c) => setTimeout(() => bakePanel(c), 60 * c));
+  if (o.focus) { const z0 = zones.find((q) => q.id === o.focus); if (z0) setTimeout(() => openVisit(z0), 120); }
   G.sound.bed(mode === 'ending' ? 'river' : 'river');
 
   let clock = 0;

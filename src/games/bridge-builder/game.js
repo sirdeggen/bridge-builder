@@ -12,6 +12,7 @@ import { mountTitle } from './view/title.js';
 import { mountTalk } from './view/talk.js';
 import { mountChoice } from './view/choice.js';
 import { mountMap } from './view/map.js';
+import { mountScroll } from './view/scroll.js';
 import { mountWorkshop } from './view/workshop.js';
 import { mountMend } from './view/mend.js';
 import { mountPause } from './view/pause.js';
@@ -120,7 +121,8 @@ export function mount(root, api) {
   G.runTalk = (beats, ctx, done) => G.show(() => mountTalk(G, { beats, ctx, done, onIndex: (i) => { if (ctx.stage === 'prologue' || ctx.stage === 'open') { S().at.talk = i; G.persist(); } } }));
   G.openChoice = (which, o) => G.show(() => mountChoice(G, { which, ...o }));
   G.openTitle = (opts = {}) => G.show(() => mountTitle(G, opts));
-  G.openMap = (o = {}) => G.show(() => mountMap(G, { mode: 'visit', ...o }));
+  G.openScroll = (o = {}) => G.show(() => mountScroll(G, o));
+  G.openMap = (o = {}) => ((o.mode || 'visit') === 'visit' && !o.focus ? G.openScroll(o) : G.show(() => mountMap(G, { mode: 'visit', ...o })));
   G.openWorkshop = (from) => { if (from) G.workshopFrom = from; else if (!G.workshopFrom) G.workshopFrom = { kind: 'title' }; return G.show(() => mountWorkshop(G)); };
   G.leaveWorkshop = () => { const f = G.workshopFrom || { kind: 'title' }; G.workshopFrom = null; G.sound.stopBed(); if (f.kind === 'rest') return G.openRest(f.chapter); if (f.kind === 'ending') return G.openEnding(); return G.openTitle(); };
   G.openPause = () => G.show(() => mountPause(G));
