@@ -34,3 +34,9 @@ test('the prologue has 5 panels and the three choices have equal options', () =>
   assert.equal(new Set(PROLOGUE.map((b) => b.panel)).size, 5); assert.deepEqual(Object.keys(CHOICES), ['first', 'note', 'lantern']);
   assert.equal(CHOICES.first.options.length, 2); assert.equal(CHOICES.note.options.length, 3); assert.equal(CHOICES.lantern.options.length, 3);
 });
+
+test('a collapse that sways falls back to the puzzle\'s own sag line, never a line about squares where there is no frame', async () => {
+  const { reasonLine, P } = await import('../src/games/bridge-builder/story.js');
+  assert.equal(reasonLine('the-vine-road', 'sway'), P['the-vine-road'].reasons.sag);
+  assert.match(reasonLine('the-hanging-road', 'sway'), /./);
+});

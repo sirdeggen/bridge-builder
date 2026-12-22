@@ -8,7 +8,8 @@ const snap = (over) => ({ pieces: [], slid: 0, sway: 0, slackNear: false, ...ove
 test('the reason priority of 3.4.1', () => {
   assert.equal(reasonFor({}, { reason: 'gap' }, null), 'gap'); assert.equal(reasonFor({}, { reason: 'steep' }, null), 'steep');
   assert.equal(reasonFor({}, { reason: 'strain' }, snap({ slid: 0.7, sway: 2 })), 'slide');
-  assert.equal(reasonFor({}, { reason: 'strain' }, snap({ sway: 1 })), 'sway');
+  assert.equal(reasonFor({}, { reason: 'strain' }, snap({ sway: 1, pieces: [{ use: 0.2, mode: 'squeeze', kind: 'beam' }] })), 'sway');
+  assert.equal(reasonFor({}, { reason: 'strain' }, snap({ sway: 1, pieces: [{ use: 0.2, mode: 'squeeze', kind: 'plank' }] })), 'sag', 'planks alone cannot lean');
   assert.equal(reasonFor({}, { reason: 'strain' }, snap({ pieces: [{ use: 1.3, mode: 'squeeze', kind: 'beam' }] })), 'squeeze');
   assert.equal(reasonFor({}, { reason: 'strain' }, snap({ pieces: [{ use: 1.3, mode: 'pull', kind: 'rope' }] })), 'pull');
   assert.equal(reasonFor({}, { reason: 'strain' }, snap({ pieces: [{ use: 1.3, mode: 'pull', kind: 'rope' }], slackNear: true })), 'slack');
