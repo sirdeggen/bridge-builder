@@ -50,7 +50,7 @@ export const CEDAR = '#E0BE86';
 export function tint(use, mode, base = CEDAR) {
   if (mode === 'slack' || use < 0.15) return base;
   const t = Math.min(1, (use - 0.15) / 0.85);
-  const stops = mode === 'squeeze' ? ['#F4B08A', '#EE7447'] : ['#7FA7C4', '#1B4F8C']; // squeezed wood goes orange-coral; the lacquer of a finished bridge is the deeper vermilion
+  const stops = mode === 'squeeze' ? ['#F2A28F', '#E5603D'] : ['#7FA7C4', '#1B4F8C']; // squeezed wood goes orange-coral; the lacquer of a finished bridge is the deeper vermilion
   return t < 0.5 ? mixc(base, stops[0], t * 2) : mixc(stops[0], stops[1], (t - 0.5) * 2);
 }
 /** Sideways bow of a squeezed beam, in ken: 0.18 L min(1.4, use). */
