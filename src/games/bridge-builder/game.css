@@ -61,11 +61,13 @@
 .talk-slip { position: absolute; z-index: 8; padding: 22px 22px 12px 22px; color: var(--key); }
 .talk-slip.speech::before { content: ''; position: absolute; left: 36px; bottom: -22px; width: 26px; height: 24px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 30% 100%); }
 .talk-slip .who { font-family: 'Shippori Mincho', serif; color: var(--ver-deep); margin-right: 4px; }
-.opener { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); background-color: var(--paper); border: 3px solid var(--key); padding: 20px 46px 20px; text-align: center; z-index: 7; background-image: linear-gradient(var(--cel) 0 14px, transparent 14px), var(--paper-tex, none); min-width: 340px; box-shadow: 5px 5px 0 rgba(11,20,48,.4); }
-.open-seal { width: 72px; height: 72px; margin: 6px auto 8px; background: var(--ver); border: 3px solid var(--key); color: var(--paper); font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 44px; line-height: 66px; clip-path: polygon(12px 0, calc(100% - 14px) 0, 100% 10px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 10px 100%, 0 calc(100% - 10px), 0 14px); box-shadow: 3px 3px 0 rgba(11,20,48,.35); }
-.open-name { font-size: 54px; line-height: 1.1; }
-.open-place { font-size: 22px; margin-top: 6px; opacity: .85; }
-@media (max-width: 820px) { .open-name { font-size: 42px; } .opener { min-width: 280px; padding: 22px 28px 18px; } }
+.opener { position: absolute; right: max(18px, calc(var(--sar) + 22px)); top: 17%; width: 176px; transform: none; background-color: var(--paper); border: 3px solid var(--key); padding: 20px 10px 34px; text-align: center; z-index: 7; background-image: linear-gradient(90deg, transparent 12px, rgba(11,20,48,.55) 12px 14px, transparent 14px), linear-gradient(var(--cel) 0 12px, transparent 12px), var(--paper-tex, none); box-shadow: 6px 7px 0 rgba(11,20,48,.38); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 50% 100%, 0 calc(100% - 22px)); }
+.opener::before { content: ''; position: absolute; left: 50%; top: -90px; width: 2px; height: 90px; background: var(--key); opacity: .55; }
+.open-seal { width: 62px; height: 62px; margin: 4px auto 10px; background: var(--ver); border: 3px solid var(--key); color: var(--paper); font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 38px; line-height: 56px; transform: rotate(-3deg); box-shadow: 3px 3px 0 rgba(11,20,48,.35); }
+.open-name { font-size: 40px; line-height: 1.12; }
+.open-place { font-size: 17px; margin-top: 10px; padding-top: 8px; border-top: 3px solid var(--ver); opacity: .9; line-height: 1.25; }
+@media (max-width: 820px) { .opener { width: 150px; top: 19%; } .open-name { font-size: 34px; } }
+@media (max-width: 520px) { .opener { width: 128px; top: 22%; padding: 16px 6px 30px; } .open-seal { width: 50px; height: 50px; line-height: 44px; font-size: 30px; } .open-name { font-size: 28px; } .open-place { font-size: 14px; } }
 
 .seal-row > .seal { margin: 0 24px; }
 .slip.caption { color: var(--key); }

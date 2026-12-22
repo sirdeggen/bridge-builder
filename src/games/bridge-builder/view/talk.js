@@ -76,7 +76,7 @@ export async function mountTalk(G, { beats, ctx, done, onIndex }) {
     ui.querySelectorAll('.bubble').forEach((n) => n.remove());
     if (ctx.scene === 'prologue' && key === 'p3') for (const [who, x] of [['luke', 0.34], ['olivia', 0.66]]) { const bb = h('div', 'bubble slip', ui); bb.textContent = 'I hung it first!'; bb.style.cssText += `;position:absolute;left:${W * x}px;top:${(portrait ? H * 0.2 : H * 0.17) + (who === 'olivia' ? 26 : 0)}px;transform:translateX(-50%);font-size:${portrait ? 20 : 22}px;padding:8px 14px;white-space:nowrap;z-index:7`; }
     const isOpener = !!b.opener; opener.classList.toggle('hidden', !isOpener);
-    if (isOpener) { const c = CHAPTERS[b.opener]; opener.innerHTML = `<div class="open-seal">${b.opener}</div><div class="open-name display">${c.name}</div><div class="open-place">${c.place}</div>`; G.sound.cue('breath', b.opener % 2); }
+    if (isOpener) { const c = CHAPTERS[b.opener]; opener.innerHTML = `<div class="open-seal">${b.opener}</div><div class="open-name display">${c.name.split(' ').join('<br>')}</div><div class="open-place">${c.place}</div>`; G.sound.cue('breath', b.opener % 2); }
     live.textContent = b.text; G.speak(b.text, b.who);
     const upcoming = beats.slice(i + 1, i + 3).map((x) => x.text).filter(Boolean); if (upcoming.length) G.prepare(upcoming);
     if (b.word) G.session.words.includes(b.word) || (G.session.words.push(b.word), G.persist());
