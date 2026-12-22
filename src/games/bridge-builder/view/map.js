@@ -10,8 +10,10 @@ import { seal } from '../art/seal.js';
 import { icon } from '../art/icons.js';
 import { PAL } from '../art/palette.js';
 import { svgEl } from '../art/pieces.js';
+import { assemble, solve, pieceUse } from '../truss.js';
+import { exaggeration, poseOf, roadOf, loadsAt, bow as bowOf } from '../verdict.js';
 import { ORDER, chapterPuzzles, puzzleFor, toM, meta as pmeta, hydrate, puzzleById } from '../puzzles.js';
-import { CHAPTERS, UI, WORDS, WORD_ORDER, REST, CHOICES, LANTERN_AFTER, END, P } from '../story.js';
+import { CHAPTERS, UI, WORDS, WORD_ORDER, REST, CHOICES, LANTERN_AFTER, END, P, MEND } from '../story.js';
 import { nextPuzzle, chapterOf } from '../save.js';
 import { h, screenEl, homeSeal, liveRegion } from './ui.js';
 import { ease } from '../../../kit/motion.js';
@@ -23,9 +25,9 @@ export async function mountMap(G, o = {}) {
   const next = nextPuzzle(s.done);
   const reached = mode === 'ending' ? 6 : mode === 'rest' ? o.chapter : (s.started ? Math.max(1, ...s.done.map(chapterOf), next ? chapterOf(next) : 6) : 1);
   const panels = Array.from({ length: reached }, (_, i) => i + 1);
-  const pw = W; const ph = portrait ? Math.round(H * 0.62) : H; const axis = portrait ? 'y' : 'x'; const rod = 26;
+  const pw = W; const ph = portrait ? Math.round(H * 0.7) : H; const axis = portrait ? 'y' : 'x'; const rod = 26;
   const screen = screenEl(`map ${mode}`); const live = liveRegion(screen);
-  const view = h('div', 'viewport', screen); view.style.cssText = 'position:absolute;inset:0;overflow:hidden;background:#0A2742';
+  const view = h('div', 'viewport', screen); view.style.cssText = 'position:absolute;inset:0;overflow:hidden;background-color:#0A2742;background-image:radial-gradient(ellipse at 50% 40%, rgba(45,106,159,.35), transparent 70%), repeating-linear-gradient(45deg, rgba(141,181,209,.07) 0 2px, transparent 2px 14px), repeating-linear-gradient(-45deg, rgba(141,181,209,.07) 0 2px, transparent 2px 14px)';
   const strip = h('div', 'strip', view); strip.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform';
   const lenOf = () => panels.length * (axis === 'x' ? pw : ph) + rod * 2;
   const origin = (i) => (axis === 'x' ? { x: rod + i * pw, y: 0 } : { x: 0, y: rod + i * ph });
@@ -61,14 +63,15 @@ export async function mountMap(G, o = {}) {
     const bridge = (pz.id === 'the-storm' ? s.bridges['the-storm'] : s.bridges[id]); const members = bridge ? toM(bridge) : (pz.solutions[0] || []);
     const map = (x, y) => ({ x: st.ox + x * st.K, y: st.deckY - y * st.K });
     let bandage = null; if (pz.id === 'the-storm') bandage = new Set(members.map((m) => `${m.kind}:${[m.a, m.b].sort().join('|')}`));
-    const g = svgEl('g', {}, svg); paintBridge(g, pz, members, map, Math.max(40, st.K), { lacquer: true, bandage });
+    const g = svgEl('g', {}, svg); const paint = paintBridge(g, pz, members, map, Math.max(40, st.K), { lacquer: true, bandage });
+    const all = [...(pz.fixed || []).map((q) => ({ ...q, fixed: true })), ...members]; const model = assemble(pz, all); const road = roadOf(pz, model, all);
     // a lantern on a post, lit (Olivia's at the note bridge burns low until the note is mended)
     const lx = st.x0 - Math.min(26, st.K * 0.35); const low = id === 'meet-in-the-middle' && s.choices.note === 'carried' && !s.choices.mended;
     const lg = svgEl('g', {}, svg); lg.innerHTML = `<path d="M${lx} ${st.deckY}V${st.deckY - st.K * 0.9}h${st.K * 0.3}" stroke="${PAL.key}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${lx} ${st.deckY}V${st.deckY - st.K * 0.9}h${st.K * 0.3}" stroke="#6b4a2b" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
     const lan = svgEl('g', { transform: `translate(${lx + st.K * 0.3} ${st.deckY - st.K * 0.9 + 22})` }, svg); const r = Math.max(11, st.K * 0.19) * (low ? 0.7 : 1);
     lan.innerHTML = `<circle r="${r * 2.6}" fill="${low ? PAL.pale : PAL.lantern}" opacity="${low ? 0.1 : 0.3}"/>${lanternPaper(0, 0, r, true).replace(PAL.lantern, low ? '#E9E2B5' : PAL.lantern)}`;
     lanterns.push({ el: lan, r, low, ph: Math.random() * 6, base: { x: lx + st.K * 0.3, y: st.deckY - st.K * 0.9 + 22 } });
-    const z = { id, c, x0: st.x0, x1: st.x1, y0: st.deckY - st.K * 3, y1: st.deckY + st.K * 1.6, st, pz, members };
+    const z = { id, c, x0: st.x0, x1: st.x1, y0: st.deckY - st.K * 3, y1: st.deckY + st.K * 1.6, st, pz, members, paint, all, model, road, map, k: exaggeration(pz.sagLimit) };
     zones.push(z);
   }
   function addPeople(c, svg) {
@@ -114,7 +117,7 @@ export async function mountMap(G, o = {}) {
   const words = h('div', 'words', ui); words.style.cssText = `position:absolute;left:${G.inset.left + 10}px;right:${G.inset.right + 10}px;bottom:${G.inset.bottom + 8}px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none;padding:8px 6px;`;
   function drawWords() {
     words.innerHTML = ''; if (mode !== 'visit') return;
-    for (const id of WORD_ORDER.filter((w) => s.words.includes(w))) { const wd = WORDS[id]; const b = seal({ name: `word:${id}`, aria: `${wd.word}. ${wd.text}`, icon: 'arch', tone: 'ver', size: 64, noLabel: true, art: `<text y="9" text-anchor="middle" font-family="Shippori Mincho" font-weight="700" font-size="25" fill="${PAL.paper}" stroke="${PAL.key}" stroke-width="3" paint-order="stroke">${wd.word.slice(0, 2)}</text>`, onPress: () => { G.sound.cue('chime'); say(wd.text, 'sagi'); } }); b.style.position = 'relative'; b.style.pointerEvents = 'auto'; words.appendChild(b); }
+    for (const id of WORD_ORDER.filter((w) => s.words.includes(w))) { const wd = WORDS[id]; const b = seal({ name: `word:${id}`, aria: `${wd.word}. ${wd.text}`, icon: 'arch', tone: 'ver', size: 64, noLabel: true, art: `<text y="9" text-anchor="middle" font-family="Shippori Mincho" font-weight="700" font-size="21" fill="${PAL.paper}" stroke="${PAL.key}" stroke-width="3" paint-order="stroke">${wd.word.slice(0, 3)}</text>`, onPress: () => { G.sound.cue('chime'); say(wd.text, 'sagi'); } }); b.style.position = 'relative'; b.style.pointerEvents = 'auto'; words.appendChild(b); }
   }
   drawWords();
 
@@ -138,7 +141,7 @@ export async function mountMap(G, o = {}) {
   function stay() { if (!rest) return; rest.classList.add('hidden'); caption.classList.add('hidden'); const back = seal({ name: 'back', label: UI.back, icon: 'next', tone: 'cel', size: 72, onPress: () => { back.remove(); rest.classList.remove('hidden'); } }); back.style.cssText += `;right:${G.inset.right + 14}px;bottom:${G.inset.bottom + 44}px;pointer-events:auto`; ui.appendChild(back); }
   // visit mode buttons
   let visitRow = null;
-  function leaveZoom() { if (!zoom) return; zoom = null; visitRow?.remove(); visitRow = null; applyView(); }
+  function leaveZoom() { if (!zoom) return; zoom = null; if (visiting?.walker) { visiting.walker.remove(); visiting.walker = null; } visiting = null; visitRow?.remove(); visitRow = null; applyView(); }
   function openVisit(z) {
     if (zoom) return; const st = z.st; const gw = st.x1 - st.x0; const sc = Math.max(1, Math.min(3.2, (axis === 'x' ? W : W) * 0.8 / gw)); const org = origin(z.c - 1);
     const bx = org.x + (st.x0 + st.x1) / 2; const by = org.y + st.deckY; const tx = W / 2 - sc * bx; const ty = H * (portrait ? 0.42 : 0.5) - sc * by;
@@ -149,25 +152,43 @@ export async function mountMap(G, o = {}) {
     visiting = z; walkT = 0;
     G.sound.cue('chime');
   }
-  let visiting = null; let walkT = -1;
+  let visiting = null; let walkT = -1; let poke0 = null;
   if (mode === 'visit' && o.from === 'board') { /* back to the board with the Home seal and the scroll's own top bar only */ }
   if (o.from) { const bk = seal({ name: 'close', label: UI.back, icon: 'next', tone: 'cel', size: 72, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.playStage(); else G.openTitle(); } }); bk.style.cssText += `;right:${G.inset.right + 14}px;top:${G.inset.top + 8}px;pointer-events:auto`; if (portrait) bk.style.top = `${G.inset.top + 8}px`; ui.appendChild(bk); }
-  if (mode === 'rest' || mode === 'ending') { const lines = mode === 'rest' ? REST[o.chapter] || [] : END; if (lines.length) { let i = 0; const run = () => { const l = lines[i]; say(l.text, l.who === 'N' ? 'N' : 'sagi', l.word); i++; if (i < lines.length) setTimeout(run, 3800); }; setTimeout(run, 700); } }
+  if (mode === 'ending') { const dn = h('div', 'done-seal', ui); dn.innerHTML = '<svg viewBox="-50 -50 100 100" width="100" height="100" aria-hidden="true"><rect x="-38" y="-38" width="76" height="76" fill="#D9432A" stroke="#0B1430" stroke-width="4" transform="rotate(3)"/><path d="M-26 22Q0 -24 26 22" fill="none" stroke="#F4EEDC" stroke-width="6" stroke-linecap="round" transform="rotate(3)"/><text y="-16" text-anchor="middle" font-family="Shippori Mincho" font-weight="700" font-size="20" fill="#F4EEDC" transform="rotate(3)">done</text></svg>'; dn.style.cssText = `position:absolute;right:${G.inset.right + 18}px;top:${G.inset.top + 18}px;opacity:0;transform:scale(1.5) rotate(3deg);transition:transform 160ms ease-out, opacity 160ms;pointer-events:none`; setTimeout(() => { dn.style.opacity = '.96'; dn.style.transform = 'scale(1) rotate(3deg)'; G.sound.cue('stamp'); }, 1600); }
+  if (mode === 'rest' || mode === 'ending') { const lines = mode === 'rest' ? [...(REST[o.chapter] || []), ...(o.chapter === 5 && s.choices.note && s.choices.note !== 'carried' ? MEND.other : [])] : END; if (lines.length) { let i = 0; const run = () => { const l = lines[i]; say(l.text, l.who === 'N' ? 'N' : 'sagi', l.word); i++; if (i < lines.length) setTimeout(run, 3800); }; setTimeout(run, 700); } }
 
+  // ---- the poke (docs/DESIGN.md 3.5) on a bridge she is visiting ----
+  let poking = null;
+  function pokeAt(z, cx, cy) {
+    if (!z.road) return; const org = origin(z.c - 1); const px = (cx - zoom.tx) / zoom.s - org.x; const py = (cy - zoom.ty) / zoom.s - org.y; const { polyline, cum } = z.road; let best = null; let bd = 1e9;
+    const at = (ni) => z.map(z.model.nodes[ni].x, z.model.nodes[ni].y);
+    for (let i = 0; i + 1 < polyline.length; i++) { const a = at(polyline[i]); const b = at(polyline[i + 1]); const dx = b.x - a.x; const dy = b.y - a.y; const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1))); const d = Math.hypot(px - (a.x + dx * t), py - (a.y + dy * t)); if (d < bd) { bd = d; best = cum[i] + (cum[i + 1] - cum[i]) * t; } }
+    if (bd > z.st.K * 1.4) return; const loads = loadsAt(z.road, [{ dx: 0, w: z.pz.train[0].w }], best); const res = solve(z.model, loads); const uses = z.model.pieces.map((q) => pieceUse(z.model, res, q));
+    poking = { z, u: Array.from(res.u), uses }; drawPoke(z, 1);
+  }
+  function drawPoke(z, mix) {
+    const u = poking.u.map((v) => v * mix); const uses = poking.uses.map((q) => ({ ...q, use: q.use * mix })); const pose = poseOf(z.pz, z.model, u, uses, z.k);
+    pose.pieces.forEach((p, i) => { const it = z.paint.items.find((e) => e.key === `${z.all[i].kind}:${[z.all[i].a, z.all[i].b].sort().join('|')}`); if (!it) return; const A = z.map(p.a.x, p.a.y); const B = z.map(p.b.x, p.b.y); const Mid = p.mid ? z.map(p.mid.x, p.mid.y) : null; const L = Math.hypot(p.b.x - p.a.x, p.b.y - p.a.y); it.view.set({ a: A, b: B, mid: Mid, use: p.use, mode: p.mode, slack: p.slack }, { K: Math.max(40, z.st.K), bow: bowOf(L, p.use, p.mode) * z.st.K, lacquer: mix < 0.05, fixed: false }); });
+  }
+  function endPokeMap() { const p = poking; poking = null; if (!p) return; const t0 = performance.now(); const z = p.z; const step = () => { const f = 1 - Math.min(1, (performance.now() - t0) / 320); poking = p; drawPoke(z, ease.smooth(f)); poking = null; if (f > 0) requestAnimationFrame(step); }; step(); }
   // ---- input: drag to pan with momentum; tap a bridge to visit it ----
-  view.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, scroll, t: performance.now(), moved: false, id: e.pointerId, ox: zoom ? zoom.tx : 0, oy: zoom ? zoom.ty : 0 }; vel = 0; anim = null; try { view.setPointerCapture(e.pointerId); } catch { /* mouse */ } });
+  view.addEventListener('pointerdown', (e) => { if (zoom && visiting && !anim) { const z0 = hitZone(e.clientX, e.clientY, true); if (z0 && z0 === visiting) { poke0 = { id: e.pointerId, z: z0 }; try { view.setPointerCapture(e.pointerId); } catch { /* mouse */ } pokeAt(z0, e.clientX, e.clientY); return; } } drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, scroll, t: performance.now(), moved: false, id: e.pointerId, ox: zoom ? zoom.tx : 0, oy: zoom ? zoom.ty : 0 }; vel = 0; anim = null; try { view.setPointerCapture(e.pointerId); } catch { /* mouse */ } });
   view.addEventListener('pointermove', (e) => {
+    if (poke0 && poke0.id === e.pointerId) { pokeAt(poke0.z, e.clientX, e.clientY); return; }
     if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.sx; const dy = e.clientY - drag.sy; if (Math.hypot(dx, dy) > 8) drag.moved = true; if (!drag.moved) return;
     if (zoom) { zoom.tx = drag.ox + dx; zoom.ty = drag.oy + dy; applyView(); return; }
     const d = axis === 'x' ? dx : dy; const prev = scroll; scroll = Math.max(-40, Math.min(maxScroll() + 40, drag.scroll - d)); vel = scroll - prev; applyView();
   });
   const up = (e) => {
+    if (poke0 && poke0.id === e.pointerId) { poke0 = null; endPokeMap(); return; }
     if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null;
     if (!d.moved && !zoom) { const hit = hitZone(e.clientX, e.clientY); if (hit && mode === 'visit') openVisit(hit); else if (hit && mode !== 'visit') { /* resting: a tap just looks */ } return; }
     if (!zoom) { if (scroll < 0 || scroll > maxScroll()) tweenTo(Math.max(0, Math.min(maxScroll(), scroll)), 240); else { const target2 = Math.max(0, Math.min(maxScroll(), scroll + vel * 8)); tweenTo(target2, 300, settle); } }
   };
   view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
-  function hitZone(cx, cy) {
+  function hitZone(cx, cy, zoomed = false) {
+    if (zoomed && zoom) { for (const z of zones) { const org = origin(z.c - 1); const lx = (cx - zoom.tx) / zoom.s - org.x; const ly = (cy - zoom.ty) / zoom.s - org.y; if (lx >= z.x0 - 10 && lx <= z.x1 + 10 && ly >= z.y0 && ly <= z.y1) return z; } return null; }
     for (const z of zones) { const org = origin(z.c - 1); const lx = cx + (axis === 'x' ? scroll : 0) - org.x; const ly = cy + (axis === 'y' ? scroll : 0) - org.y; if (lx >= z.x0 - 10 && lx <= z.x1 + 10 && ly >= z.y0 && ly <= z.y1) return z; }
     return null;
   }

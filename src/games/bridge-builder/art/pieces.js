@@ -55,7 +55,7 @@ export function makePiece(kind, key, parent) {
 
   function set(pose, o = {}) {
     // pose: { a, b, mid, use, mode } in screen px; o: { K, lacquer, bow (px), limp, lift, fixed, ghostOnly, tremble }
-    const K = o.K || 106; const w = thickness(kind, K) * (pose.slack ? 0.8 : 1);
+    const K = o.K || 106; const w = thickness(kind, K) * (o.thin || 1) * (pose.slack ? 0.8 : 1);
     const pts = centreline(pose.a, pose.b, { mid: pose.mid, bow: o.bow || 0, limp: pose.slack ? 0.1 : 0 }, 10);
     const lift = o.lift || 0; const sh = o.tremble ? (Math.random() - 0.5) * 2 : 0;
     const P = pts.map((p) => ({ x: p.x + sh, y: p.y - lift }));

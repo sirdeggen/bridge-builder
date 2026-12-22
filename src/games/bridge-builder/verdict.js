@@ -11,7 +11,7 @@ export function reasonFor(pz, res, snap) {
   if (res.reason === 'steep') return 'steep';
   if (!snap) return res.reason === 'strain' ? 'squeeze' : 'sag';
   const { pieces, slid, sway, slackNear } = snap;
-  if (slid > 0.5) return 'slide';
+  if (slid > 0.15) return 'slide';
   if (sway > 0.8) return 'sway';
   const worst = pieces.reduce((w, p) => (p.use > (w?.use ?? -1) ? p : w), null);
   if (worst && worst.use > 1) {

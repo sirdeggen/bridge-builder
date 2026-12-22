@@ -35,7 +35,7 @@ export async function mountWorkshop(G) {
   const mk = (o) => { const e = seal(o); e.style.pointerEvents = 'auto'; return e; };
   const restart = () => { G.persist(); G.openWorkshop(); };
   // width and creek
-  const col = h('div', 'ws-controls', ui); col.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;top:${G.inset.top + 92}px;display:flex;gap:18px;align-items:flex-start;justify-content:center` : `position:absolute;left:${G.inset.left + 8}px;top:${G.inset.top + 98}px;display:flex;flex-direction:column;gap:30px;align-items:center;width:72px`;
+  const col = h('div', 'ws-controls', ui); col.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;top:${G.inset.top + 92}px;display:flex;gap:18px;align-items:flex-start;justify-content:center` : `position:absolute;left:${G.inset.left + 8}px;top:${G.inset.top + 122}px;display:flex;flex-direction:column;gap:30px;align-items:center;width:72px`;
   const wrap = (el) => { const w = h('div', '', col); w.style.cssText = 'position:relative;width:64px;height:64px;pointer-events:none'; el.style.position = 'absolute'; el.style.left = '0'; el.style.top = '0'; w.appendChild(el); return w; };
   wrap(mk({ name: 'narrower', label: UI.narrower, icon: 'minus', tone: 'cel', size: 64, onPress: () => { if (f.width > 4) { f.width--; restart(); } } }));
   const stones = h('div', 'stones', col); stones.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;width:64px;justify-content:center;margin:-8px 0;pointer-events:none'; stones.setAttribute('aria-label', `${f.width} ken wide`);
@@ -44,7 +44,7 @@ export async function mountWorkshop(G) {
   const cb = wrap(mk({ name: 'shallow', label: UI.shallow, icon: 'rib', tone: f.creek === 'shallow' ? 'ver' : 'cel', size: 64, onPress: () => { f.creek = 'shallow'; restart(); } }));
   wrap(mk({ name: 'gorge', label: UI.gorge, icon: 'arch', tone: f.creek === 'gorge' ? 'ver' : 'cel', size: 64, onPress: () => { f.creek = 'gorge'; restart(); } })); void cb;
   // the travellers
-  const tr = h('div', 'ws-trav', ui); tr.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;bottom:${190 + G.inset.bottom + 12 + 74}px;display:flex;gap:10px;justify-content:center` : `position:absolute;right:${G.inset.right + 8}px;top:${G.inset.top + 90}px;display:flex;flex-direction:column;gap:12px;align-items:center;width:72px`;
+  const tr = h('div', 'ws-trav', ui); tr.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;bottom:${190 + G.inset.bottom + 12 + 74}px;display:flex;gap:10px;justify-content:center` : `position:absolute;right:${G.inset.right + 8}px;top:${G.inset.top + 126}px;display:flex;flex-direction:column;gap:10px;align-items:center;width:72px`;
   for (const who of WHO_LIST) { const e = mk({ name: `who:${who}`, aria: NAME[who], icon: FACE[who] || 'arch', art: faceArt(who) || undefined, tone: f.who === who ? 'ver' : 'cel', size: 64, noLabel: true, onPress: () => { f.who = who; restart(); } }); e.style.position = 'relative'; tr.appendChild(e); }
   // keep, and the shelf
   const keep = mk({ name: 'keep', label: UI.keep, icon: 'scroll', tone: 'indigo', size: 72, onPress: () => keepIt() });
@@ -53,10 +53,10 @@ export async function mountWorkshop(G) {
   function print(item, i) {
     const btn = h('button', 'print', shelf, { type: 'button', 'aria-label': `Kept bridge ${i + 1}${item.passed ? ', it held' : ''}` }); btn.dataset.btn = `print:${i + 1}`;
     btn.style.cssText = `position:relative;width:${sw}px;height:64px;background:${PAL.paper};border:2.6px solid ${PAL.key};pointer-events:auto;padding:0;box-shadow:2px 2px 0 rgba(11,20,48,.35)`;
-    const vb = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); vb.setAttribute('viewBox', `-0.6 -2.9 ${item.width + 1.2} 5.2`); vb.setAttribute('width', sw - 6); vb.setAttribute('height', 56); vb.style.cssText = 'display:block;margin:0 auto'; btn.appendChild(vb);
+    const vb = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); const sc9 = (sw - 8) / (item.width + 1.2); vb.setAttribute('viewBox', `${-0.6 * sc9} ${-2.9 * sc9} ${(item.width + 1.2) * sc9} ${5.2 * sc9}`); vb.setAttribute('width', sw - 6); vb.setAttribute('height', 56); vb.style.cssText = 'display:block;margin:0 auto'; btn.appendChild(vb);
     const ipz = workshopPuzzle({ width: item.width, creek: item.creek, who: 'audrey' });
-    paintBridge(svgEl('g', {}, vb), ipz, toM(cleanMembers(ipz, item.members)), (x, y) => ({ x, y: -y }), 7, { lacquer: !!item.passed });
-    const lineY = 0; svgEl('path', { d: `M-0.6 ${lineY}H${item.width + 0.6}`, stroke: PAL.cedarShade, 'stroke-width': 0.12 }, vb);
+    paintBridge(svgEl('g', {}, vb), ipz, toM(cleanMembers(ipz, item.members)), (x, y) => ({ x: x * sc9, y: -y * sc9 }), 8, { lacquer: !!item.passed, thin: 0.2 });
+    svgEl('path', { d: `M${-0.6 * sc9} 0H${(item.width + 0.6) * sc9}`, stroke: PAL.cedarShade, 'stroke-width': 1.4 }, vb); svgEl('path', { d: `M${-0.6 * sc9} ${0.5 * sc9}H${(item.width + 0.6) * sc9}`, stroke: PAL.pale, 'stroke-width': 1.4, opacity: 0.6 }, vb);
     if (item.passed) { const m = h('span', '', btn); m.style.cssText = `position:absolute;right:2px;bottom:2px;width:14px;height:14px;background:${PAL.ver};border:1.6px solid ${PAL.key}`; }
     btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (replaceMode) { replaceMode = false; const ni = newItem(); ni.id = item.id; f.shelf[i] = ni; G.persist(); restart(); return; } f.width = item.width; f.creek = item.creek; f.who = item.who || f.who; f.draft = item.members.slice(); restart(); });
   }

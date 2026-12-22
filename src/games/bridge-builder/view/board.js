@@ -136,7 +136,8 @@ export async function mountBoard(G, o) {
       sayBox.style.left = `${ins.left + 16}px`; sayBox.style.top = `${trayH - 74}px`; sayBox.style.width = `${w - ins.left - ins.right - 32 - 112}px`; sayBox.style.height = '66px';
       for (const b of [tryBtn, nextBtn]) { b.style.left = `${w - ins.right - 110}px`; b.style.top = `${trayH - 118}px`; }
     }
-    sayBox.style.fontSize = (portrait || sayBox.clientWidth < 420) ? '21px' : '24px';
+    sayBox.style.fontSize = w < 500 ? '17px' : (portrait || sayBox.clientWidth < 420) ? '21px' : '24px';
+    if (w < 500) { titleSlip.style.whiteSpace = 'normal'; titleSlip.style.fontSize = '17px'; titleSlip.style.lineHeight = '1.1'; titleSlip.style.padding = '16px 18px 4px 10px'; titleSlip.style.maxWidth = `${Math.max(100, slipRight - slipLeft)}px`; }
   }
   place_ui();
 
@@ -415,7 +416,7 @@ export async function mountBoard(G, o) {
     stampSeal();
   }
   function stampSeal() {
-    const g = svgEl('g', { transform: `translate(${stageW - 90 - G.inset.right} ${lay.barH + 60}) rotate(3)` }, gFx);
+    const g = svgEl('g', { transform: `translate(${stageW - 80 - G.inset.right} ${lay.barH + 118}) rotate(3)` }, gFx);
     g.innerHTML = `<circle r="44" fill="none" stroke="${PAL.ver}" stroke-width="3" opacity=".35"/><rect x="-30" y="-30" width="60" height="60" fill="${PAL.ver}" stroke="${PAL.key}" stroke-width="2.6"/><path d="M-18 14Q0 -18 18 14" fill="none" stroke="${PAL.paper}" stroke-width="5" stroke-linecap="round"/><path d="M-14 -14h28" stroke="${PAL.paper}" stroke-width="3" opacity=".8"/>`;
     fx.push({ el: g, t: 0, life: 99999999, stamp: true });
   }
@@ -447,7 +448,7 @@ export async function mountBoard(G, o) {
     if (!crossing && !poke && !relax) { /* still scene */ }
     if (wiggle > 0) wiggle -= dt;
     if (now - lastCharDraw > 90 || crossing) { lastCharDraw = now; drawChars(t); if (!crossing && !poke && !relax && !solved) drawWaiting(t / 1000); }
-    for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.stamp) { const s = Math.max(1, 1.15 - f.t / 900); f.el.setAttribute('transform', `translate(${stageW - 90 - G.inset.right} ${lay.barH + 60}) rotate(3) scale(${s})`); continue; } if (f.dx != null) { const p = Math.min(1, f.t / f.life); f.el.setAttribute('cy', String(parseFloat(f.el.getAttribute('cy') || '0') + f.dy * dt / 1000)); f.el.setAttribute('cx', String(parseFloat(f.el.getAttribute('cx')) + f.dx * dt / 1000)); f.el.setAttribute('opacity', String(0.8 * (1 - p))); f.el.setAttribute('r', String(3 + p * 5)); } if (f.fade) f.el.style.opacity = String(0.5 * (1 - f.t / f.life)); if (f.t >= f.life) { f.el.remove(); fx.splice(i, 1); } }
+    for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.stamp) { const s = Math.max(1, 1.15 - f.t / 900); f.el.setAttribute('transform', `translate(${stageW - 80 - G.inset.right} ${lay.barH + 118}) rotate(3) scale(${s})`); continue; } if (f.dx != null) { const p = Math.min(1, f.t / f.life); f.el.setAttribute('cy', String(parseFloat(f.el.getAttribute('cy') || '0') + f.dy * dt / 1000)); f.el.setAttribute('cx', String(parseFloat(f.el.getAttribute('cx')) + f.dx * dt / 1000)); f.el.setAttribute('opacity', String(0.8 * (1 - p))); f.el.setAttribute('r', String(3 + p * 5)); } if (f.fade) f.el.style.opacity = String(0.5 * (1 - f.t / f.life)); if (f.t >= f.life) { f.el.remove(); fx.splice(i, 1); } }
     if (crossing) stepCrossing(dt, t);
     else if (poke) { /* drawn on pointer events */ }
     else if (relax) { const p = Math.min(1, (now - relax.t0) / relax.dur); const m = 1 - ease.smooth(p); if (p >= 1) { relax = null; resetPegs(); drawRest(); drawWaiting(); } else renderPose(relax.snap, m, { travellerAt: relax.snap.s, t: t / 1000 }); }

@@ -14,7 +14,7 @@ export async function mountTitle(G, { afterReset = false } = {}) {
   const screen = screenEl('title'); screen.appendChild(st.el);
   const arch = st.put(taiko(bankL - 6, bankR + 6, deckY - 4, H * (portrait ? 0.1 : 0.15), { broken: true }));
   const sg = st.put(''); const tm = st.put('');
-  const sScale = (portrait ? W * 0.0019 : H * 0.0015);
+  const sScale = (portrait ? W * 0.0013 : H * 0.0015);
   const sagiAt = { x: portrait ? W * 0.78 : W * 0.76, y: portrait ? deckY - 6 : deckY + 2 }; const tamaAt = { x: bankL - W * 0.045, y: deckY - 2 };
   let lastDraw = 0;
   const draw = (t) => { sg.setAttribute('transform', `translate(${sagiAt.x} ${sagiAt.y}) scale(${sScale * 1.05})`); sg.innerHTML = sagi({ name: 'idle', t: t / 1000, dir: -1 }); tm.setAttribute('transform', `translate(${tamaAt.x} ${tamaAt.y}) scale(${sScale * 0.62})`); tm.innerHTML = tama({ name: save ? 'idle' : 'sleep', t: t / 1000 }); };
@@ -22,11 +22,11 @@ export async function mountTitle(G, { afterReset = false } = {}) {
 
   const ui = h('div', 'ui', screen); ui.style.cssText = 'position:absolute;inset:0;pointer-events:none';
   const name = h('div', 'title-name slip display', ui); name.innerHTML = `<span>Bridge Builder</span><em class="tag">${UI.tag}</em>`; name.style.pointerEvents = 'none';
-  name.style.cssText += `;left:50%;top:${portrait ? H * 0.065 : H * 0.07}px;transform:translateX(-50%);text-align:center;padding:18px 34px 12px;max-width:${W - 40}px`;
+  name.style.cssText += `;width:max-content;left:50%;top:${portrait ? H * 0.065 : H * 0.07}px;transform:translateX(-50%);text-align:center;padding:18px 34px 12px;max-width:${W - 40}px`;
   const live = liveRegion(screen);
   const act = (fn) => () => { G.unlockAudio(); fn(); };
-  const row = h('div', 'title-row', ui); row.style.cssText = `position:absolute;left:0;right:0;bottom:${(portrait ? 96 : 70) + G.inset.bottom}px;display:flex;gap:30px;justify-content:center;align-items:flex-start;pointer-events:none`;
-  const mk = (b) => { const w = h('div', 'opt', row); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;pointer-events:auto;position:relative'; b.style.position = 'relative'; w.appendChild(b); return w; };
+  const row = h('div', 'title-row', ui); row.style.cssText = `position:absolute;left:0;right:0;bottom:${(portrait ? 96 : 70) + G.inset.bottom}px;display:flex;gap:34px;justify-content:center;align-items:flex-start;pointer-events:none`;
+  const mk = (b) => { const w = h('div', 'opt', row); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;pointer-events:auto;position:relative;min-width:104px'; b.style.position = 'relative'; w.appendChild(b); return w; };
   if (!save) {
     mk(seal({ name: 'begin', label: UI.begin, icon: 'arch', tone: 'ver', size: 84, onPress: act(() => G.begin()) }));
   } else {

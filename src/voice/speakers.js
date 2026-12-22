@@ -15,7 +15,7 @@ export const NARRATORS = {
   'toy-factory': { voice: 'F3', speed: 0.78, pitch: 1 },
   'juniper-greenhouse': { voice: 'F3', speed: 0.78, pitch: 1 },
   // F4 is on the tests' flat-voice list, so Old Sagi uses F3, slower and a little lower (docs/DESIGN.md 7.5).
-  'bridge-builder': { voice: 'F3', speed: 0.74, pitch: 0.95 },
+  'bridge-builder': { voice: 'F3', speed: 0.76, pitch: 0.95 },
 };
 
 /** Any other game, or a game that has not picked a narrator yet. */

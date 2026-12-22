@@ -75,6 +75,7 @@ export function layerA(w, spec, g) {
 <rect x="-20" y="${r1(g.deckY - H * 0.16)}" width="${W + 40}" height="${r1(H - g.deckY + H * 0.16 + 4)}" fill="url(#gul)"/>`;
     // far crags in the gully, cloud sea at the bottom
     o += ridge(W, H, g.deckY + H * 0.22, H * 0.12, w.mid, 5, 41, false).replace('<path', `<path clip-path="url(#gapclip)" opacity=".5"`);
+    { const Rg = rng(77); let crags = ''; for (let i = 0; i < 4; i++) { const cx = gx0 + gw * (0.12 + i * 0.24 + Rg() * 0.08); const ch = H * (0.16 + Rg() * 0.14); const cw = 36 + Rg() * 44; const by = g.deckY + H * 0.4; crags += `<path d="M${r1(cx - cw)} ${r1(by)}L${r1(cx - cw * 0.5)} ${r1(by - ch * 0.7)}L${r1(cx - cw * 0.2)} ${r1(by - ch)}L${r1(cx + cw * 0.15)} ${r1(by - ch * 0.92)}L${r1(cx + cw * 0.5)} ${r1(by - ch * 0.55)}L${r1(cx + cw)} ${r1(by)}Z" fill="${i % 2 ? w.mid : w.far}" stroke="${K}" stroke-width="2" stroke-opacity=".5" opacity=".75"/><path d="M${r1(cx - cw * 0.3)} ${r1(by - ch * 0.8)}l${r1(cw * 0.2)} ${r1(ch * 0.5)}" stroke="${PAL.paper}" stroke-width="3" opacity=".4"/>`; } o += `<g clip-path="url(#gapclip)">${crags}</g>`; }
     o += `<g clip-path="url(#gapclip)">${mistBand('4', gx0 - 60, gx0 + gw + 60, g.deckY + H * 0.16, H * 0.035, 12)}${mistBand('5', gx0 - 60, gx0 + gw + 60, g.deckY + H * 0.3, H * 0.04, 13)}${mistBand('6', gx0 - 60, gx0 + gw + 60, g.deckY + H * 0.46, H * 0.05, 14)}</g>`;
   }
   return `<clipPath id="gapclip"><rect x="${r1(gx0)}" y="0" width="${r1(gw)}" height="${H}"/></clipPath>${o}`;
@@ -119,7 +120,7 @@ function layerB(w, spec, g) {
     const fd = `M${r1(edge + dir * 0)} ${r1(g.deckY + 22)}${face.map(([x, y]) => `L${r1(x)} ${r1(y)}`).join('')}`;
     if (lit) s += `<path d="${fd}" stroke="${PAL.pink}" stroke-width="26" fill="none" opacity=".38"/><path d="${fd}" stroke="${PAL.paper}" stroke-width="9" fill="none" opacity=".4"/>`;
     else s += `<path d="${fd}" stroke="${PAL.deep}" stroke-width="40" fill="none" opacity=".3"/>`;
-    s += `<rect x="${r1(x0 - 40)}" y="${r1(g.deckY - 20)}" width="${W + 120}" height="${H * 1.2}" filter="url(#grainF)" opacity=".32"/></g>`;
+    s += `<rect x="${r1(x0 - 40)}" y="${r1(g.deckY - 20)}" width="${W + 120}" height="${H * 1.2}" filter="url(#grainF)" opacity=".5"/></g>`;
     // grass cap along the top of the bank
     const cap = `M${r1(pts[0][0])} ${r1(pts[0][1] - 2)}${pts.map(([x, y]) => `L${r1(x)} ${r1(y - 2)}`).join('')}L${r1(pts[pts.length - 1][0])} ${r1(pts[pts.length - 1][1] + 22)}${pts.slice().reverse().map(([x, y], i) => `L${r1(x)} ${r1(y + 18 + ((i * 7) % 11))}`).join('')}Z`;
     s += `<g filter="url(#carve)"><path d="${cap}" fill="${w.name === 'night' || w.name === 'dusk' ? PAL.celMid : PAL.cel}" stroke="${K}" stroke-width="3"/></g>`;
@@ -177,6 +178,8 @@ export function rocks(w, spec, g, R) {
       const side = p.x <= b0 + 1e-6 ? 'L' : 'R'; const dir = side === 'L' ? 1 : -1;
       if (p.fix === 'roll') { s += `<path d="M${r1(q.x - dir * 30)} ${r1(q.y + 24)}Q${r1(q.x)} ${r1(q.y - 26)} ${r1(q.x + dir * u * 0.9)} ${r1(q.y + 24)}Z" fill="#7b6e5a" stroke="${K}" stroke-width="3"/>${D.reeds(q.x + dir * u * 0.4, q.y + 14, 7, 54, 70 + (side === 'L' ? 0 : 5))}`; }
       else s += `<path d="M${r1(q.x - dir * 14)} ${r1(q.y - 8)}L${r1(q.x + dir * u * 0.7)} ${r1(q.y - 4)}Q${r1(q.x + dir * u * 0.85)} ${r1(q.y + 16)} ${r1(q.x + dir * u * 0.6)} ${r1(q.y + 30)}L${r1(q.x - dir * 14)} ${r1(q.y + 30)}Z" fill="${PAL.stone}" stroke="${K}" stroke-width="3"/><path d="M${r1(q.x)} ${r1(q.y - 4)}H${r1(q.x + dir * u * 0.6)}" stroke="${PAL.paper}" stroke-width="2.4" opacity=".6"/>`;
+    } else if (pz.workshop && (p.x <= b0 + 1e-6 || p.x >= b1 - 1e-6) && p.y > 0) {
+      if (p.y === 3) { const top = q.y; s += `<path d="M${r1(q.x)} ${r1(g.deckY + 6)}V${r1(top)}" stroke="${K}" stroke-width="15" stroke-linecap="round"/><path d="M${r1(q.x)} ${r1(g.deckY + 6)}V${r1(top)}" stroke="#8a6a46" stroke-width="10" stroke-linecap="round"/>`; for (let y = top + 14; y < g.deckY - 10; y += u * 0.75) s += `<rect x="${r1(q.x - 9)}" y="${r1(y)}" width="18" height="8" fill="#5a5f70" stroke="${K}" stroke-width="2"/>`; }
     } else if (p.x <= b0 + 1e-6 || p.x >= b1 - 1e-6) {
       s += slab(q.x, q.y, p.x <= b0 + 1e-6 ? 'L' : 'R');
     } else {

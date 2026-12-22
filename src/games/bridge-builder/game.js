@@ -127,7 +127,15 @@ export function mount(root, api) {
     if (n === 5 && S().choices.note === 'carried' && !S().choices.mended) return G.show(() => mountMend(G, { done: () => G.openRest(5) }));
     return G.show(() => mountMap(G, { mode: 'rest', chapter: n }));
   };
-  G.openEnding = () => G.show(() => mountMap(G, { mode: 'ending' }));
+  G.openEnding = () => {
+    const c = S().choices;
+    if (!c.lantern) return G.openChoice('lantern', { id: 'the-lantern-supper', done: () => { setAt({ stage: 'ending', chapter: 6, puzzle: null, talk: 0 }); G.openEnding(); } });
+    if (at().talk === 0) {
+      const beats = LANTERN_AFTER[c.lantern].map((b) => ({ ...b, scene: 'after' }));
+      return G.show(() => mountTalk(G, { beats, ctx: { scene: 'after', id: 'the-lantern-supper', stage: 'after', chapter: 6 }, done: () => { setAt({ talk: 1 }); G.openEnding(); }, onIndex: () => {} }));
+    }
+    return G.show(() => mountMap(G, { mode: 'ending' }));
+  };
 
   // ---- the board ----
   G.openBoard = async (id, { storm = false } = {}) => {
