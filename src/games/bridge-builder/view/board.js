@@ -358,8 +358,8 @@ export async function mountBoard(G, o) {
     let s = '';
     if (tn === 'lanterns') { ['luke', 'olivia', 'audrey', 'mia', 'bella'].forEach((w, i) => { s += `<g transform="translate(${a.x - K * (0.5 + i * 0.7)} ${y}) scale(${sc * 0.85})">${person(w, { name: 'idle', t: i + tt })}<g transform="translate(22 -62)">${lanternSvg()}</g></g>`; }); }
     else if (tn === 'cat') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${tama({ name: 'idle', t: 0 })}</g>`;
-    else if (tn === 'light' || tn === 'basket') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${person(mt.who, { name: tn === 'basket' ? 'carry' : 'idle', t: tt })}${tn === 'basket' ? `<g transform="translate(18 -44)">${cargo(mt.carries)}</g>` : ''}</g>`;
-    else { const bx = a.x - K * 1.1; const span = (train[1]?.dx || 1.2) * K; s = `${tn === 'ox' ? `<g transform="translate(${a.x + K * 0.15} ${y}) scale(${sc * 0.82})">${oxArt(0, false)}</g>` : ''}<g transform="translate(${Math.max(a.x - span / 2 - K * 0.1, 8 + span / 2 + 22 * sc)} ${y}) scale(${sc})">${cartBody(span / sc, tn, mt.carries, 0)}</g><g transform="translate(${a.x + K * (tn === 'ox' ? 0.7 : 0.35)} ${y}) scale(${sc})">${person(mt.who, { name: 'idle', t: tt })}</g>`; void bx; void x; }
+    else if (tn === 'light' || tn === 'basket') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${person(mt.who, { name: tn === 'basket' ? 'carry' : fails >= 2 ? 'think' : 'idle', t: tt })}${tn === 'basket' ? `<g transform="translate(18 -44)">${cargo(mt.carries)}</g>` : ''}</g>`;
+    else { const bx = a.x - K * 1.1; const span = (train[1]?.dx || 1.2) * K; s = `${tn === 'ox' ? `<g transform="translate(${a.x + K * 0.15} ${y}) scale(${sc * 0.82})">${oxArt(0, false)}</g>` : ''}<g transform="translate(${Math.max(a.x - span / 2 - K * 0.1, 8 + span / 2 + 22 * sc)} ${y}) scale(${sc})">${cartBody(span / sc, tn, mt.carries, 0)}</g><g transform="translate(${a.x + K * (tn === 'ox' ? 0.7 : 0.35)} ${y}) scale(${sc})">${person(mt.who, { name: fails >= 2 ? 'think' : 'idle', t: tt })}</g>`; void bx; void x; }
     travFig.innerHTML = s;
   }
 

@@ -100,7 +100,12 @@ export async function mountTalk(G, { beats, ctx, done, onIndex }) {
       c.actors.push({ el: c.put('', ''), kind: 'tama', x: rx + K * 0.3, y, s: sc * 0.8 });
     }
   }
-  function drawActors(t) { const c = current; if (!c?.actors) return; const speaker = beats[index]?.who; for (const a of c.actors) { a.el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${a.s})`); if (a.kind === 'sagi') a.el.innerHTML = sagi({ name: speaker === 'sagi' ? 'speaking' : 'idle', t: t / 1000, dir: -1 }); else if (a.kind === 'tama') a.el.innerHTML = tama({ name: 'idle', t: t / 1000, dir: -1 }); else a.el.innerHTML = person(a.who, { name: a.glad ? 'glad' : speaker === a.who ? 'wave' : 'idle', t: t / 1000, dir: 1 }); } }
+  function drawActors(t) { const c = current; if (!c?.actors) return; const speaker = beats[index]?.who; for (const a of c.actors) { a.el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${a.s})`); if (a.kind === 'sagi') a.el.innerHTML = sagi({ name: speaker === 'sagi' ? 'speaking' : 'idle', t: t / 1000, dir: -1 }); else if (a.kind === 'tama') a.el.innerHTML = tama({ name: 'idle', t: t / 1000, dir: -1 }); else a.el.innerHTML = person(a.who, { name: poseFor(a, speaker, beats[index]?.text || ''), t: t / 1000, dir: 1 }); } }
+  /** What a person does while a line is said: the speaker bows to thank, points to show, ponders a question, otherwise waves; the glad stay glad. */
+  function poseFor(a, speaker, text) {
+    if (a.glad) return 'glad'; if (speaker !== a.who) return 'idle';
+    if (/thank|sorry/i.test(text)) return 'bow'; if (/\?\s*$/.test(text)) return 'think'; if (/\b(look|there|see|over here|this way|here)\b/i.test(text)) return 'point'; return 'wave';
+  }
   function advance() { if (busy || G.transition) return; if (index + 1 >= beats.length) return finish(); index++; show(index); }
   function finish() { if (busy) return; G.speak?.(''); done(); }
   await show(index, true);
