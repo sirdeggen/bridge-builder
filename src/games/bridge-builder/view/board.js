@@ -473,6 +473,7 @@ export async function mountBoard(G, o) {
     members: () => members, passedNow: () => passed && solved, setMembers(ms) { members = ms.map((m) => ({ ...m })); onChange({ fresh: true }); },
     pz, lay, say, selectKind: select, solved: () => solved, afterPassed: () => nextBtn,
     showNext(on) { nextBtn.classList.toggle('hidden', !on); tryBtn.classList.toggle('hidden', on); },
+    rebuild() { o.onChange?.(members.map((m) => ({ ...m })), {}); if (workshop) G.openWorkshop(); else G.openBoard(pz.id); },
     get replaying() { return !!o.replay; },
   };
   return api;

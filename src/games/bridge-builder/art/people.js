@@ -96,19 +96,19 @@ export function sagi(pose = {}) {
   const t = pose.t || 0; const name = pose.name || 'idle'; const open = name === 'speaking' ? (Math.sin(t * 11) > 0 ? 6 : 2) : 0;
   const bob = Math.sin(t * 1.6) * -1.5; const dir = pose.dir || 1;
   const head = name === 'thinking' ? { x: 22, y: -150, nx: 4 } : name === 'pointing' ? { x: 56, y: -176, nx: 40 } : { x: 18, y: -194 + Math.sin(t * 1.3) * 1.2, nx: 8 };
-  const neck = `M6 -130C-14 -150 20 -158 ${head.nx} ${head.y + 16}`;
+  const neck = `M14 -128C-12 -138 -12 -158 ${head.nx + 2} ${head.y + 14}`;
   const legs = `<path d="M-6 -62L-8 -32L-10 0" stroke="${K}" stroke-width="7.5" stroke-linecap="round" fill="none"/><path d="M-6 -62L-8 -32L-10 0" stroke="${PAL.cedar}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M10 -62L14 -32L12 0" stroke="${K}" stroke-width="7.5" stroke-linecap="round" fill="none"/><path d="M10 -62L14 -32L12 0" stroke="${PAL.cedar}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M-24 2L-10 0L2 3M0 3L12 0L26 3" stroke="${K}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
   const wing = name === 'glad' ? `<path d="M-10 -128Q-58 -138 -64 -88Q-40 -96 -4 -86Z" fill="#6E8CA0" ${st()}/>` : `<path d="M-18 -128Q-40 -120 -30 -84Q-6 -88 8 -104Q2 -122 -18 -128Z" fill="#6E8CA0" ${st()}/><path d="M-26 -108q8 6 16 4M-24 -96q8 6 16 3" stroke="${K}" stroke-width="1.6" fill="none" opacity=".55"/>`;
   return `<g transform="scale(${dir} 1)"><g transform="translate(0 ${r1(bob)})"><ellipse cx="0" cy="2" rx="40" ry="6" fill="${K}" opacity=".2"/>${legs}
-<path d="M-34 -96Q-26 -142 10 -140Q38 -136 26 -92Q8 -70 -34 -96Z" fill="#C6D3CC" ${st()}/>${wing}
+<path d="M-40 -88Q-30 -142 8 -142Q42 -138 32 -96Q10 -66 -40 -88Z" fill="#C6D3CC" ${st()}/>${wing}
 <path d="M-12 -112Q4 -104 10 -86Q-8 -76 -20 -86Z" fill="${PAL.paperShade}" ${st(2.2)}/><path d="M-10 -100l10 2M-6 -90l12 0" stroke="${PAL.cedarShade}" stroke-width="2"/>
-<path d="${neck}" stroke="${K}" stroke-width="15" stroke-linecap="round" fill="none"/><path d="${neck}" stroke="#C6D3CC" stroke-width="10" stroke-linecap="round" fill="none"/>
+<path d="${neck}" stroke="${K}" stroke-width="12" stroke-linecap="round" fill="none"/><path d="${neck}" stroke="#C6D3CC" stroke-width="7.5" stroke-linecap="round" fill="none"/>
 <path d="M12 -132Q40 -124 24 -102" fill="none" stroke="${PAL.paper}" stroke-width="4" opacity=".6"/>
 <g transform="translate(${r1(head.x)} ${r1(head.y)})"><path d="M-6 -4Q-26 -12 -34 4Q-22 2 -14 4Q-24 8 -28 16Q-14 10 -8 8Z" fill="${PAL.paper}" ${st(2)}/>
 <circle r="13" fill="#C6D3CC" ${st()}/><path d="M-8 -4Q0 -10 12 -4" stroke="${PAL.indigo}" stroke-width="5" fill="none" stroke-linecap="round"/>
 <path d="M10 -3L${46} ${r1(-2 + open * -0.3)}L12 ${r1(3 - open * 0.2)}Z" fill="${PAL.cedar}" ${st(2.4)}/><path d="M12 ${r1(5)}L${42} ${r1(8 + open)}L10 8Z" fill="${PAL.cedarShade}" ${st(2.4)}/>
 <circle cx="4" cy="-1" r="2.6" fill="${K}"/><circle cx="4" cy="-1" r="9" fill="none" stroke="${K}" stroke-width="2"/><circle cx="14" cy="-1" r="0" fill="none"/><path d="M13 -1H-6" stroke="${K}" stroke-width="1.6"/></g>
-<path d="M-12 -86L12 -86L10 -62L-10 -62Z" fill="${PAL.cedar}" ${st(2.4)}/><path d="M-6 -80q4 4 8 0M-4 -72q4 4 8 0" stroke="${PAL.cedarShade}" stroke-width="1.6" fill="none"/></g></g>`;
+<path d="M14 -112L36 -108L33 -80L12 -84Z" fill="${PAL.cedar}" ${st(2.4)}/><path d="M18 -100q5 4 10 0M18 -92q5 4 10 0" stroke="${PAL.cedarShade}" stroke-width="1.6" fill="none"/><path d="M16 -111Q4 -122 -4 -118" stroke="${K}" stroke-width="2" fill="none"/></g></g>`;
 }
 
 /** Tama, the white cat. states: sleep, idle, alert, wiggle, paw. Sits as a loaf; (0,0) is under her. */

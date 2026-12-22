@@ -189,5 +189,4 @@ export function loadSession() {
   try { const st = store(); const raw = st ? st.getItem(KEY) : null; if (raw == null) return { session: fresh(), had: false }; const s = parseSave(raw); return { session: s, had: s.started || s.done.length > 0 || s.free.shelf.length > 0 }; } catch { return { session: fresh(), had: false }; }
 }
 export function saveSession(session) { try { const st = store(); if (st) st.setItem(KEY, JSON.stringify(session)); } catch { /* storage may be blocked */ } }
-export function eraseSession() { try { const st = store(); if (st) st.removeItem(KEY); } catch { /* blocked */ } }
 export { makeStorm };

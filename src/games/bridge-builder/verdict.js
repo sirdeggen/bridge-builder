@@ -1,5 +1,5 @@
 // From a solver result to what the pieces show (docs/DESIGN.md 3.1 visual exaggeration, 3.4).
-import { SAG_LIMIT, assemble, solve, pieceUse, dist } from './truss.js';
+import { SAG_LIMIT, assemble, dist } from './truss.js';
 
 export const exaggeration = (sagLimit = SAG_LIMIT) => Math.max(1, 0.3 / sagLimit);
 /** Displayed displacement: actual times k, softly clamped to 1.4 ken. */
@@ -41,13 +41,6 @@ export function poseOf(pz, model, u, uses, k) {
   return { pieces, slid, sway, slackNear: pieces.some((p) => p.slack) };
 }
 const shownRaw = (d) => d; // sway is judged on the true displacement
-
-/** Solve one load case with the train's front load standing at ken position `s` along the road polyline. Used by the poke. */
-export function pokeSolve(pz, model, polyline, loadNodes) {
-  const res = solve(model, loadNodes);
-  const uses = model.pieces.map((p) => pieceUse(model, res, p));
-  return { res, uses };
-}
 
 // ---- colour and shape of stress ----
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];

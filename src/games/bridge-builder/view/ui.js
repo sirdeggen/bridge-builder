@@ -13,8 +13,3 @@ export function longPress(el, fn, ms = 1000) {
   el.addEventListener('pointerdown', () => { clear(); t = setTimeout(fn, ms); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, clear);
 }
 
-/** Position seals in a centred row at a given distance from the bottom; returns the row element. */
-export function sealRow(parent, seals, { bottom = 64, gap = 26 } = {}) {
-  const row = h('div', 'seal-row', parent); row.style.left = '0'; row.style.right = '0'; row.style.bottom = `${bottom}px`; row.style.gap = `${gap}px`;
-  for (const s of seals) row.appendChild(s); return row;
-}

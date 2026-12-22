@@ -2,7 +2,7 @@
 import './game.css';
 import { createVoice } from '../../sound.js';
 import { loop } from '../../kit/motion.js';
-import { loadSession, saveSession, eraseSession, fresh, nextPuzzle, chapterOf, atFromDone } from './save.js';
+import { loadSession, saveSession, fresh, nextPuzzle, chapterOf, atFromDone } from './save.js';
 import { ORDER, PUZZLES, puzzleFor, makeStorm, toM, fromM, puzzleById, chapterPuzzles, meta as pmeta } from './puzzles.js';
 import { createSound } from './sound.js';
 import { VOICE_OF, PROLOGUE, P, WORDS, UI, preBeats, REST, FIRST_AFTER, NOTE_AFTER, LANTERN_AFTER, END, CHAPTERS, MEND } from './story.js';
@@ -222,4 +222,3 @@ export function mount(root, api) {
   })();
   return { destroy() { haltLoop(); G.cur?.destroy?.(); host.remove(); } };
 }
-export { eraseSession };

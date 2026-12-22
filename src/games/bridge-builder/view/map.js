@@ -51,7 +51,7 @@ export async function mountMap(G, o = {}) {
   }
   const bakePanel = async (c) => {
     const el = panelEls.get(c); const sites = sitesByPanel.get(c); const out = panelSvg(c, pw, ph, sites);
-    const [ca, cb] = await Promise.all([bake(`pa:${c}:${sites.map((e) => e.id).join(',')}`, pw, ph, out.a, { dpr: 1 }), bake(`pb:${c}:${sites.map((e) => e.id).join(',')}`, pw, ph, out.b, { dpr: 1 })]);
+    const [ca, cb] = await Promise.all([bake(`pa:${c}`, pw, ph, out.a, { dpr: 1, once: true }), bake(`pb:${c}`, pw, ph, out.b, { dpr: 1, once: true })]);
     for (const cv of [ca, cb]) { cv.style.position = 'absolute'; cv.style.left = '0'; cv.style.top = '0'; el.appendChild(cv); }
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', pw); svg.setAttribute('height', ph); svg.setAttribute('viewBox', `0 0 ${pw} ${ph}`); svg.style.cssText = 'position:absolute;left:0;top:0'; el.appendChild(svg); bridgeSvgs.set(c, svg);
     for (const st of sites) drawSite(c, st, svg);
@@ -81,12 +81,15 @@ export async function mountMap(G, o = {}) {
     const ga = svgEl('g', {}, svg); actors.push({ el: ga, who: 'audrey', x: st.x0 - 60 * sc, y: st.deckY - 2, s: sc * 0.95 }); const gs = svgEl('g', {}, svg); actors.push({ el: gs, kind: 'sagi', x: st.x0 - 150 * sc, y: st.deckY - 2, s: sc * 0.6 });
   }
   function addProcession(svg, st) {
-    if (!st) return; const bearers = ['luke', 'olivia', 'audrey', 'mia', 'bella', 'hugh', 'mommy']; const sc = Math.max(0.5, st.K / 100) * 0.9; const choice = s.choices.lantern;
+    if (!st) return; const bearers = s.choices.lantern ? ['audrey', 'mia', 'bella', 'hugh', 'mommy', 'daddy', 'tristan'] : ['luke', 'olivia', 'audrey', 'mia', 'bella', 'hugh', 'mommy']; const sc = Math.max(0.5, st.K / 100) * 0.9; const choice = s.choices.lantern;
     bearers.forEach((w, i) => { const g = svgEl('g', {}, svg); actors.push({ el: g, who: w, x: st.ox + (1.2 + i * 0.95) * st.K, y: st.deckY - 8 * sc, s: sc, lantern: true, glad: true }); });
     const cx = st.ox + 4 * st.K; const g = svgEl('g', {}, svg); const top = st.deckY - st.K * 2.3;
-    g.innerHTML = `<circle cx="${cx}" cy="${top}" r="${st.K * 0.9}" fill="${PAL.lantern}" opacity=".28"/>${lanternPaper(cx, top, st.K * 0.34, true)}`;
-    if (choice === 'luke') actors.push({ el: svgEl('g', {}, svg), who: 'luke', x: cx - st.K * 0.5, y: top + st.K * 0.8, s: sc * 0.8, glad: true });
-    if (choice === 'olivia') actors.push({ el: svgEl('g', {}, svg), who: 'olivia', x: cx + st.K * 0.5, y: top + st.K * 0.8, s: sc * 0.8, glad: true });
+    const lx = choice === 'olivia' ? cx + st.K * 0.55 : cx - st.K * 0.55; const rail = (x) => `<path d="M${x} ${st.deckY - 6}L${x + (x < cx ? 10 : -10)} ${top + st.K * 0.5}" stroke="${PAL.key}" stroke-width="8" stroke-linecap="round"/><path d="M${x} ${st.deckY - 6}L${x + (x < cx ? 10 : -10)} ${top + st.K * 0.5}" stroke="#8a6a46" stroke-width="4.4" stroke-linecap="round"/>`;
+    let ladder = ''; if (choice === 'luke' || choice === 'olivia') { ladder = rail(lx - 14) + rail(lx + 14); for (let y = top + st.K * 0.7; y < st.deckY - 20; y += st.K * 0.3) ladder += `<path d="M${lx - 14} ${y}H${lx + 14}" stroke="${PAL.key}" stroke-width="4"/>`; }
+    g.innerHTML = `${ladder}<path d="M${cx - st.K * 0.5} ${top - st.K * 0.5}H${cx + st.K * 0.5}" stroke="${PAL.key}" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${top}" r="${st.K * 0.9}" fill="${PAL.lantern}" opacity=".28"/>${lanternPaper(cx, top, st.K * 0.34, true)}`;
+    if (choice === 'luke') actors.push({ el: svgEl('g', {}, svg), who: 'luke', x: lx, y: top + st.K * 0.5, s: sc * 0.7, glad: true });
+    if (choice === 'olivia') actors.push({ el: svgEl('g', {}, svg), who: 'olivia', x: lx, y: top + st.K * 0.5, s: sc * 0.7, glad: true });
+    if (choice === 'both') { actors.push({ el: svgEl('g', {}, svg), who: 'luke', x: cx - st.K * 0.42, y: top + st.K * 0.9, s: sc * 0.65, glad: true }); actors.push({ el: svgEl('g', {}, svg), who: 'olivia', x: cx + st.K * 0.42, y: top + st.K * 0.9, s: sc * 0.65, glad: true }); }
   }
 
   // ---- scroll state ----
@@ -212,7 +215,7 @@ export async function mountMap(G, o = {}) {
     if (visiting && zoom && !anim) { /* the traveller who first crossed walks once, quietly */ walkT += dt; if (walkT > 0) { const z = visiting; let g = z.walker; if (!g) { g = svgEl('g', {}, bridgeSvgs.get(z.c)); z.walker = g; } const st = z.st; const p = Math.min(1, walkT / 5200); const x = st.x0 + (st.x1 - st.x0) * p; const sc = Math.max(0.5, st.K / 100) * 0.9; g.setAttribute('transform', `translate(${x} ${st.deckY - 6 * sc}) scale(${sc})`); g.innerHTML = person(pmeta(z.id).who, { name: p < 1 ? 'walk' : 'wave', t: t / 1000 }); } }
   }
   return {
-    el: screen, name: 'map', update, destroy() { screen.remove(); G.sound.stopBed(); }, rebuild() { G.show(() => mountMap(G, o), { wipe: false }); },
+    el: screen, name: mode === 'visit' ? 'map' : mode, update, destroy() { screen.remove(); G.sound.stopBed(); }, rebuild() { G.show(() => mountMap(G, o), { wipe: false }); },
     state: () => ({}), talkInfo: () => null,
   };
 }

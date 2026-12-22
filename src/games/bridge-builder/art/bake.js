@@ -3,7 +3,8 @@
 import { svgDoc } from './defs.js';
 
 const cache = new Map();
-export const dprFor = () => Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
+// 1.5 is plenty for flat print colour and keeps an old iPad well inside its canvas memory
+export const dprFor = () => Math.min(1.5, Math.max(1, globalThis.devicePixelRatio || 1));
 
 function makeCanvas(w, h, dpr) {
   const c = document.createElement('canvas');
@@ -13,9 +14,9 @@ function makeCanvas(w, h, dpr) {
 }
 
 /** Bake SVG body markup (no <svg> wrapper) of size w by h. `key` caches the canvas. Resolves a canvas, always. */
-export function bake(key, w, h, body, { fallback = null, dpr: dprOpt = 0 } = {}) {
+export function bake(key, w, h, body, { fallback = null, dpr: dprOpt = 0, once = false } = {}) {
   const dpr = dprOpt || dprFor(); const full = `${key}:${w}x${h}@${dpr}`;
-  if (cache.has(full)) return cache.get(full).then((src) => clone(src));
+  if (!once && cache.has(full)) return cache.get(full).then((src) => clone(src));
   const job = new Promise((resolve) => {
     const canvas = makeCanvas(w, h, dpr);
     const ctx = canvas.getContext('2d');
@@ -28,6 +29,7 @@ export function bake(key, w, h, body, { fallback = null, dpr: dprOpt = 0 } = {})
       img.src = url;
     } catch { flat(); }
   });
+  if (once) return job;
   cache.set(full, job);
   return job.then((src) => clone(src));
 }

@@ -24,7 +24,7 @@ export async function buildStage(spec) {
   const L = buildLayers(spec); const { g, w } = L; const key = `${spec.pz?.id || spec.name}:${spec.geo ? Math.round(spec.geo.deckY) : ''}:${spec.world}:${spec.storm ? 's' : ''}:${spec.place || ''}`;
   const night = w.name === 'night' || w.name === 'dusk' || spec.storm;
   const waveKey = spec.storm ? 'storm' : w.name;
-  const jobs = [bake(`a:${key}`, W, H, L.a, { fallback: flatSky(PAL.prus) }), bake(`b:${key}`, W, H, L.b, { fallback: flatSky('rgba(0,0,0,0)') }), bake(`fg:${key}`, W, H, L.fg), paperLayer(W, H)];
+  const jobs = [bake(`a:${key}`, W, H, L.a, { fallback: flatSky(PAL.prus), once: true }), bake(`b:${key}`, W, H, L.b, { fallback: flatSky('rgba(0,0,0,0)'), once: true }), bake(`fg:${key}`, W, H, L.fg, { once: true }), paperLayer(W, H)];
   // wave rows
   const rows = []; const wavesBox = div('waves', null, {});
   const pend = [];
