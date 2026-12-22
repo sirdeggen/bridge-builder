@@ -44,7 +44,7 @@ export const WORDS = {
   suspension: { word: 'suspension', text: 'A suspension bridge hangs from a cable.' },
   arch: { word: 'arch', text: 'An arch is a curve that holds by pushing.' },
   thrust: { word: 'thrust', text: 'Thrust is the sideways push of an arch.' },
-  pier: { word: 'pier', text: 'A pier is a rock or post that holds a bridge up.' },
+  pier: { word: 'pier', text: 'A pier is a rock or tower that holds a bridge up.' },
 };
 export const WORD_ORDER = Object.keys(WORDS);
 
@@ -65,9 +65,9 @@ export const OPEN = {
 };
 export const REST = {
   1: [{ who: 'sagi', text: 'One brook mended. The scroll remembers it.' }, { who: 'sagi', text: 'That is the span: how far a bridge reaches.', word: 'span' }],
-  2: [{ who: 'sagi', text: 'Beams that hold things up are squeezed. That is compression.', word: 'compression' }],
+  2: [{ who: 'sagi', text: 'A beam that holds things up is squeezed. That is compression.', word: 'compression' }],
   3: [{ who: 'sagi', text: 'You came back. That is what bridge makers do.' }],
-  4: [{ who: 'sagi', text: 'Beams push and ropes pull. A bridge can use both.' }],
+  4: [{ who: 'sagi', text: 'Ropes only pull. Beams can push. A bridge can use both.' }],
   5: [{ who: 'sagi', text: 'You mended more than a bridge.' }],
 };
 
@@ -125,12 +125,12 @@ export const END = [
 export const P = {
   'first-plank': { say: { who: 'mia', text: 'My rice is getting cold. Can you make a way?' }, ask: 'Lay a plank from stone to stone.', look: 'Touch a peg, then drag to the next peg.',
     win: 'Mia crossed. The rice is still warm.', arrive: [{ who: 'hugh', text: 'Thank you! Nobody has visited since the flood.' }, { who: 'N', text: 'Hugh gave Audrey a paper lantern.' }], word: 'lacquer' },
-  'stones-in-the-stream': { say: { who: 'luke', text: "My kite wants to fly with Hugh's kite." }, ask: 'Planks bend. Give every joint a post.', look: 'Which joint is hanging in the air?',
-    reasons: { sag: 'It dipped in the middle. A post can hold it.' }, win: 'The posts held. Luke ran across with his kite.', arrive: [{ who: 'hugh', text: 'Two kites! Now we can race.' }] },
+  'stones-in-the-stream': { say: { who: 'luke', text: "My kite wants to fly with Hugh's kite." }, ask: 'Planks bend. Give every joint a beam.', look: 'Which joint is hanging in the air?',
+    reasons: { sag: 'It dipped in the middle. A beam can hold it.' }, win: 'The beams held. Luke ran across with his kite.', arrive: [{ who: 'hugh', text: 'Two kites! Now we can race.' }] },
   'two-legs': { say: { who: 'mommy', text: 'Rice cakes for the whole hamlet!' }, ask: 'One stone can hold two joints, with two legs.', look: 'Stand two beams on each stone.',
     reasons: { sag: 'Some joints hang loose. Which ones?', pull: 'Some joints hang loose. Which ones?', squeeze: 'Some joints hang loose. Which ones?' }, win: 'One stone, two legs, two joints held.', arrive: [{ who: 'bella', text: 'Warm rice cakes! Come in, come in.' }] },
-  'short-and-sturdy': { say: { who: 'daddy', text: 'Steady now. The ox is heavy.' }, ask: 'Stand each post on a rock.', look: 'Which rock is nearest the road?',
-    reasons: { squeeze: 'Long posts bow. Short posts stay strong.', sag: 'Long posts bow. Short posts stay strong.' }, win: 'The ox crossed, and the posts stood straight.', arrive: [{ who: 'tristan', text: 'The mill can grind again!' }], word: 'buckle' },
+  'short-and-sturdy': { say: { who: 'daddy', text: 'Steady now. The ox is heavy.' }, ask: 'Stand each beam on a rock.', look: 'Which rock is nearest the road?',
+    reasons: { squeeze: 'Long beams bow. Short beams stay strong.', sag: 'Long beams bow. Short beams stay strong.' }, win: 'The ox crossed, and the beams stood straight.', arrive: [{ who: 'tristan', text: 'The mill can grind again!' }], word: 'buckle' },
   'the-long-lean': { say: { who: 'tristan', text: 'My flour must reach the hamlet today.' }, ask: 'Lean beams up from the ledges.', look: 'Short leans stay strong. Which ledge is nearer?',
     reasons: { sag: 'One joint is hanging. Reach it with a beam.', squeeze: 'Those long leans bow. Lean from the nearer ledge.' }, win: 'Leaning beams held the whole road.', arrive: [{ who: 'bella', text: 'Fresh flour! Rice cakes tomorrow.' }] },
   'the-square-that-leans': { say: { who: 'bella', text: 'The neighbours built this frame. It leans.' }, ask: 'Make the frame stop leaning.', look: 'What shape cannot lean?',
@@ -143,13 +143,13 @@ export const P = {
     first: 'A rope can pull, but it can never push.', reasons: { sag: 'Ropes from far away pull sideways. Try the closer cliff.', pull: 'Ropes from far away pull sideways. Try the closer cliff.' }, win: 'The ropes pulled, and the road hung steady.',
     arrive: [{ who: 'olivia', text: 'Ropes! How clever.' }], word: 'tension' },
   'ropes-cannot-push': { say: { who: 'tristan', text: 'My cart wobbles on this frame.' }, ask: 'Add ropes to the squares. Ropes only pull.', look: 'Where would a rope pull the frame straight?',
-    reasons: { slack: 'That rope hangs loose. Ropes only pull.', sway: 'The load pushes both ways. Cross two ropes.', sag: 'The load pushes both ways. Cross two ropes.', pull: 'The load pushes both ways. Cross two ropes.' }, win: 'Crossed ropes hold in both directions.', arrive: [{ who: 'tristan', text: 'Steady as a rock!' }] },
+    reasons: { slack: 'That rope hangs loose. Ropes only pull.', sway: 'The cart moves along, so ropes must pull both ways. Cross two.', sag: 'The cart moves along, so ropes must pull both ways. Cross two.', pull: 'The cart moves along, so ropes must pull both ways. Cross two.' }, win: 'Crossed ropes hold in both directions.', arrive: [{ who: 'tristan', text: 'Steady as a rock!' }] },
   'meet-in-the-middle': { say: { who: 'daddy', text: 'Bamboo for the lantern frames.' }, ask: 'Reach out from both cliffs, and meet in the middle.', look: 'The middle joint needs a rope from above.',
     reasons: { squeeze: 'Long beams bow. Use short beams at the ends.' }, win: 'Both cliffs reached. The middle held.', arrive: [], word: 'cantilever', note: true },
-  'the-vine-road': { say: { who: 'mia', text: 'I will cross slowly. Vine bridges sway.' }, ask: 'Hang a road from the vine with hangers.', look: 'The vine goes tower to tower. Hangers go down.',
-    reasons: { sag: 'A joint has no hanger. Add one.', pull: 'A joint has no hanger. Add one.' }, win: 'It sways, but it holds. Cross slowly.', arrive: [{ who: 'bella', text: 'A hanging road!' }], word: 'suspension' },
-  'the-rainbow': { say: { who: 'mia', text: 'The moon is rising. It is so pretty.' }, ask: 'Bend a bow from rock to rock, then stand posts on it.', look: 'Start at the foot of the cliff.',
-    first: 'This bamboo bow bends and springs back.', reasons: { sag: 'The posts must stand on the bow.', squeeze: 'The posts must stand on the bow.', pull: 'The posts must stand on the bow.' }, win: 'The bow held the road like a rainbow.', arrive: [], word: 'arch' },
+  'the-vine-road': { say: { who: 'mia', text: 'I will cross slowly. Vine bridges sway.' }, ask: 'Hang a road from the vine with ropes.', look: 'The vine goes tower to tower. Ropes go down.',
+    reasons: { sag: 'A joint has no rope. Add one.', pull: 'A joint has no rope. Add one.' }, win: 'It sways, but it holds. Cross slowly.', arrive: [{ who: 'bella', text: 'A hanging road!' }], word: 'suspension' },
+  'the-rainbow': { say: { who: 'mia', text: 'The moon is rising. It is so pretty.' }, ask: 'Bend a bow from rock to rock, then stand beams on it.', look: 'Start at the foot of the cliff.',
+    first: 'This bamboo bow bends and springs back.', reasons: { sag: 'The beams must stand on the bow.', squeeze: 'The beams must stand on the bow.', pull: 'The beams must stand on the bow.' }, win: 'The bow held the road like a rainbow.', arrive: [], word: 'arch' },
   'soft-ground': { say: { who: 'hugh', text: 'The bank here is soft mud.' }, ask: 'Build the bow. The mud is soft.', look: 'Look at the feet of the bow.', rung2: 'A rope can tie the two feet together.',
     reasons: { slide: 'The feet slid apart. What could hold them together?' }, win: 'The rope held the feet. The bow stood.', arrive: [{ who: 'olivia', text: 'Moon dumplings!' }], word: 'thrust' },
   'the-lantern-supper': { say: { who: 'olivia', text: 'Home! I can see Yu.' }, say2: { who: 'luke', text: 'Everyone is coming.' }, ask: 'Build one last bridge. Everyone crosses together.', look: 'The pier rock can hold the middle.',

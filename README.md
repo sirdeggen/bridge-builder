@@ -11,7 +11,7 @@ You nail **planks, beams, ropes and bamboo bows** between pegs. The bridge is a 
 Six chapters, fifteen designed puzzles, each with one new idea:
 
 1. **The Brook**: span and support. A plank bends, a post holds.
-2. **The Mill Stream**: compression. Short posts stay strong, long ones buckle.
+2. **The Mill Stream**: compression. Short beams stay strong, long ones buckle.
 3. **The Gully**: triangles, the truss, and mending the bridge the storm hurt.
 4. **The Cliffs**: tension, ropes that only pull, the cantilever, suspension.
 5. **Moon Crossing**: the arch, its sideways thrust, and the tie that holds it.
