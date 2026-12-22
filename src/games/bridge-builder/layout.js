@@ -18,20 +18,24 @@ export function insets(root) {
 export function boardLayout(pz, W, H, inset = { top: 0, right: 0, bottom: 0, left: 0 }, tray = true) {
   const portrait = isPortrait(W, H);
   const barH = BAR + inset.top;
-  const trayH = tray ? (portrait ? 190 : 128) + inset.bottom : 0;
+  const trayH = tray ? (portrait ? 190 : 134) + inset.bottom : 0;
   const bottom = H - trayH;
   const bx = inset.left + 8; const bw = W - inset.left - inset.right - 16;
   const by = barH + 6; const bh = Math.max(120, bottom - by - 6);
   const xs = pz.pegs.map((p) => p.x); const ys = pz.pegs.map((p) => p.y);
   const spanX = Math.max(...xs) - Math.min(...xs); const spanY = Math.max(...ys) - Math.min(...ys);
   let K = Math.min(bw / (spanX + 1.2), bh / (spanY + 1.0));
-  K = Math.min(K, portrait ? 150 : 150);
+  K = Math.min(K, 150);
+  // deep puzzles: keep the road low enough in the picture that the sky still shows above it
+  const below = Math.max(0, -Math.min(...ys));
+  K = Math.min(K, Math.max(MIN_K, (bottom - 8 - H * (portrait ? 0.4 : 0.38)) / (below + 0.55)));
   let pan = false;
   if (K < MIN_K) { K = MIN_K; pan = true; }
   const midX = (Math.max(...xs) + Math.min(...xs)) / 2; const midY = (Math.max(...ys) + Math.min(...ys)) / 2;
   // the road sits at about 54 percent of the height, moved only as far as the highest and lowest pegs need
   const minY = Math.min(...ys); const maxY = Math.max(...ys);
   let oy = H * (portrait ? 0.5 : 0.54);
+  if (below * K + K * 0.55 > bottom - 8 - oy) oy = Math.max(H * 0.3, bottom - 8 - below * K - K * 0.55);
   oy = Math.max(oy, by + maxY * K + K * 0.7);
   oy = Math.min(oy, bottom - 8 + minY * K - K * 0.45);
   oy = Math.max(oy, by + maxY * K + K * 0.5);

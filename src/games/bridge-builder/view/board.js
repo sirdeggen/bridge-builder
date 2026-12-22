@@ -91,13 +91,13 @@ export async function mountBoard(G, o) {
   const land = (side) => (side === 'L' ? sx(pz.banks[0]) : sx(pz.banks[1]));
   const charLayer = { sagi: svgEl('g', {}, gChars), tama: svgEl('g', {}, gChars), recv: svgEl('g', {}, gChars) };
   const groundY = lay.oy + 5 * sceneScale;
-  const sagiAt = () => ({ x: Math.max(60, land('L') - K * 1.35), y: groundY });
+  const fgY = Math.min(lay.tray.y - 6, H - 8); const sagiAt = () => ({ x: Math.max(56, Math.min(land('L') - K * 0.7, W * 0.11)), y: fgY });
   let sagiPose = 'idle'; let tamaPose = 'idle'; let recvPose = 'idle'; let tamaDir = 1; let lastCharDraw = 0;
   const recvAt = () => ({ x: Math.min(W - 130, stageW - 130, land('R') + K * 1.1), y: groundY });
   function drawChars(t) {
-    const sa = sagiAt(); const s1 = 0.74 * sceneScale * (lay.portrait ? 0.95 : 1);
+    const sa = sagiAt(); const s1 = Math.min(0.95, 0.78 * sceneScale + 0.1) * (lay.portrait ? 0.9 : 1) * 0.8;
     charLayer.sagi.setAttribute('transform', `translate(${sa.x} ${sa.y}) scale(${s1})`); charLayer.sagi.innerHTML = sagi({ name: sagiPose, t: t / 1000 });
-    const ta = { x: sa.x + K * 0.85, y: groundY }; charLayer.tama.setAttribute('transform', `translate(${ta.x} ${ta.y}) scale(${0.62 * sceneScale})`); charLayer.tama.innerHTML = tama({ name: wiggle > 0 ? 'wiggle' : tamaPose, t: t / 1000, dir: tamaDir });
+    const ta = { x: sa.x + 74 * s1 * 1.5 + 20, y: fgY }; charLayer.tama.setAttribute('transform', `translate(${ta.x} ${ta.y}) scale(${Math.min(0.8, 0.62 * sceneScale + 0.1)})`); charLayer.tama.innerHTML = tama({ name: wiggle > 0 ? 'wiggle' : tamaPose, t: t / 1000, dir: tamaDir });
     if (mt.receiver && mt.receiver !== mt.who) { const ra = recvAt(); charLayer.recv.setAttribute('transform', `translate(${ra.x} ${ra.y}) scale(${0.85 * sceneScale})`); charLayer.recv.innerHTML = person(mt.receiver, { name: recvPose, t: t / 1000, dir: -1 }); }
   }
 
