@@ -6,16 +6,8 @@ const key = (m) => `${m.kind}:${[m.a, m.b].sort().join('-')}`;
 const comb = (arr, k) => { const out = []; const rec = (s, acc) => { if (acc.length === k) { out.push(acc.slice()); return; } for (let i = s; i < arr.length; i++) { acc.push(arr[i]); rec(i + 1, acc); acc.pop(); } }; rec(0, []); return out; };
 export const hydrate = (raw) => ({ ...raw, train: TRAINS[raw.train] });
 
-/** The storm: remove the two planks and the two other pieces nearest the middle of the road. Returns { fixed, pile, solution }. */
-export function storm(base, members) {
-  const peg = new Map(base.pegs.map((q) => [q.id, q])); const xs = base.pegs.filter((q) => q.deck).map((q) => q.x);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2; const mid = (m) => { const a = peg.get(m.a), c = peg.get(m.b); return Math.hypot((a.x + c.x) / 2 - cx, (a.y + c.y) / 2); };
-  const order = (kinds) => members.filter((m) => kinds(m.kind)).map((m, i) => ({ m, i })).sort((u, v) => mid(u.m) - mid(v.m) || u.i - v.i).slice(0, 2).map((u) => u.m);
-  const planks = order((k) => k === 'plank'); const others = order((k) => k !== 'plank'); const gone = new Set([...planks, ...others]);
-  const solution = [...planks, ...others]; const pile = { plank: 0, beam: 0, rope: 0, rib: 0 }; solution.forEach((m) => pile[m.kind]++);
-  return { fixed: members.filter((m) => !gone.has(m)), pile, solution };
-}
-
+import { storm } from './verify-lib.mjs';
+const pairOf = (m) => [m.a, m.b].sort().join('-');
 let bad = 0; const say = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) bad++; };
 for (const raw of PUZZLES) {
   let pz = hydrate(raw); const tag = raw.id.padEnd(24);
@@ -41,7 +33,7 @@ for (const raw of PUZZLES) {
 if (doCount) {
   const countRopes = (id, filter, ks, extra = {}) => {
     const raw = PUZZLES.find((q) => q.id === id); const pz = hydrate(raw); const base = pz.solutions[0].filter((m) => m.kind === 'plank');
-    const cs = candidates(pz).filter((m) => m.kind !== 'plank').filter(filter); let n = 0; const found = [];
+    const taken = new Set([...base, ...(pz.fixed || [])].map(pairOf)); const cs = candidates(pz).filter((m) => m.kind !== 'plank').filter((m) => !taken.has(pairOf(m))).filter(filter); let n = 0; const found = [];
     for (const k of ks) for (const c of comb(cs, k)) { const ms = [...base, ...c]; if (!inPile(pz, ms)) continue; n++; if (cross(pz, ms, {}, 0.25).ok) found.push(c); }
     console.log(`count ${id}: candidates ${cs.length}, subsets tested ${n}, passing ${found.length} (sizes ${ks.join(',')})`); return found;
   };
@@ -51,7 +43,7 @@ if (doCount) {
   countRopes('the-long-lean', () => true, [4]);
   countRopes('the-hanging-road', () => true, [5]);
   const countSplit = (id, bf, rf, kb, kr) => {
-    const raw = PUZZLES.find((q) => q.id === id); const pz = hydrate(raw); const base = pz.solutions[0].filter((m) => m.kind === 'plank'); const cs = candidates(pz);
+    const raw = PUZZLES.find((q) => q.id === id); const pz = hydrate(raw); const base = pz.solutions[0].filter((m) => m.kind === 'plank'); const taken = new Set([...base, ...(pz.fixed || [])].map(pairOf)); const cs = candidates(pz).filter((m) => !taken.has(pairOf(m)));
     const bs = cs.filter((m) => m.kind === 'beam').filter(bf); const rs = cs.filter((m) => m.kind === 'rope').filter(rf); let n = 0, ok = 0;
     for (const B of comb(bs, kb)) for (const R of comb(rs, kr)) { n++; if (cross(pz, [...base, ...B, ...R], {}, 0.25).ok) ok++; }
     console.log(`count ${id}: beams ${bs.length} choose ${kb}, ropes ${rs.length} choose ${kr}: tested ${n}, passing ${ok}`); };

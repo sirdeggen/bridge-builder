@@ -1,0 +1,101 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#0b1430}svg{display:block}</style>
+<svg id=s xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 1024 768"></svg>
+<script>
+const W=1024,H=768; let seed=7; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const P={paper:'#F4EEDC',paperShade:'#E8DDBF',prus:'#0F3A5F',deep:'#0A2742',indigo:'#1D2B63',key:'#0B1430',blue:'#2D6A9F',pale:'#8DB5D1',cel:'#BFD8CA',celMid:'#8DB7A3',pine:'#2F5E55',ver:'#D9432A',verDeep:'#A82E1E',pink:'#F2B8A6',pinkDeep:'#E58B7E',cedar:'#DDB77B',cedarShade:'#B58A4E',cedarLight:'#F0D7A6'};
+let o=`<defs>
+<linearGradient id=sky x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="${P.prus}"/><stop offset=.22 stop-color="#2D6A9F"/><stop offset=.45 stop-color="#8DB5D1"/><stop offset=.62 stop-color="#E9D3C6"/><stop offset=.78 stop-color="${P.pink}"/><stop offset=1 stop-color="#F7DCC8"/></linearGradient>
+<linearGradient id=water x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="${P.blue}"/><stop offset=.5 stop-color="${P.prus}"/><stop offset=1 stop-color="${P.deep}"/></linearGradient>
+<linearGradient id=mist x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="${P.paper}" stop-opacity="0"/><stop offset=.5 stop-color="${P.paper}" stop-opacity=".85"/><stop offset=1 stop-color="${P.paper}" stop-opacity="0"/></linearGradient>
+<filter id=paper x=0 y=0 width=100% height=100%><feTurbulence type=fractalNoise baseFrequency=".9" numOctaves=3 seed=4 result=n/><feColorMatrix in=n type=matrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .55 -.18"/></filter>
+<filter id=mott x=0 y=0 width=100% height=100%><feTurbulence type=fractalNoise baseFrequency=".012 .03" numOctaves=3 seed=9 result=n/><feColorMatrix in=n type=matrix values="0 0 0 0 .3  0 0 0 0 .22  0 0 0 0 .12  0 0 0 .5 -.2"/></filter>
+<filter id=grainF x=0 y=0 width=100% height=100%><feTurbulence type=fractalNoise baseFrequency=".006 .32" numOctaves=3 seed=2 result=n/><feColorMatrix in=n type=matrix values="0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .1  0 0 0 1.1 -.42"/></filter>
+<filter id=soft x=-10% y=-30% width=120% height=160%><feGaussianBlur stdDeviation=5 /></filter><filter id=carve x=-5% y=-5% width=110% height=110%><feTurbulence type=fractalNoise baseFrequency=".05" numOctaves=2 seed=3 result=t/><feDisplacementMap in=SourceGraphic in2=t scale=3.4 xChannelSelector=R yChannelSelector=G/></filter>
+<filter id=streak x=0 y=0 width=100% height=100%><feTurbulence type=fractalNoise baseFrequency=".004 .09" numOctaves=2 seed=5 result=n/><feColorMatrix in=n type=matrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.3 -.55"/></filter>
+<pattern id=sei width=44 height=22 patternUnits=userSpaceOnUse><g fill=none stroke="${P.pale}" stroke-width=1.4 opacity=".38"><path d="M0 22a22 22 0 0 1 44 0"/><path d="M6 22a16 16 0 0 1 32 0"/><path d="M12 22a10 10 0 0 1 20 0"/><path d="M-22 11a22 22 0 0 1 44 0"/><path d="M22 11a22 22 0 0 1 44 0"/></g></pattern>
+<pattern id=cedar width=120 height=60 patternUnits=userSpaceOnUse><rect width=120 height=60 fill="${P.cedar}"/><g stroke="${P.cedarShade}" stroke-width="1.2" fill=none opacity=".7"><path d="M0 8c30-5 60 4 120-2"/><path d="M0 19c40 5 70-4 120 2"/><path d="M0 31c25-4 60 5 120-1"/><path d="M0 43c35 4 65-5 120 1"/><path d="M0 54c30-3 70 4 120-2"/></g></pattern>
+</defs>`;
+// sky + sun
+o+=`<rect width=${W} height=${H} fill=url(#sky)/>`;
+o+=`<g filter=url(#streak) opacity=".16"><rect width=${W} height=430 fill="${P.paper}"/></g>`;
+o+=`<radialGradient id=halo><stop offset=0 stop-color="${P.paper}" stop-opacity=".85"/><stop offset=.5 stop-color="${P.pink}" stop-opacity=".55"/><stop offset=1 stop-color="${P.pink}" stop-opacity="0"/></radialGradient><circle cx=230 cy=392 r=250 fill=url(#halo) /><circle cx=237 cy=398 r=58 fill="${P.pinkDeep}" opacity=".7"/><circle cx=230 cy=392 r=56 fill="${P.ver}" stroke="${P.key}" stroke-width=0 />`;
+// far mountains (flat, bokashi tops)
+const ridge=(y,amp,col,n,seedOff)=>{seed=seedOff;let d=`M0 ${H}L0 ${y}`;for(let i=0;i<=n;i++){const x=i*W/n;d+=`L${x} ${y-rnd()*amp}`}d+=`L${W} ${H}Z`;return `<path d="${d}" fill="${col}"/>`};
+o+=ridge(420,70,'#7FA3BA',10,11)+ridge(450,60,'#4F7FA3',9,5);
+// mist bands
+const band=(y,h,x0,x1)=>{let d=`M${x0} ${y}`;for(let i=0;i<7;i++){d+=`L${x0+(x1-x0)*i/6} ${y-h*(0.5+rnd()*.5)}`}for(let i=6;i>=0;i--){d+=`L${x0+(x1-x0)*i/6} ${y+h*(0.5+rnd()*.5)}`}return `<path d="${d}Z" fill=url(#mist) />`};
+seed=3;o+=`<g filter=url(#soft)>`+band(430,26,-60,600)+band(462,22,300,1100)+band(500,18,-40,420)+`</g>`;
+// near hills + pines
+o+=ridge(500,40,'#3F6F7E',7,21)+ridge(530,36,P.pine,6,8);
+// banks
+const bankL=`M0 ${H}L0 470L330 470Q350 480 350 520L350 ${H}Z`, bankR=`M${W} ${H}L${W} 470L690 470Q670 480 670 520L670 ${H}Z`;
+// water
+o+=`<rect x=0 y=500 width=${W} height=${H-500} fill=url(#water)/><rect x=0 y=500 width=${W} height=${H-500} fill=url(#sei)/>`;
+// foam claw waves
+const wave=(y,amp,col,pitch,off)=>{seed=off;let out='';for(let k=-1;k<W/pitch+1;k++){const x=k*pitch+rnd()*30;const a=amp*(0.8+rnd()*.4);
+ const body=`M${x-pitch*.5} ${y+20}C${x-pitch*.2} ${y+4} ${x-pitch*.05} ${y-a} ${x+pitch*.08} ${y-a}C${x+pitch*.25} ${y-a} ${x+pitch*.34} ${y-a*.5} ${x+pitch*.3} ${y-a*.15}C${x+pitch*.26} ${y+2} ${x+pitch*.1} ${y+6} ${x+pitch*.5} ${y+20}Z`;
+ out+=`<path d="${body}" fill="${col}" stroke="${P.key}" stroke-width="2" filter=url(#carve)/>`;
+ for(let c=0;c<6;c++){const t=.1+c*.14,px=x+pitch*(-.02+t*.36),py=y-a*(1-t*.55);const len=pitch*(.07+rnd()*.07),ang=-1.2+c*.28+rnd()*.2;const ex=px+Math.cos(ang)*len,ey=py+Math.sin(ang)*len;
+  out+=`<path d="M${px} ${py}Q${(px+ex)/2+4} ${(py+ey)/2-8} ${ex} ${ey}Q${ex-3} ${ey+9} ${px+7} ${py+6}Z" fill="${P.paper}" stroke="${P.key}" stroke-width="1.6" filter=url(#carve)/>`;}
+ for(let f=0;f<14;f++){out+=`<circle cx=${x+pitch*(.05+rnd()*.35)} cy=${y-a*.1+rnd()*26} r=${1.2+rnd()*2.4} fill="${P.paper}"/>`}
+}return out};
+o+=wave(560,26,P.blue,230,41)+wave(610,34,P.prus,200,17)+wave(690,44,P.deep,260,61);
+// land (banks) over water: strata cliffs, grass caps, tufts
+const cliff=(x0,x1,face)=>{ // face: 1 = right edge is the water edge (left bank), -1 = left edge is the water edge (right bank)
+  seed=face>0?31:77; const e=face>0?x1:x0; let d=`M${x0} ${H}L${x0} 470`; if(face>0){d+=`L${e-14} 470Q${e} 474 ${e} 492`;for(let y=492;y<H;y+=44){d+=`L${e-6+rnd()*14} ${y+22}L${e-8+rnd()*8} ${y+44}`}d+=`L${e} ${H}Z`}else{d=`M${x1} ${H}L${x1} 470L${e+14} 470Q${e} 474 ${e} 492`;for(let y=492;y<H;y+=44){d+=`L${e+6-rnd()*14} ${y+22}L${e+8-rnd()*8} ${y+44}`}d+=`L${e} ${H}Z`}
+  let out=`<path d="${d}" fill="#6E8BA3" stroke="${P.key}" stroke-width="3" filter=url(#carve) />`;
+  out+=`<clipPath id=c${face>0?1:2}><path d="${d}"/></clipPath><g clip-path=url(#c${face>0?1:2})>`;
+  out+=`<rect x=${x0} y=484 width=${x1-x0} height=300 fill="${P.deep}" opacity=".0" />`;
+  for(let y=500;y<H;y+=34){out+=`<path d="M${x0-10} ${y}q${(x1-x0)*.25} ${rnd()*10-5} ${(x1-x0)*.5} ${rnd()*8-4}t${(x1-x0)*.5+20} ${rnd()*8-4}" stroke="${P.key}" stroke-width="${1.4+rnd()*1.4}" fill=none opacity=".5" filter=url(#carve) />`}
+  out+=`<rect x=${x0} y=484 width=${x1-x0} height=300 fill="${P.deep}" opacity=".35" /><rect x=${face>0?e-26:e} y=484 width=26 height=300 fill="${P.pink}" opacity=".5" />`;
+  out+=`<rect x=${x0} y=484 width=${x1-x0} height=300 filter=url(#grainF) opacity=".35" /></g>`;
+  // grass cap
+  out+=`<path d="M${x0} 454L${face>0?e-10:x1}454L${face>0?e-10:x1} 478Q${face>0?e:e} 482 ${face>0?e:e} 486L${x0} 486Z" fill="${P.celMid}" opacity="0"/>`;
+  out+=`<path d="M${face>0?x0:e} 460H${face>0?e+2:x1}V484H${face>0?x0:e}Z" fill="${P.cel}" stroke="${P.key}" stroke-width="3" filter=url(#carve) />`;
+  for(let i=0;i<26;i++){const x=(face>0?x0:e)+rnd()*(face>0?e-x0:x1-e);out+=`<path d="M${x} 462l-3-12M${x+4} 462l1-14M${x+8} 462l4-11" stroke="${P.pine}" stroke-width="2.4" stroke-linecap=round />`}
+  return out};
+o+=cliff(-10,350,1)+cliff(670,W+10,-1);
+// village on the left bank, lantern and pines on the right
+const house=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x=-34 y=-40 width=68 height=40 fill="${P.paper}" stroke="${P.key}" stroke-width="3" filter=url(#carve) /><path d="M-48 -38L0 -78L48 -38Z" fill="${P.indigo}" stroke="${P.key}" stroke-width="3" filter=url(#carve) /><rect x=-10 y=-26 width=20 height=26 fill="${P.ver}" stroke="${P.key}" stroke-width="2.4"/><path d="M-30 -30H-14M14 -30H30" stroke="${P.key}" stroke-width="3"/></g>`;
+const pine=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x=-4 y=-10 width=8 height=34 fill="#6b4a2b" stroke="${P.key}" stroke-width="2.4"/>`+[0,1,2].map(i=>`<path d="M${-44+i*8} ${-6-i*34}L0 ${-52-i*34}L${44-i*8} ${-6-i*34}Z" fill="${P.pine}" stroke="${P.key}" stroke-width="3" filter=url(#carve) />`).join('')+`</g>`;
+o+=house(120,462,1.15)+house(236,462,.9)+pine(40,470,1.1)+pine(300,470,.8)+pine(760,470,1.2)+pine(920,470,1.5)+pine(840,470,.9);
+o+=`<g transform="translate(715 470)"><rect x=-12 y=-14 width=24 height=14 fill="#8f9bb0" stroke="${P.key}" stroke-width="2.6"/><rect x=-7 y=-52 width=14 height=38 fill="#8f9bb0" stroke="${P.key}" stroke-width="2.6"/><rect x=-18 y=-72 width=36 height=20 fill="#8f9bb0" stroke="${P.key}" stroke-width="2.6"/><rect x=-9 y=-64 width=18 height=8 fill="#F2C25B" /><path d="M-26 -72L0 -90L26 -72Z" fill="#8f9bb0" stroke="${P.key}" stroke-width="2.6"/></g>`;
+// bridge: ken=84px, x0=350?  P3-like: L(350) ... R(670) gap 320 -> 3.8 ken; use P2 layout 3 ken => scale 107
+const K=106,x0=352,y0=470; const px=(i)=>x0+i*K;
+const piece=(x1,y1,x2,y2,w,fill,tint)=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),a=Math.atan2(dy,dx)*180/Math.PI;return `<g transform="translate(${x1} ${y1}) rotate(${a})"><rect x=1.5 y=${-w/2+1.5} width=${L} height=${w} rx=${w/2.4} fill="${P.ver}" opacity=".45"/><rect x=0 y=${-w/2} width=${L} height=${w} rx=${w/2.4} fill="${fill}" stroke="${P.key}" stroke-width="3" filter=url(#carve)/><rect x=0 y=${-w/2} width=${L} height=${w} rx=${w/2.4} fill=none /><path d="M6 ${-w/2+3}H${L-6}" stroke="${P.cedarLight}" stroke-width="2.4" opacity=".8"/>${tint?`<rect x=0 y=${-w/2} width=${L} height=${w} rx=${w/2.4} fill="${tint}" opacity=".5"/>`:''}</g>`};
+// stone in water
+o+=`<path d="M${px(1)-30} 560Q${px(1)-24} 520 ${px(1)} 516Q${px(1)+26} 520 ${px(1)+32} 560Z" fill="#8f8f95" stroke="${P.key}" stroke-width="3" filter=url(#carve)/>`;
+o+=`<path d="M${px(2)-30} 560Q${px(2)-24} 520 ${px(2)} 516Q${px(2)+26} 520 ${px(2)+32} 560Z" fill="#8f8f95" stroke="${P.key}" stroke-width="3" filter=url(#carve)/>`;
+// posts (beams) from stones to joints
+o+=piece(px(1),524,px(1),y0+4,15,'url(#cedar)')+piece(px(2),524,px(2),y0+4,15,'url(#cedar)');
+// planks (with slight dip drawn on middle joints)
+o+=piece(px(0),y0,px(1),y0+6,17,'url(#cedar)',null)+piece(px(1),y0+6,px(2),y0+9,17,'url(#cedar)','#2D6A9F')+piece(px(2),y0+9,px(3),y0,17,'url(#cedar)');
+// pegs
+for(const [x,y] of [[px(0),y0],[px(1),y0+6],[px(2),y0+9],[px(3),y0]]) o+=`<circle cx=${x} cy=${y} r=9 fill="${P.paper}" stroke="${P.key}" stroke-width="3"/><circle cx=${x} cy=${y} r=3 fill="${P.ver}"/>`;
+// traveller (Mia) simple
+o+=`<g transform="translate(${px(1)-6} ${y0-8})"><ellipse cx=0 cy=26 rx=24 ry=5 fill="${P.key}" opacity=".18"/><path d="M-16 24L-12-30Q0-40 12-30L16 24Z" fill="${P.cel}" stroke="${P.key}" stroke-width="3" filter=url(#carve)/><rect x=-16 y=-4 width=32 height=9 fill="${P.ver}" stroke="${P.key}" stroke-width="2.4"/><circle cx=0 cy=-46 r=19 fill="#F2D0B1" stroke="${P.key}" stroke-width="3"/><path d="M-20 -50Q-8 -76 18 -56Q8 -64 -2 -54Q-12 -48 -20 -50Z" fill="#1c1715" stroke="${P.key}" stroke-width="2.4"/><circle cx=-6 cy=-46 r=2.6 fill="${P.key}"/><circle cx=7 cy=-46 r=2.6 fill="${P.key}"/><path d="M-4 -38q5 4 10 0" stroke="${P.key}" stroke-width="2" fill=none stroke-linecap=round /><ellipse cx=18 cy=-6 rx=11 ry=7 fill="${P.paper}" stroke="${P.key}" stroke-width="2.4"/></g>`;
+// vermilion torii-like bridge rail seal etc. foreground reeds
+for(let i=0;i<22;i++){const x=rnd()*300,h=60+rnd()*80;o+=`<path d="M${x} ${H}Q${x+rnd()*16-8} ${H-h/2} ${x+rnd()*30-15} ${H-h}" stroke="${P.pine}" stroke-width="${3+rnd()*3}" fill=none stroke-linecap=round /><path d="M${x} ${H}Q${x+rnd()*16-8} ${H-h/2} ${x+rnd()*30-15} ${H-h}" stroke="${P.key}" stroke-width="1" fill=none opacity=".35"/>`}
+// foreground: dark bank band, bamboo, blossom branch, petals
+o+=`<path d="M0 ${H}L0 ${H-150}Q120 ${H-175} 240 ${H-150}Q330 ${H-136} 350 ${H-120}L350 ${H}Z" fill="${P.deep}" stroke="${P.key}" stroke-width="3" filter=url(#carve) /><path d="M${W} ${H}L${W} ${H-130}Q900 ${H-165} 800 ${H-140}Q700 ${H-125} 670 ${H-110}L670 ${H}Z" fill="${P.deep}" stroke="${P.key}" stroke-width="3" filter=url(#carve) />`;
+const bamboo=(x,h,w)=>{let out=`<rect x=${x} y=${H-h} width=${w} height=${h} fill="${P.celMid}" stroke="${P.key}" stroke-width="3" filter=url(#carve) />`;for(let y=H-h+50;y<H;y+=96)out+=`<path d="M${x-2} ${y}h${w+4}" stroke="${P.key}" stroke-width="3" />`;out+=`<rect x=${x+w*.18} y=${H-h} width=${w*.2} height=${h} fill="${P.cel}" opacity=".8" />`;return out};
+o+=bamboo(26,430,22)+bamboo(70,360,16)+bamboo(980,470,24);
+const leaf=(x,y,r,rot)=>`<path d="M0 0Q${r*.5} ${-r*.22} ${r} 0Q${r*.5} ${r*.22} 0 0Z" transform="translate(${x} ${y}) rotate(${rot})" fill="${P.pine}" stroke="${P.key}" stroke-width="2.4" />`;
+seed=55;for(let i=0;i<9;i++)o+=leaf(44,H-330+i*20,70+rnd()*40,-40-rnd()*70)+leaf(990,H-350+i*22,70+rnd()*40,200+rnd()*60);
+// blossom branch top right
+o+=`<path d="M${W+10} 110Q850 120 760 190T640 240" stroke="#3a2a22" stroke-width="9" fill=none stroke-linecap=round filter=url(#carve) /><path d="M${W+10} 110Q850 120 760 190T640 240" stroke="${P.key}" stroke-width="2" fill=none opacity=".5"/>`;
+seed=9;for(let i=0;i<22;i++){const t=rnd();const x=(W-60-t*330)+rnd()*30, y=118+t*110+rnd()*30;o+=`<circle cx=${x} cy=${y} r=${7+rnd()*5} fill="${P.pink}" stroke="${P.key}" stroke-width="1.8"/><circle cx=${x} cy=${y} r=2.2 fill="${P.ver}"/>`}
+for(let i=0;i<24;i++){const x=rnd()*W,y=120+rnd()*520;o+=`<ellipse cx=${x} cy=${y} rx=6 ry=3.2 fill="${P.pink}" stroke="${P.key}" stroke-width="1.2" transform="rotate(${rnd()*180} ${x} ${y})" opacity=".92"/>`}
+// UI: top bar seals + tray
+const seal=(x,y,s,fill,label)=>`<g transform="translate(${x} ${y})"><rect x=3 y=3 width=${s} height=${s} rx=10 fill="${P.key}" opacity=".35"/><path d="M12 0H${s-14}L${s} 10V${s-12}L${s-12} ${s}H10L0 ${s-10}V14Z" fill="${fill}" stroke="${P.key}" stroke-width="3" filter=url(#carve)/><text x=${s/2} y=${s+22} text-anchor=middle font-family="Shippori Mincho" font-weight=700 font-size=19 fill="${P.paper}" stroke="${P.key}" stroke-width=4 paint-order=stroke>${label}</text></g>`;
+o+=seal(12,12,64,P.indigo,'Home')+seal(W-96,12,64,P.indigo,'Hint')+seal(W-186,12,64,P.indigo,'Undo');
+o+=`<path d="M100 28H520L534 40L520 70H100Z" fill="${P.paper}" stroke="${P.key}" stroke-width="2.6" filter=url(#carve)/><rect x=100 y=28 width=420 height=14 fill="${P.cel}" opacity=".9"/><text x=118 y=62 font-family="Shippori Mincho" font-weight=700 font-size=26 fill="${P.key}">Stones in the Stream</text>`;
+// tray
+o+=`<rect x=0 y=${H-120} width=${W} height=120 fill="#3b2a1a" opacity=".0"/>`;
+o+=`<linearGradient id=tray x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="${P.cel}"/><stop offset=.25 stop-color="${P.paper}"/><stop offset=1 stop-color="${P.paperShade}"/></linearGradient><path d="M0 ${H-104}H${W}V${H}H0Z" fill=url(#tray) stroke="${P.key}" stroke-width="3"/><path d="M0 ${H-104}H${W}" stroke="${P.ver}" stroke-width="5"/>`;
+o+=seal(40,H-96,72,P.cedar,'Plank')+seal(150,H-96,72,P.cedar,'Beam')+seal(W-130,H-98,84,P.ver,'Try');
+o+=`<text x=240 y=${H-48} font-family=Andika font-size=24 fill="${P.key}">Planks bend. Give every joint a post.</text>`;
+// paper grain overlay
+o+=`<rect width=${W} height=${H} filter=url(#paper) opacity=".9" style="mix-blend-mode:multiply"/><rect width=${W} height=${H} filter=url(#mott) opacity=".55" style="mix-blend-mode:multiply"/>`;
+document.getElementById('s').innerHTML=o.replace(/\/>/g,' />');
+</script>
