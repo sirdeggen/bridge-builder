@@ -42,7 +42,8 @@ function outline(pts, w, jit) {
 export function makePiece(kind, key, parent) {
   const g = el('g', { class: `piece ${kind}` }, parent);
   const R = rng(hashStr(key)); const jit = Array.from({ length: 11 }, () => (R() - 0.5) * 1.2);
-  const ghost = el('path', { fill: PAL.ver, opacity: '.42' }, g);
+  const ghost2 = el('path', { fill: PAL.pale, opacity: '.5' }, g);
+  const ghost = el('path', { fill: PAL.ver, opacity: '.5' }, g);
   const body = el('path', { stroke: PAL.key, 'stroke-width': '3', 'stroke-linejoin': 'round', fill: CEDAR }, g);
   const grain = el('path', { fill: 'none', stroke: PAL.cedarShade, 'stroke-width': '1.1', opacity: '.55', 'stroke-linecap': 'round' }, g);
   const lit = el('path', { fill: 'none', stroke: PAL.cedarLight, 'stroke-width': '2.2', opacity: '.8', 'stroke-linecap': 'round' }, g);
@@ -61,8 +62,8 @@ export function makePiece(kind, key, parent) {
     const P = pts.map((p) => ({ x: p.x + sh, y: p.y - lift }));
     const { left, right, full } = outline(P, w, jit);
     const d = `${fmt(full)}Z`;
-    ghost.setAttribute('d', d); ghost.setAttribute('transform', `translate(1.5 1.5)`);
-    body.setAttribute('d', d); body.setAttribute('stroke-width', String(r1(Math.max(2, 3 * Math.min(1, K / 90)))));
+    ghost.setAttribute('d', d); ghost.setAttribute('transform', `translate(2.2 2)`); ghost2.setAttribute('d', d); ghost2.setAttribute('transform', `translate(-1.7 -1.4)`); // two colour blocks printed a little off the line
+    body.setAttribute('d', d); body.setAttribute('stroke-width', String(r1(Math.max(2, (kind === 'rope' ? 3.2 : 3.8) * Math.min(1, K / 90)))));
     let fill = o.fixed ? '#C9AA78' : tint(pose.use || 0, pose.mode, CEDAR);
     if (kind === 'rope') fill = PAL.straw; else if (kind === 'rib') fill = PAL.bamboo;
     if (kind === 'rope' && !pose.slack && pose.use > 0.15) fill = tint(pose.use, 'pull', PAL.straw);
