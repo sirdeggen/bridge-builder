@@ -43,7 +43,7 @@ export async function mountMap(G, o = {}) {
   const siteIds = (c) => (c === 3 ? ['the-square-that-leans', s.done.includes('the-storm') ? 'a-truss-for-the-cart' : 'a-truss-for-the-cart'] : Object.keys(SITES[c])).filter((id) => s.done.includes(id) || (id === 'a-truss-for-the-cart' && s.done.includes('the-storm')) || (replayShow(id)));
   const replayShow = (id) => (mode === 'visit' && false && id);
   for (const c of panels) {
-    const ids = siteIds(c); const sites = siteGeometry(c, pw, ph, (id) => hydrate(puzzleById(id)), ids);
+    const ids = siteIds(c); const sites = siteGeometry(c, pw, ph, (id) => hydrate(puzzleById(id)), ids, mode === 'visit' ? 0 : 0.17, mode === 'rest' ? 0.72 : 1);
     sitesByPanel.set(c, sites);
     const el = h('div', 'panel', strip); const org = origin(c - 1); el.style.cssText = `position:absolute;left:${org.x}px;top:${org.y}px;width:${pw}px;height:${ph}px;overflow:hidden`;
     panelEls.set(c, el);
@@ -75,10 +75,14 @@ export async function mountMap(G, o = {}) {
     zones.push(z);
   }
   function addPeople(c, svg) {
-    const st = sitesByPanel.get(c).slice(-1)[0]; if (!st) return; const ids = chapterPuzzles(c); const who = [...new Set(ids.flatMap((id) => [pmeta(id).who, pmeta(id).receiver]))].filter((w) => w && w !== 'audrey').slice(0, 3);
-    const sc = Math.max(0.5, Math.min(1.2, ph / 700)); const x0 = st.x1 + 40;
-    who.forEach((w, i) => { const g = svgEl('g', {}, svg); actors.push({ el: g, who: w, x: Math.min(pw - 50, x0 + i * 70 * sc), y: st.deckY - 2, s: sc * 0.95 }); });
-    const ga = svgEl('g', {}, svg); actors.push({ el: ga, who: 'audrey', x: st.x0 - 60 * sc, y: st.deckY - 2, s: sc * 0.95 }); const gs = svgEl('g', {}, svg); actors.push({ el: gs, kind: 'sagi', x: st.x0 - 150 * sc, y: st.deckY - 2, s: sc * 0.6 });
+    const sites = sitesByPanel.get(c); const st = sites.slice(-1)[0]; if (!st) return; const ids = chapterPuzzles(c);
+    const who = [...new Set(ids.flatMap((id) => [pmeta(id).who, pmeta(id).receiver]))].filter((w) => w && w !== 'audrey').slice(0, 2);
+    const left = { a: 10, b: sites[0].x0 - 8 }; const right = { a: st.x1 + 8, b: pw - 10 }; const baseSc = Math.max(0.6, Math.min(1.5, ph / 500));
+    const place = (spot, grp, y) => {
+      const room = spot.b - spot.a; if (room < 60 || !grp.length) return; const per = 58; const sc = Math.min(baseSc, room / (grp.length * per + 14));
+      grp.forEach((w, i) => { const g = svgEl('g', {}, svg); const x = spot.a + (i + 0.5) * (room / grp.length); const a = w === 'sagi' ? { kind: 'sagi', s: sc * 0.66 } : w === 'tama' ? { kind: 'tama', s: sc * 0.6 } : { who: w, s: sc }; actors.push({ el: g, x, y: y - 2, ...a }); });
+    };
+    if (portrait) { place(left, ['audrey', 'sagi'], sites[0].deckY); place(right, who, st.deckY); } else { place(left, ['audrey'], sites[0].deckY); place(right, ['sagi', ...who], st.deckY); }
   }
   function addProcession(svg, st) {
     if (!st) return; const bearers = s.choices.lantern ? ['audrey', 'mia', 'bella', 'hugh', 'mommy', 'daddy', 'tristan'] : ['luke', 'olivia', 'audrey', 'mia', 'bella', 'hugh', 'mommy']; const sc = Math.max(0.5, st.K / 100) * 0.9; const choice = s.choices.lantern;
@@ -109,7 +113,7 @@ export async function mountMap(G, o = {}) {
   if (mode === 'rest' || mode === 'ending') { const ev = h('div', 'evening', screen); ev.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(180deg, rgba(10,39,66,.46), rgba(29,43,99,.12) 45%, rgba(242,184,166,.16))`; }
   const home = homeSeal(G); screen.appendChild(home); home.style.zIndex = '20';
   const ui = h('div', 'mapui', screen); ui.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:12';
-  const caption = h('div', 'slip banded caption hidden', ui); caption.style.cssText = `position:absolute;left:${G.inset.left + 24}px;right:${G.inset.right + 24}px;bottom:${G.inset.bottom + 176}px;font-size:26px;padding:22px 22px 12px;pointer-events:auto`;
+  const caption = h('div', 'slip banded caption hidden', ui); caption.style.cssText = `position:absolute;left:${G.inset.left + 24}px;right:${G.inset.right + 24}px;bottom:${G.inset.bottom + (mode === 'visit' ? 176 : 150)}px;font-size:${W < 520 ? 21 : 26}px;padding:${W < 520 ? 18 : 22}px 22px 10px;pointer-events:auto`;
   caption.addEventListener('pointerdown', () => { if (caption.textContent) G.speak(caption.textContent, 'narrator'); });
   const say = (text, who = 'sagi', word = null) => { caption.classList.remove('hidden'); caption.textContent = text; live.textContent = text; G.speak(text, who); if (word && !s.words.includes(word) && (word !== 'compression' || s.seen?.squeeze)) { s.words.push(word); G.persist(); drawWords(); } };
 
@@ -213,7 +217,7 @@ export async function mountMap(G, o = {}) {
       else { scroll = anim.from + (anim.to - anim.from) * e; applyView(); if (p >= 1) { const d = anim.done; anim = null; d?.(); } }
     }
     for (const l of lanterns) { const f = 1 + (l.low ? 0.06 : 0.04) * Math.sin(t / (l.low ? 420 : 3000 / 6.28) + l.ph); l.el.setAttribute('transform', `translate(${l.base.x} ${l.base.y}) scale(${f.toFixed(3)})`); }
-    if (now - (update.last || 0) > 90) { update.last = now; for (const a of actors) { a.el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${a.s})`); a.el.innerHTML = a.kind === 'sagi' ? sagi({ name: 'idle', t: t / 1000 }) : person(a.who, { name: a.glad ? 'glad' : 'idle', t: t / 1000 + a.x * 0.01 }) + (a.lantern ? `<g transform="translate(24 -66)"><path d="M0 -14V-4" stroke="${PAL.key}" stroke-width="2"/><ellipse cy="8" rx="9" ry="11" fill="${PAL.lantern}" stroke="${PAL.key}" stroke-width="2.2"/></g>` : ''); } }
+    if (now - (update.last || 0) > 90) { update.last = now; for (const a of actors) { a.el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${a.s})`); a.el.innerHTML = a.kind === 'sagi' ? sagi({ name: 'idle', t: t / 1000 }) : a.kind === 'tama' ? tama({ name: 'idle', t: t / 1000 }) : person(a.who, { name: a.glad ? 'glad' : 'idle', t: t / 1000 + a.x * 0.01 }) + (a.lantern ? `<g transform="translate(24 -66)"><path d="M0 -14V-4" stroke="${PAL.key}" stroke-width="2"/><ellipse cy="8" rx="9" ry="11" fill="${PAL.lantern}" stroke="${PAL.key}" stroke-width="2.2"/></g>` : ''); } }
     if (visiting && zoom && !anim) { /* the traveller who first crossed walks once, quietly */ walkT += dt; if (walkT > 0) { const z = visiting; let g = z.walker; if (!g) { g = svgEl('g', {}, bridgeSvgs.get(z.c)); z.walker = g; } const st = z.st; const p = Math.min(1, walkT / 5200); const x = st.x0 + (st.x1 - st.x0) * p; const sc = st.K / 125; g.setAttribute('transform', `translate(${x} ${st.deckY - 3 * sc}) scale(${sc})`); g.innerHTML = person(pmeta(z.id).who, { name: p < 1 ? 'walk' : 'wave', t: t / 1000 }); } }
   }
   return {

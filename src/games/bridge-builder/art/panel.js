@@ -20,13 +20,13 @@ export const SITES = {
 const PLACE = { 1: 'asa', 2: 'mill', 3: 'gully', 4: 'cliffs', 5: 'moon', 6: 'river' };
 
 /** Resolve the sites of a chapter to pixels for a panel of W by H. `pzOf(id)` gives the runtime puzzle. */
-export function siteGeometry(chapter, W, H, pzOf, ids = null) {
+export function siteGeometry(chapter, W, H, pzOf, ids = null, lift = 0, squeeze = 1) {
   const out = [];
   for (const [id, [cx, by, wf]] of Object.entries(SITES[chapter])) {
     if (ids && !ids.includes(id)) continue;
-    const pz = pzOf(id); const span = Math.max(1, pz.banks[1] - pz.banks[0]); const gw = wf * W; const Kp = gw / span;
-    const x0 = cx * W - gw / 2; const deckY = by * H;
-    out.push({ id, pz, K: Kp, ox: x0 - pz.banks[0] * Kp, x0, x1: x0 + gw, deckY, waterY: pz.water == null ? null : deckY - pz.water * Kp, cx: cx * W });
+    const pz = pzOf(id); const span = Math.max(1, pz.banks[1] - pz.banks[0]); const gw = wf * squeeze * W; const Kp = gw / span;
+    const cxs = 0.5 + (cx - 0.5) * squeeze; const x0 = cxs * W - gw / 2; const deckY = (by - lift) * H;
+    out.push({ id, pz, K: Kp, ox: x0 - pz.banks[0] * Kp, x0, x1: x0 + gw, deckY, waterY: pz.water == null ? null : deckY - pz.water * Kp, cx: cxs * W });
   }
   return out.sort((a, b) => a.cx - b.cx);
 }

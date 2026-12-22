@@ -127,7 +127,7 @@ export async function mountBoard(G, o) {
     const phone = w < 520;
     const slipLeft = ins.left + 8 + 64 + 14; const slipRight = barRight - 72 * 3 - sealGap * 2 - 14;
     if (phone) { // the name goes on its own single line under the bar, so it never covers the Hint seal
-      titleSlip.className = 'title-slip slip chip display'; titleSlip.style.cssText = `position:absolute;left:50%;transform:translateX(-50%);top:${ins.top + 80}px;max-width:${w - 24}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;padding:4px 14px;pointer-events:none`;
+      titleSlip.className = 'title-slip slip chip display'; titleSlip.style.cssText = `position:absolute;left:50%;transform:translateX(-50%);top:${ins.top + 106}px;max-width:${w - 24}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;padding:4px 14px;pointer-events:none`;
     } else { titleSlip.style.left = `${slipLeft}px`; titleSlip.style.maxWidth = `${Math.max(120, slipRight - slipLeft)}px`; titleSlip.style.fontSize = portrait && slipRight - slipLeft < 360 ? '21px' : '26px'; titleSlip.style.overflow = 'hidden'; titleSlip.style.textOverflow = 'ellipsis'; }
     const trayH = lay.tray.h - ins.bottom; const n = kinds.length;
     if (phone) { // two rows: the pieces and Try, then the line of words
