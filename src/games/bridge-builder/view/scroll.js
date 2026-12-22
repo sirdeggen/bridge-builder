@@ -166,7 +166,7 @@ export async function mountScroll(G, o = {}) {
 
   // ---- the controls ----
   screen.appendChild(homeSeal(G));
-  const back = seal({ name: 'close', label: UI.back, icon: 'back', tone: 'cel', size: 64, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.leaveReplay(); else if (o.from === 'pause') G.openPause(); else G.openTitle(); } });
+  const back = seal({ name: 'close', label: UI.back, icon: 'back', tone: 'cel', size: 64, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.leaveReplay(); else if (o.from === 'pause') G.openPause(); else if (o.from === 'ending') G.openEnding(); else G.openTitle(); } });
   back.style.cssText += `;right:${ins.right + 10}px;top:${ins.top + 8}px`; screen.appendChild(back);
   const caption = h('div', 'slip banded caption hidden', screen); caption.style.cssText = `position:absolute;left:${ins.left + 18}px;right:${ins.right + 18}px;bottom:${ins.bottom + wordsH + 34}px;font-size:${phone ? 19 : 24}px;padding:18px 20px 8px;z-index:9;pointer-events:auto;text-align:center`;
   const say = (text) => { caption.classList.remove('hidden'); caption.textContent = text; live.textContent = text; G.speak(text, 'sagi'); clearTimeout(say.t); say.t = setTimeout(() => caption.classList.add('hidden'), 7000); };

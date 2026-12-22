@@ -77,7 +77,7 @@ export async function mountMap(G, o = {}) {
   function addPeople(c, svg) {
     const sites = sitesByPanel.get(c); const st = sites.slice(-1)[0]; if (!st) return; const ids = chapterPuzzles(c);
     const who = [...new Set(ids.flatMap((id) => [pmeta(id).who, pmeta(id).receiver]))].filter((w) => w && w !== 'audrey').slice(0, 2);
-    const left = { a: 10, b: sites[0].x0 - 8 }; const right = { a: st.x1 + 8, b: pw - 10 }; const baseSc = Math.max(0.6, Math.min(1.5, ph / 500));
+    const left = { a: portrait ? 10 : 100, b: sites[0].x0 - 8 }; const right = { a: st.x1 + 8, b: pw - 10 }; const baseSc = Math.max(0.6, Math.min(1.5, ph / 500));
     const place = (spot, grp, y) => {
       const room = spot.b - spot.a; if (room < 60 || !grp.length) return; const per = 58; const sc = Math.min(baseSc, room / (grp.length * per + 14));
       grp.forEach((w, i) => { const g = svgEl('g', {}, svg); const x = spot.a + (i + 0.5) * (room / grp.length); const a = w === 'sagi' ? { kind: 'sagi', s: sc * 0.66 } : w === 'tama' ? { kind: 'tama', s: sc * 0.6 } : { who: w, s: sc }; actors.push({ el: g, x, y: y - 2, ...a }); });
@@ -85,20 +85,22 @@ export async function mountMap(G, o = {}) {
     if (portrait) { place(left, ['audrey', 'sagi'], sites[0].deckY); place(right, who, st.deckY); } else { place(left, ['audrey'], sites[0].deckY); place(right, ['sagi', ...who], st.deckY); }
   }
   function addProcession(svg, st) {
-    if (!st) return; const bearers = s.choices.lantern === 'both' ? ['audrey', 'mia', 'luke', 'olivia', 'bella', 'hugh', 'mommy'] : s.choices.lantern ? ['audrey', 'mia', 'bella', 'hugh', 'mommy', 'daddy', 'tristan'] : ['luke', 'olivia', 'audrey', 'mia', 'bella', 'hugh', 'mommy']; const sc = Math.max(0.5, st.K / 100) * 0.9; const choice = s.choices.lantern;
-    bearers.forEach((w, i) => { const g = svgEl('g', {}, svg); actors.push({ el: g, who: w, x: st.ox + (1.2 + i * 0.95) * st.K, y: st.deckY - 8 * sc, s: sc, lantern: true, glad: true }); });
+    if (!st) return; const choice = s.choices.lantern; const sc0 = Math.max(0.55, st.K / 100) * 0.95;
+    // the supper itself: a mat on the deck with bowls and teacups, two people sitting at it, the others standing round with lanterns, no two the same
+    const crew = choice === 'both' ? ['audrey', 'mia', 'luke', 'olivia', 'bella', 'hugh', 'mommy'] : ['audrey', 'mia', 'luke', 'olivia', 'bella', 'tristan', 'mommy'];
+    const spots = [[1.2, 'cheer1', true, 1.0], [2.15, 'idle', true, 0.92], [3.1, 'sit', false, 0.9], [4.9, 'sit', false, 0.94], [5.85, 'proud', true, 1.02], [6.75, 'wave', false, 0.96], [7.4, 'clasp', true, 0.88]];
+    const mat = svgEl('g', {}, svg); const mx = st.ox + 4 * st.K; const my = st.deckY - 2; const mw = st.K * 1.35;
+    mat.innerHTML = `<path d="M${mx - mw / 2} ${my}L${mx - mw / 2 + 10} ${my - 9}H${mx + mw / 2 - 10}L${mx + mw / 2} ${my}Z" fill="${PAL.paper}" stroke="${PAL.key}" stroke-width="3"/><path d="M${mx - mw * .38} ${my - 4}H${mx + mw * .38}" stroke="${PAL.ver}" stroke-width="2.4"/><ellipse cx="${mx - mw * .16}" cy="${my - 12}" rx="${st.K * .1}" ry="${st.K * .045}" fill="${PAL.celMid}" stroke="${PAL.key}" stroke-width="2.2"/><ellipse cx="${mx + mw * .08}" cy="${my - 12}" rx="${st.K * .1}" ry="${st.K * .045}" fill="${PAL.cedar}" stroke="${PAL.key}" stroke-width="2.2"/><circle cx="${mx + mw * .3}" cy="${my - 14}" r="${st.K * .05}" fill="${PAL.pink}" stroke="${PAL.key}" stroke-width="2"/><circle cx="${mx - mw * .34}" cy="${my - 14}" r="${st.K * .05}" fill="${PAL.paper}" stroke="${PAL.key}" stroke-width="2"/>`;
+    crew.forEach((w, i) => { const [k, pose, lan, sz] = spots[i]; const g = svgEl('g', {}, svg); actors.push({ el: g, who: w, x: st.ox + k * st.K, y: st.deckY - (pose === 'sit' ? 0 : 8 * sc0), s: sc0 * sz, lantern: lan, pose }); });
     const cx = st.ox + 4 * st.K; const g = svgEl('g', {}, svg); const top = st.deckY - st.K * 2.3;
-    const lx = choice === 'olivia' ? cx + st.K * 0.55 : cx - st.K * 0.55; const rail = (x) => `<path d="M${x} ${st.deckY - 6}L${x + (x < cx ? 10 : -10)} ${top + st.K * 0.5}" stroke="${PAL.key}" stroke-width="8" stroke-linecap="round"/><path d="M${x} ${st.deckY - 6}L${x + (x < cx ? 10 : -10)} ${top + st.K * 0.5}" stroke="#8a6a46" stroke-width="4.4" stroke-linecap="round"/>`;
+    const lx = choice === 'olivia' ? cx + st.K * 0.7 : cx - st.K * 0.7; const rail = (x) => `<path d="M${x} ${st.deckY - 6}L${x + (x < cx ? 10 : -10)} ${top + st.K * 0.5}" stroke="${PAL.key}" stroke-width="8" stroke-linecap="round"/><path d="M${x} ${st.deckY - 6}L${x + (x < cx ? 10 : -10)} ${top + st.K * 0.5}" stroke="#8a6a46" stroke-width="4.4" stroke-linecap="round"/>`;
     let ladder = ''; if (choice === 'luke' || choice === 'olivia') { ladder = rail(lx - 14) + rail(lx + 14); for (let y = top + st.K * 0.7; y < st.deckY - 20; y += st.K * 0.3) ladder += `<path d="M${lx - 14} ${y}H${lx + 14}" stroke="${PAL.key}" stroke-width="4"/>`; }
-    g.innerHTML = `${ladder}<path d="M${cx - st.K * 0.5} ${top - st.K * 0.5}H${cx + st.K * 0.5}" stroke="${PAL.key}" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${top}" r="${st.K * 0.9}" fill="${PAL.lantern}" opacity=".28"/>${lanternPaper(cx, top, st.K * 0.34, true)}`;
-    if (choice === 'luke') actors.push({ el: svgEl('g', {}, svg), who: 'luke', x: lx, y: top + st.K * 0.5, s: sc * 0.7, glad: true });
-    if (choice === 'olivia') actors.push({ el: svgEl('g', {}, svg), who: 'olivia', x: lx, y: top + st.K * 0.5, s: sc * 0.7, glad: true });
-    // 'both': Luke and Olivia stand side by side on the deck under the lantern, among the bearers
+    g.innerHTML = `${ladder}<path d="M${cx - st.K * 0.5} ${top - st.K * 0.5}H${cx + st.K * 0.5}" stroke="${PAL.key}" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${top}" r="${st.K * 1.5}" fill="${PAL.lantern}" opacity=".2"/><circle cx="${cx}" cy="${top}" r="${st.K * 0.9}" fill="${PAL.lantern}" opacity=".28"/>${lanternPaper(cx, top, st.K * 0.34, true)}<path d="M${cx - st.K * 0.28} ${top + st.K * 0.12}q${st.K * 0.28} ${st.K * 0.16} ${st.K * 0.56} 0" fill="none"/>`;
   }
 
   // ---- scroll state ----
   let scroll = 0; let vel = 0; let drag = null; let zoom = null; let anim = null; const maxScroll = () => Math.max(0, lenOf() - (axis === 'x' ? W : H));
-  const target = o.chapter ? Math.max(0, Math.min(maxScroll(), rod + (o.chapter - 1) * (axis === 'x' ? pw : ph) - (axis === 'x' ? 0 : (H - ph) / 2))) : (mode === 'ending' ? maxScroll() : Math.max(0, Math.min(maxScroll(), rod + (reached - 1) * (axis === 'x' ? pw : ph) - (axis === 'x' ? 0 : (H - ph) / 2))));
+  const target = o.chapter ? Math.max(0, Math.min(maxScroll(), rod + (o.chapter - 1) * (axis === 'x' ? pw : ph) - (axis === 'x' ? 0 : (H - ph) / 2))) : (mode === 'ending' ? Math.max(0, Math.min(maxScroll(), rod + (reached - 1) * (axis === 'x' ? pw : ph) - (axis === 'x' ? 0 : (H - ph) / 2))) : Math.max(0, Math.min(maxScroll(), rod + (reached - 1) * (axis === 'x' ? pw : ph) - (axis === 'x' ? 0 : (H - ph) / 2))));
   scroll = target; if (mode === 'visit' && !o.chapter && reached === 1) scroll = Math.min(rod, maxScroll());
   const applyView = () => {
     if (zoom) strip.style.transform = `translate(${zoom.tx}px, ${zoom.ty}px) scale(${zoom.s})`;
@@ -113,6 +115,9 @@ export async function mountMap(G, o = {}) {
   if (mode === 'rest' || mode === 'ending') { const ev = h('div', 'evening', screen); ev.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(180deg, rgba(10,39,66,.46), rgba(29,43,99,.12) 45%, rgba(242,184,166,.16))`; }
   const home = homeSeal(G); screen.appendChild(home); home.style.zIndex = '20';
   const ui = h('div', 'mapui', screen); ui.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:12';
+  // resting scenes put the words and seals on an indigo plate of waves, so they never lie on the picture
+  const phone = W < 520; let plate = null;
+  if (mode === 'rest' || mode === 'ending') { plate = h('div', 'rest-plate', screen); plate.style.height = `${G.inset.bottom + (phone ? 262 : portrait ? 246 : 236)}px`; }
   const caption = h('div', 'slip banded caption hidden', ui); caption.style.cssText = `position:absolute;left:${G.inset.left + 24}px;right:${G.inset.right + 24}px;bottom:${G.inset.bottom + (mode === 'visit' ? 176 : 150)}px;font-size:${W < 520 ? 21 : 26}px;padding:${W < 520 ? 18 : 22}px 22px 10px;pointer-events:auto`;
   caption.addEventListener('pointerdown', () => { if (caption.textContent) G.speak(caption.textContent, 'narrator'); });
   const say = (text, who = 'sagi', word = null) => { caption.classList.remove('hidden'); caption.textContent = text; live.textContent = text; G.speak(text, who); if (word && !s.words.includes(word) && (word !== 'compression' || s.seen?.squeeze)) { s.words.push(word); G.persist(); } };
@@ -135,7 +140,7 @@ export async function mountMap(G, o = {}) {
   }
   let rest = null;
   if (mode === 'rest' || mode === 'ending') rest = restButtons();
-  function stay() { if (!rest) return; rest.classList.add('hidden'); caption.classList.add('hidden'); const back = seal({ name: 'back', label: UI.back, icon: 'back', tone: 'cel', size: 72, onPress: () => { back.remove(); rest.classList.remove('hidden'); } }); back.style.cssText += `;right:${G.inset.right + 14}px;bottom:${G.inset.bottom + 44}px;pointer-events:auto`; ui.appendChild(back); }
+  function stay() { if (!rest) return; if (mode === 'ending') return G.openScroll({ from: 'ending' }); rest.classList.add('hidden'); plate?.classList.add('hidden'); caption.classList.add('hidden'); const back = seal({ name: 'back', label: UI.back, icon: 'back', tone: 'cel', size: 72, onPress: () => { back.remove(); rest.classList.remove('hidden'); plate?.classList.remove('hidden'); } }); back.style.cssText += `;right:${G.inset.right + 14}px;bottom:${G.inset.bottom + 44}px;pointer-events:auto`; ui.appendChild(back); }
   // visit mode buttons
   let visitRow = null;
   function leaveZoom() { if (!zoom) return; zoom = null; if (visiting?.walker) { visiting.walker.remove(); visiting.walker = null; } visiting = null; visitRow?.remove(); visitRow = null; applyView(); }
@@ -206,7 +211,7 @@ export async function mountMap(G, o = {}) {
       else { scroll = anim.from + (anim.to - anim.from) * e; applyView(); if (p >= 1) { const d = anim.done; anim = null; d?.(); } }
     }
     for (const l of lanterns) { const f = 1 + (l.low ? 0.06 : 0.04) * Math.sin(t / (l.low ? 420 : 3000 / 6.28) + l.ph); l.el.setAttribute('transform', `translate(${l.base.x} ${l.base.y}) scale(${f.toFixed(3)})`); }
-    if (now - (update.last || 0) > 90) { update.last = now; for (const a of actors) { a.el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${a.s})`); a.el.innerHTML = a.kind === 'sagi' ? sagi({ name: 'idle', t: t / 1000 }) : a.kind === 'tama' ? tama({ name: 'idle', t: t / 1000 }) : person(a.who, a.lantern ? { name: 'idle', t: t / 1000 + a.x * 0.01, lantern: true } : { name: a.glad ? 'glad' : 'idle', t: t / 1000 + a.x * 0.01 }); } }
+    if (now - (update.last || 0) > 90) { update.last = now; for (const a of actors) { a.el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${a.s})`); const key = `${a.kind || a.who}|${a.pose || ''}|${a.lantern}|${Math.floor(t / 200)}`; if (a.el._k === key) continue; a.el._k = key; a.el.innerHTML = a.kind === 'sagi' ? sagi({ name: 'idle', t: t / 1000 }) : a.kind === 'tama' ? tama({ name: 'idle', t: t / 1000 }) : person(a.who, a.lantern ? { name: a.pose || 'idle', t: t / 1000 + a.x * 0.01, lantern: true } : { name: a.pose || (a.glad ? 'glad' : 'idle'), t: t / 1000 + a.x * 0.01 }); } }
     if (visiting && zoom && !anim) { /* the traveller who first crossed walks once, quietly */ walkT += dt; if (walkT > 0) { const z = visiting; let g = z.walker; if (!g) { g = svgEl('g', {}, bridgeSvgs.get(z.c)); z.walker = g; } const st = z.st; const p = Math.min(1, walkT / 5200); const x = st.x0 + (st.x1 - st.x0) * p; const sc = st.K / 125; g.setAttribute('transform', `translate(${x} ${st.deckY - 3 * sc}) scale(${sc})`); g.innerHTML = person(pmeta(z.id).who, { name: p < 1 ? 'walk' : 'wave', t: t / 1000 }); } }
   }
   return {
