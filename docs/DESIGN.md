@@ -1240,3 +1240,11 @@ The game was built from this file. These are the places where the build found th
 **Art technique (6.3).** Heavy texture is baked into canvases through an `<img>` of a strict-XML SVG; every bake has a flat fallback. Cliff faces are courses of cut stone (each block a little lighter or darker, with a carved keyline), not plain strata. The live art (pieces, people, pegs) uses no filters; outline wobble is a seeded offset along the length of each piece. Paper grain is a normal-blend brown speckle, not `multiply`, which looks the same on this paper and costs less on an iPad.
 
 **Not built, on purpose.** The mist band does not drift with a horizontal mask per frame (it slides one baked strip). Keyboard control of the Workshop controls is the default focus order of the seals.
+
+**Found by playing it (second pass).**
+- A choice ends a run of pictures: the talk before it is one scene, the choice is its own, and the talk after it is a new one, with `at.talk` counting beats across all of them. (The first build handed the whole list to one scene and the C1 choice never showed.)
+- The Workshop has a Back seal in the place of Scroll. It returns to where she came from: the title, a resting scene or the ending. "Improve it" parks the half-built draft of the open puzzle and puts it back when she leaves the replay, by passing or by the Back seal of the scroll.
+- Turning the iPad on a solved board keeps it solved (the lacquer, the Next seal) and does not move the story.
+- Tapping the line in the tray, or the caption on the scroll, says it again.
+- Migration (8.3) was checked against what the old game really wrote (`book` entries are `{ id, jobId, width, traveler, members }`, with the old rows `goat` 2, `apples` 2, `gully` 3, `long` 0, `boat` 0 for the road and a creek bed on every job but `long` and `boat`).
+- The blossom branch of the title comes from the top left (the heron stands on the right); the reed worlds have no branch.
