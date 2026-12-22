@@ -85,7 +85,7 @@ export async function mountMap(G, o = {}) {
     if (portrait) { place(left, ['audrey', 'sagi'], sites[0].deckY); place(right, who, st.deckY); } else { place(left, ['audrey'], sites[0].deckY); place(right, ['sagi', ...who], st.deckY); }
   }
   function addProcession(svg, st) {
-    if (!st) return; const bearers = s.choices.lantern ? ['audrey', 'mia', 'bella', 'hugh', 'mommy', 'daddy', 'tristan'] : ['luke', 'olivia', 'audrey', 'mia', 'bella', 'hugh', 'mommy']; const sc = Math.max(0.5, st.K / 100) * 0.9; const choice = s.choices.lantern;
+    if (!st) return; const bearers = s.choices.lantern === 'both' ? ['audrey', 'mia', 'luke', 'olivia', 'bella', 'hugh', 'mommy'] : s.choices.lantern ? ['audrey', 'mia', 'bella', 'hugh', 'mommy', 'daddy', 'tristan'] : ['luke', 'olivia', 'audrey', 'mia', 'bella', 'hugh', 'mommy']; const sc = Math.max(0.5, st.K / 100) * 0.9; const choice = s.choices.lantern;
     bearers.forEach((w, i) => { const g = svgEl('g', {}, svg); actors.push({ el: g, who: w, x: st.ox + (1.2 + i * 0.95) * st.K, y: st.deckY - 8 * sc, s: sc, lantern: true, glad: true }); });
     const cx = st.ox + 4 * st.K; const g = svgEl('g', {}, svg); const top = st.deckY - st.K * 2.3;
     const lx = choice === 'olivia' ? cx + st.K * 0.55 : cx - st.K * 0.55; const rail = (x) => `<path d="M${x} ${st.deckY - 6}L${x + (x < cx ? 10 : -10)} ${top + st.K * 0.5}" stroke="${PAL.key}" stroke-width="8" stroke-linecap="round"/><path d="M${x} ${st.deckY - 6}L${x + (x < cx ? 10 : -10)} ${top + st.K * 0.5}" stroke="#8a6a46" stroke-width="4.4" stroke-linecap="round"/>`;
@@ -93,7 +93,7 @@ export async function mountMap(G, o = {}) {
     g.innerHTML = `${ladder}<path d="M${cx - st.K * 0.5} ${top - st.K * 0.5}H${cx + st.K * 0.5}" stroke="${PAL.key}" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${top}" r="${st.K * 0.9}" fill="${PAL.lantern}" opacity=".28"/>${lanternPaper(cx, top, st.K * 0.34, true)}`;
     if (choice === 'luke') actors.push({ el: svgEl('g', {}, svg), who: 'luke', x: lx, y: top + st.K * 0.5, s: sc * 0.7, glad: true });
     if (choice === 'olivia') actors.push({ el: svgEl('g', {}, svg), who: 'olivia', x: lx, y: top + st.K * 0.5, s: sc * 0.7, glad: true });
-    if (choice === 'both') { actors.push({ el: svgEl('g', {}, svg), who: 'luke', x: cx - st.K * 0.42, y: top + st.K * 0.9, s: sc * 0.65, glad: true }); actors.push({ el: svgEl('g', {}, svg), who: 'olivia', x: cx + st.K * 0.42, y: top + st.K * 0.9, s: sc * 0.65, glad: true }); }
+    // 'both': Luke and Olivia stand side by side on the deck under the lantern, among the bearers
   }
 
   // ---- scroll state ----

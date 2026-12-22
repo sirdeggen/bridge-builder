@@ -23,7 +23,6 @@ export const LOOK = {
 const OUT = 3.5; const IN = 1.5;
 const reg = { x: 1.6, y: 1.2 };
 const part = (d, fill, w = OUT) => ({ f: `<path d="${d}" fill="${fill}"/>`, l: `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>` });
-const join = (...ps) => ({ f: ps.map((p) => p.f).join(''), l: ps.map((p) => p.l).join('') });
 const line = (d, w = IN, o = 1, col = K) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
 
 const pattern = (id, look) => {
@@ -68,14 +67,13 @@ function arm(sx, sgn, a1, a2, look, { hand = 'mitten', u = 22, l = 21 } = {}) {
   const art = stroke(upper, wA + OUT, K) + stroke(flare, wF + OUT, K, 'butt') + stroke(upper, wA, fill) + stroke(flare, wF, fill, 'butt')
     + `<path d="M${r1(px + (-d2[1]) * wF / 2)} ${r1(py + d2[0] * wF / 2)}L${r1(px - (-d2[1]) * wF / 2)} ${r1(py - d2[0] * wF / 2)}" stroke="${PAL.paper}" stroke-width="3" stroke-linecap="butt"/>`
     + line(`M${r1(sx)} ${sy}L${r1(ex)} ${r1(ey)}`, 1.2, 0.35);
-  const lining = '';
   const cuff = look.cuff ? `<path d="M${r1(px + (-d2[1]) * wF / 2)} ${r1(py + d2[0] * wF / 2)}L${r1(px - (-d2[1]) * wF / 2)} ${r1(py - d2[0] * wF / 2)}" stroke="${look.cuff}" stroke-width="5" stroke-linecap="butt"/>` : '';
   const ang = Math.atan2(d2[1], d2[0]) * 180 / Math.PI - 90;
   let hd;
   if (hand === 'point') hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)})"><path d="M-4 -2Q-5 5 0 6Q5 5 4 -2ZM-1 5L-1 12Q0 14 1 12L1 5" fill="${SKIN}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
   else if (hand === 'chin') hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)})"><path d="M-5 0Q-6 7 0 8Q6 7 5 0Q0 -4 -5 0Z" fill="${SKIN}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
   else hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)})"><path d="M-5.5 -1Q-6.5 7 0 8Q6.5 7 5.5 -1Q0 -4 -5.5 -1Z" fill="${SKIN}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-4 1Q-9.5 2 -7.5 6.5Q-5 7 -3 5" fill="${SKIN}" stroke="${K}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>`;
-  return { art, cuff, lining, hd, wx, wy, ex, ey };
+  return { art, cuff, hd, wx, wy, ex, ey };
 }
 
 /**
@@ -90,10 +88,10 @@ export function person(id, pose = {}) {
   const bob = name === 'walk' ? Math.abs(Math.sin(t * 6.3)) * -3 : name === 'glad' ? -Math.abs(Math.sin(t * 7)) * 7 : Math.sin(t * 2.1) * -0.9;
   const swing = name === 'walk' ? Math.sin(t * 6.3) : 0; const sway = name === 'idle' || name === 'think' ? Math.sin(t * 1.3) * 1.2 : 0;
   const rob = `url(#pt-${id})`;
-  let aL; let aR; let mouth = 'neutral'; let tilt = 0; let lean = 0; let handR = 'mitten'; let handL = 'mitten';
+  let aL; let aR; let mouth = 'neutral'; let tilt = 0; let lean = 0;
   const br = Math.sin(t * 2.1) * 2;
   if (name === 'glad') { aL = arm(-16, -1, 150 + Math.sin(t * 7) * 8, 168, look); aR = arm(16, 1, 150 - Math.sin(t * 7) * 8, 168, look); mouth = 'open'; }
-  else if (name === 'think') { aL = arm(-16, -1, 6, 4, look); aR = arm(16, 1, 40, 219, look, { u: 21, l: 25 }); handR = 'chin'; tilt = 7; mouth = 'hm'; }
+  else if (name === 'think') { aL = arm(-16, -1, 6, 4, look); aR = arm(16, 1, 40, 219, look, { u: 21, l: 25 }); tilt = 7; mouth = 'hm'; }
   else if (name === 'wave') { aL = arm(-16, -1, 7, 4, look); aR = arm(16, 1, 118, 160 + Math.sin(t * 12) * 22, look); mouth = 'smile'; }
   else if (name === 'point') { aL = arm(-16, -1, 8, 4, look); aR = arm(16, 1, 84, 92, look, { hand: 'point', u: 22, l: 24 }); mouth = 'smile'; lean = 3; }
   else if (name === 'carry') { aL = arm(-16, -1, 42, 228, look, { u: 20, l: 18 }); aR = arm(16, 1, 42, 228, look, { u: 20, l: 18 }); }
@@ -126,7 +124,6 @@ export function person(id, pose = {}) {
   const lantern = look.lantern && name !== 'wave' && name !== 'glad' ? `<g transform="translate(${r1(aR.wx + 1)} ${r1(aR.wy + 4)})"><path d="M0 -3V3" stroke="${K}" stroke-width="2"/><ellipse cy="14" rx="9.5" ry="12" fill="${PAL.lantern}" stroke="${K}" stroke-width="2.4"/><path d="M-8.5 9q8.5 4 17 0M-8.5 19q8.5 4 17 0" stroke="${PAL.ver}" stroke-width="2" fill="none"/><path d="M-4 2h8" stroke="${K}" stroke-width="3"/></g>` : '';
   const flute = look.flute && name !== 'wave' ? `<g transform="translate(${r1(aR.wx)} ${r1(aR.wy + 3)}) rotate(-62)"><path d="M-4 0H30" stroke="${K}" stroke-width="6.6" stroke-linecap="round"/><path d="M-4 0H30" stroke="${PAL.bamboo}" stroke-width="3.4" stroke-linecap="round"/><path d="M10 0h1M16 0h1M22 0h1" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/></g>` : '';
   const bucket = look.bucket && name !== 'wave' ? `<g transform="translate(${r1(aL.wx)} ${r1(aL.wy + 10)})"><path d="M-9 -12Q0 -26 9 -12" fill="none" stroke="${K}" stroke-width="2"/><path d="M-10 -12H10L8 4Q0 7 -8 4Z" fill="${PAL.cedar}" stroke="${K}" stroke-width="2.4"/><path d="M-9 -5H9M-8.5 0H8.5" stroke="${PAL.cedarShade}" stroke-width="1.4"/></g>` : '';
-  const poleOld = look.pole ? `<g transform="translate(-30 -134) rotate(-10 30 60)"><path d="M0 0L${(name === 'walk') ? 68 : 62} 4" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M0 0L${(name === 'walk') ? 68 : 62} 4" stroke="${PAL.bamboo}" stroke-width="3" stroke-linecap="round"/><path d="M10 2V28M52 3V30" stroke="${K}" stroke-width="1.6"/><path d="M2 28H18L16 40H4ZM44 30H60L58 42H46Z" fill="${PAL.cedar}" stroke="${K}" stroke-width="2"/></g>` : '';
   let hat = '';
   if (look.hat === 'reed') hat = `<path d="M-36 -116Q0 -146 36 -116Q0 -122 -36 -116Z" fill="${PAL.straw}" stroke="${K}" stroke-width="3"/><path d="M-26 -118Q0 -138 26 -118M-16 -123Q0 -135 16 -123" stroke="${PAL.cedarShade}" stroke-width="1.4" fill="none"/><path d="M-17 -118L-20 -102M17 -118L20 -102" stroke="${PAL.ver}" stroke-width="1.6"/>`;
   if (look.hat === 'straw') hat = `<path d="M-40 -116Q0 -128 40 -116Q0 -108 -40 -116Z" fill="${PAL.straw}" stroke="${K}" stroke-width="3"/><path d="M-21 -118Q-19 -141 0 -141Q19 -141 21 -118Z" fill="${PAL.straw}" stroke="${K}" stroke-width="3"/><path d="M-21 -124H21" stroke="${PAL.ver}" stroke-width="4"/><path d="M-30 -117.5Q0 -111.6 30 -117.5" stroke="${PAL.cedarShade}" stroke-width="1.2" fill="none"/>`;

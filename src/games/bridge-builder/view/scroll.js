@@ -8,8 +8,8 @@ import { PAL, rng, r1 } from '../art/palette.js';
 import * as D from '../art/dress.js';
 import { lanternPaper } from '../art/dress.js';
 import { seal } from '../art/seal.js';
-import { person, tama } from '../art/people.js';
-import { ORDER, puzzleFor, toM, hydrate, puzzleById } from '../puzzles.js';
+import { person } from '../art/people.js';
+import { ORDER, puzzleFor, toM } from '../puzzles.js';
 import { CHAPTERS, UI, WORDS, WORD_ORDER } from '../story.js';
 import { chapterOf } from '../save.js';
 import { h, screenEl, homeSeal, liveRegion } from './ui.js';
@@ -187,4 +187,3 @@ export async function mountScroll(G, o = {}) {
     destroy() { clearTimeout(say.t); screen.remove(); G.sound.stopBed(); }, rebuild() { G.show(() => mountScroll(G, o), { wipe: false }); },
   };
 }
-void tama; void hydrate; void puzzleById;

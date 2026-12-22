@@ -94,7 +94,7 @@ export async function mountTalk(G, { beats, ctx, done, onIndex }) {
       c.actors.push({ el: c.put('', ''), kind: 'person', who: 'daddy', x: lx, y, s: 1.1 * sc * 1.25 }); c.actors.push({ el: c.put('', ''), kind: 'person', who: 'audrey', x: rx - K * 0.9, y, s: sc * 1.2 });
     } else if (ctx.scene === 'after') {
       const members = toM(G.session.bridges[ctx.id] || []); const map = (x, yy) => ({ x: lay.ox + x * K, y: lay.oy - yy * K }); const own = pz.fixed ? { ...pz } : pz; paintBridge(c.svg, own, ctx.id === 'the-storm' ? members : members, map, K, { lacquer: true });
-      const sp = b.who && b.who !== 'N' && b.who !== 'sagi' ? b.who : pmeta(ctx.id).who; c.actors.push({ el: c.put('', ''), kind: 'person', who: sp, x: rx - K * 0.5, y, s: sc * 1.25, glad: true });
+      const sp = b.who && b.who !== 'N' && b.who !== 'sagi' ? b.who : pmeta(ctx.id).who; c.actors.push({ el: c.put('', ''), kind: 'person', who: sp, x: rx - K * 1.05, y, s: Math.min(sc * 1.25, H * 0.0017), glad: true });
     } else {
       const sp = b.who && b.who !== 'N' && b.who !== 'sagi' ? b.who : pmeta(ctx.id || 'first-plank').who; c.actors.push({ el: c.put('', ''), kind: 'person', who: sp, x: lx, y, s: sc * 1.3 });
       c.actors.push({ el: c.put('', ''), kind: 'tama', x: rx + K * 0.3, y, s: sc * 0.8 });
