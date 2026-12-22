@@ -465,7 +465,7 @@ export async function mountBoard(G, o) {
   const api = {
     el: screen, update, visibility, name: workshop ? 'workshop' : 'board', tryNow: tryCross, hintNow: hint,
     destroy() { idle.stop(); clearTimeout(sayTimer); clearTimeout(glowTimer); clearTimeout(armedTimer); G.sound.cue('humOff'); stage.destroy(); screen.remove(); },
-    state() { return { puzzleId: pz.id, members: fromM(members), fixed: fromM(pz.fixed), pile: pileLeft(pz, members), selected, busy: busy || !!crossing, verdict, solved, hintRung: ladder.rung }; },
+    state() { return { puzzleId: pz.id, members: fromM(members), fixed: fromM(pz.fixed), pile: pileLeft(pz, members), selected, busy: (busy && !solved) || (!!crossing && crossing.phase !== 'done'), verdict, solved, hintRung: ladder.rung }; },
     solution() { return fromM(pz.solutions[0] || []); },
     pegPoint(id) { const p = pegs.get(id); if (!p) return null; const r = svg.getBoundingClientRect(); return { x: r.left + sx(p.x), y: r.top + sy(p.y) }; },
     rackPoint(kind) { const r = rack.get(kind)?.b.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; },

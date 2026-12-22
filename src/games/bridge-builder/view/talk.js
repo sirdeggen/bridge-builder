@@ -37,7 +37,9 @@ export async function sceneFor(G, ctx, beat) {
   return { st, lay, pz, svg, put };
 }
 
+let mounts = 0;
 export async function mountTalk(G, { beats, ctx, done, onIndex }) {
+  const uid = ++mounts;
   const { W, H } = G; const portrait = H > W * 1.05; const screen = screenEl('talk'); const live = liveRegion(screen);
   let index = Math.min(ctx.index || 0, beats.length - 1); let current = null; let busy = false; let lastDraw = 0; let tNow = 0;
   const sceneKey = (b) => (ctx.scene === 'prologue' ? `p${(b.panel || 'p1').slice(1)}` : b.scene === 'storm' ? 'storm' : b.opener ? `open${b.opener}` : 'puzzle');
@@ -83,16 +85,17 @@ export async function mountTalk(G, { beats, ctx, done, onIndex }) {
     c.actors = [];
     const sa = { x: Math.max(50, lay.ox - K * 0.6), y }; const speakerX = Math.min(W - 60, lay.ox + (pz.banks[1] * K) * 0.0 + K * 0.2);
     void speakerX;
-    const sg = c.put('', ''); c.actors.push({ el: sg, kind: 'sagi', x: W * 0.78, y, s: 0.8 * sc * 1.25 });
+    const sg = c.put('', ''); const lx = Math.max(70, lay.ox + pz.banks[0] * K - K * 0.5); const rx = Math.min(W - 90, lay.ox + pz.banks[1] * K + K * 0.7); c.bank = { lx, rx };
+    c.actors.push({ el: sg, kind: 'sagi', x: rx, y, s: 0.8 * sc * 1.25 });
     if (b.scene === 'storm') {
       const snap = G.stormSnapshot(); const dpz = { ...pz, fixed: toM(snap.fixed) }; const map = (x, yy) => ({ x: lay.ox + x * K, y: lay.oy - yy * K }); paintBridge(c.svg, dpz, [], map, K, { fixedWeathered: true });
-      c.actors.push({ el: c.put('', ''), kind: 'person', who: 'daddy', x: W * 0.12, y, s: 1.1 * sc * 1.25 }); c.actors.push({ el: c.put('', ''), kind: 'person', who: 'audrey', x: W * 0.62, y, s: sc * 1.2 });
+      c.actors.push({ el: c.put('', ''), kind: 'person', who: 'daddy', x: lx, y, s: 1.1 * sc * 1.25 }); c.actors.push({ el: c.put('', ''), kind: 'person', who: 'audrey', x: rx - K * 0.9, y, s: sc * 1.2 });
     } else if (ctx.scene === 'after') {
       const members = toM(G.session.bridges[ctx.id] || []); const map = (x, yy) => ({ x: lay.ox + x * K, y: lay.oy - yy * K }); const own = pz.fixed ? { ...pz } : pz; paintBridge(c.svg, own, ctx.id === 'the-storm' ? members : members, map, K, { lacquer: true });
-      const sp = b.who && b.who !== 'N' && b.who !== 'sagi' ? b.who : pmeta(ctx.id).who; c.actors.push({ el: c.put('', ''), kind: 'person', who: sp, x: W * 0.34, y, s: sc * 1.25, glad: true });
+      const sp = b.who && b.who !== 'N' && b.who !== 'sagi' ? b.who : pmeta(ctx.id).who; c.actors.push({ el: c.put('', ''), kind: 'person', who: sp, x: rx - K * 0.5, y, s: sc * 1.25, glad: true });
     } else {
-      const sp = b.who && b.who !== 'N' && b.who !== 'sagi' ? b.who : pmeta(ctx.id || 'first-plank').who; c.actors.push({ el: c.put('', ''), kind: 'person', who: sp, x: W * 0.3, y, s: sc * 1.3 });
-      c.actors.push({ el: c.put('', ''), kind: 'tama', x: W * 0.9, y, s: sc * 0.8 });
+      const sp = b.who && b.who !== 'N' && b.who !== 'sagi' ? b.who : pmeta(ctx.id || 'first-plank').who; c.actors.push({ el: c.put('', ''), kind: 'person', who: sp, x: lx, y, s: sc * 1.3 });
+      c.actors.push({ el: c.put('', ''), kind: 'tama', x: rx + K * 0.3, y, s: sc * 0.8 });
     }
   }
   function drawActors(t) { const c = current; if (!c?.actors) return; const speaker = beats[index]?.who; for (const a of c.actors) { a.el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${a.s})`); if (a.kind === 'sagi') a.el.innerHTML = sagi({ name: speaker === 'sagi' ? 'speaking' : 'idle', t: t / 1000, dir: -1 }); else if (a.kind === 'tama') a.el.innerHTML = tama({ name: 'idle', t: t / 1000, dir: -1 }); else a.el.innerHTML = person(a.who, { name: a.glad ? 'glad' : speaker === a.who ? 'wave' : 'idle', t: t / 1000, dir: 1 }); } }
@@ -100,7 +103,7 @@ export async function mountTalk(G, { beats, ctx, done, onIndex }) {
   function finish() { if (busy) return; G.speak?.(''); done(); }
   await show(index, true);
   return {
-    el: screen, name: 'talk', talkInfo: () => ({ index, total: beats.length }), update(dt, t) { tNow = t; current?.st.update(dt, t); if (t - lastDraw > 90) { lastDraw = t; drawActors(t); } }, destroy() { current?.st.destroy(); screen.remove(); },
+    el: screen, name: 'talk', talkInfo: () => ({ index, total: beats.length, id: uid }), update(dt, t) { tNow = t; current?.st.update(dt, t); if (t - lastDraw > 90) { lastDraw = t; drawActors(t); } }, destroy() { current?.st.destroy(); screen.remove(); },
     rebuild() { G.show(() => mountTalk(G, { beats, ctx: { ...ctx, index }, done, onIndex }), { wipe: false }); }, state: () => ({}),
   };
 }
