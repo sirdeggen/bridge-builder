@@ -111,7 +111,7 @@ export async function mountBoard(G, o) {
   const tryBtn = seal({ name: 'try', label: UI.try, icon: 'lantern', tone: 'ver', size: 84, onPress: () => tryCross() }); tray.appendChild(tryBtn);
   const nextBtn = seal({ name: 'next', label: UI.next, icon: 'arch', tone: 'ver', size: 84, onPress: () => { if (!busy || solved) G.afterWin?.(); } }); nextBtn.classList.add('hidden'); tray.appendChild(nextBtn);
   kinds.forEach((k) => { const b = seal({ name: `rack:${k}`, label: PIECE_NAME[k], icon: k, tone: 'cedar', size: W < 520 ? 64 : 72, onPress: () => select(k), aria: `${PIECE_NAME[k]}` }); b.classList.add('rack-block'); const c = h('span', 'count', b); b.dataset.kind = k; tray.appendChild(b); rack.set(k, { b, c }); });
-  const hintBtn = seal({ name: 'hint', label: UI.hint, icon: 'paw', tone: 'indigo', size: 72, onPress: () => hint() }); const undoBtn = seal({ name: 'undo', label: UI.undo, icon: 'undo', tone: 'indigo', size: 72, repeat: true, onPress: () => undoStep() }); const mapBtn = workshop ? seal({ name: 'back', label: UI.back, icon: 'next', tone: 'cel', size: 72, onPress: () => G.leaveWorkshop() }) : seal({ name: 'scroll', label: UI.map, icon: 'scroll', tone: 'indigo', size: 72, onPress: () => G.openMap({ from: o.replay ? 'replay' : 'board' }) });
+  const hintBtn = seal({ name: 'hint', label: UI.hint, icon: 'paw', tone: 'indigo', size: 72, onPress: () => hint() }); const undoBtn = seal({ name: 'undo', label: UI.undo, icon: 'undo', tone: 'indigo', size: 72, repeat: true, onPress: () => undoStep() }); const mapBtn = workshop ? seal({ name: 'back', label: UI.back, icon: 'back', tone: 'cel', size: 72, onPress: () => G.leaveWorkshop() }) : seal({ name: 'scroll', label: UI.map, icon: 'scroll', tone: 'indigo', size: 72, onPress: () => G.openMap({ from: o.replay ? 'replay' : 'board' }) });
   if (workshop) hintBtn.classList.add('hidden');
   bar.append(hintBtn, undoBtn, mapBtn);
   const live = h('div', 'sr', screen, { 'aria-live': 'polite', role: 'status' });
@@ -126,7 +126,8 @@ export async function mountBoard(G, o) {
     for (const b of [mapBtn, undoBtn, hintBtn]) b.style.top = `${ins.top + 6}px`;
     const phone = w < 520;
     const slipLeft = ins.left + 8 + 64 + 14; const slipRight = barRight - 72 * 3 - sealGap * 2 - 14;
-    if (phone) { // the name goes on its own single line under the bar, so it never covers the Hint seal
+    if (phone && workshop) titleSlip.classList.add('hidden');
+    else if (phone) { // the name goes on its own single line under the bar, so it never covers the Hint seal
       titleSlip.className = 'title-slip slip chip display'; titleSlip.style.cssText = `position:absolute;left:50%;transform:translateX(-50%);top:${ins.top + 106}px;max-width:${w - 24}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;padding:4px 14px;pointer-events:none`;
     } else { titleSlip.style.left = `${slipLeft}px`; titleSlip.style.maxWidth = `${Math.max(120, slipRight - slipLeft)}px`; titleSlip.style.fontSize = portrait && slipRight - slipLeft < 360 ? '21px' : '26px'; titleSlip.style.overflow = 'hidden'; titleSlip.style.textOverflow = 'ellipsis'; }
     const trayH = (parseFloat(tray.style.height) || lay.tray.h) - ins.bottom; const n = kinds.length;
