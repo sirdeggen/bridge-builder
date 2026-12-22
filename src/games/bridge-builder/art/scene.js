@@ -120,6 +120,13 @@ function layerB(w, spec, g) {
         if (R() > 0.6) blocks += `<path d="M${r1(bx + 10)} ${r1(by + 8)}h${r1(bw * 0.4)}" stroke="${PAL.paper}" stroke-width="2.4" stroke-linecap="round" opacity=".16"/>`;
         x += bw + 2 + R() * 3; }
       s += `<g filter="url(#carve)">${blocks}</g>`; y += hgt + 1; }
+    // a warm wash down the lit face, and a thin waterfall on the far bank where the stream is fed from above
+    s += `<linearGradient id="wash${side}" gradientUnits="userSpaceOnUse" x1="${r1(edge)}" y1="0" x2="${r1(edge - dir * W * 0.26)}" y2="0"><stop offset="0" stop-color="${PAL.pink}" stop-opacity="${lit ? 0.4 : 0.08}"/><stop offset="1" stop-color="${PAL.pink}" stop-opacity="0"/></linearGradient><rect x="${r1(Math.min(edge, edge - dir * W * 0.26))}" y="${r1(g.deckY)}" width="${r1(W * 0.26)}" height="${r1(H)}" fill="url(#wash${side})"/>`;
+    if (side === 'R' && (w.name === 'morning' || w.name === 'late afternoon') && W - g.bankR > 200) {
+      const fx = g.bankR + Math.min(150, (W - g.bankR) * 0.42); const f0 = top(fx) + 14; let fs = `<path d="M${r1(fx - 9)} ${r1(f0)}L${r1(fx + 9)} ${r1(f0)}L${r1(fx + 6)} ${H + 10}L${r1(fx - 6)} ${H + 10}Z" fill="${PAL.pale}" stroke="${K}" stroke-width="2.4" opacity=".92"/>`;
+      for (let k = 0; k < 5; k++) fs += `<path d="M${r1(fx - 5 + k * 2.6)} ${r1(f0 + 6)}V${r1(H * (0.5 + R() * 0.45))}" stroke="${PAL.paper}" stroke-width="1.6" stroke-dasharray="${r1(10 + R() * 18)} ${r1(8 + R() * 14)}" opacity=".85"/>`;
+      s += `<g>${fs}</g>`;
+    }
     for (let i = 0; i < 9; i++) s += `<ellipse cx="${r1(Math.abs(edge - dir * R() * W * 0.32))}" cy="${r1(g.deckY + 40 + R() * (H - g.deckY))}" rx="${r1(30 + R() * 60)}" ry="${r1(10 + R() * 20)}" fill="${PAL.deep}" opacity="${r1(0.08 + R() * 0.12)}"/>`;
     // faceted chunks of stone, moss along the strata, thin cracks, roots hanging under the grass
     for (let i = 0; i < 22; i++) { const cx = edge - dir * (R() * W * 0.26); const cy = g.deckY + 26 + R() * (H - g.deckY); const n = 4 + Math.floor(R() * 2); let pd = ''; for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + R() * 0.8; const rr = 22 + R() * 56; pd += `${k ? 'L' : 'M'}${r1(cx + Math.cos(a) * rr * 1.5)} ${r1(cy + Math.sin(a) * rr * 0.7)}`; } s += `<path d="${pd}Z" fill="${R() > 0.5 ? PAL.paper : PAL.deep}" opacity="${r1(0.05 + R() * 0.1)}"/>`; if (i % 3 === 0) s += `<path d="M${r1(cx - 20)} ${r1(cy)}l${r1(14 + R() * 20)} ${r1(R() * 26 - 6)}l${r1(R() * 18)} ${r1(10 + R() * 16)}" stroke="${K}" stroke-width="1.6" fill="none" opacity=".4" stroke-linecap="round"/>`; }
