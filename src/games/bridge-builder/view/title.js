@@ -14,8 +14,8 @@ export async function mountTitle(G, { afterReset = false } = {}) {
   const screen = screenEl('title'); screen.appendChild(st.el);
   const arch = st.put(taiko(bankL - 6, bankR + 6, deckY - 4, H * (portrait ? 0.1 : 0.15), { broken: true }));
   const sg = st.put(''); const tm = st.put('');
-  const sScale = (portrait ? W * 0.0013 : H * 0.0015);
-  const sagiAt = { x: portrait ? W * 0.78 : W * 0.76, y: portrait ? deckY - 6 : deckY + 2 }; const tamaAt = { x: bankL - W * 0.045, y: deckY - 2 };
+  const sScale = (portrait ? W * 0.0013 : H * 0.0012);
+  const sagiAt = { x: portrait ? W * 0.76 : W * 0.72, y: portrait ? deckY - 6 : deckY + 2 }; const tamaAt = { x: bankL - W * 0.045, y: deckY - 2 };
   let lastDraw = 0;
   const draw = (t) => { sg.setAttribute('transform', `translate(${sagiAt.x} ${sagiAt.y}) scale(${sScale * 1.05})`); sg.innerHTML = sagi({ name: 'idle', t: t / 1000, dir: -1 }); tm.setAttribute('transform', `translate(${tamaAt.x} ${tamaAt.y}) scale(${sScale * 0.62})`); tm.innerHTML = tama({ name: save ? 'idle' : 'sleep', t: t / 1000 }); };
   draw(0);

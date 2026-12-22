@@ -1209,3 +1209,34 @@ Risks and the choices already made:
 - **Suspension is floppy in a linear model.** That is why P14 uses a light walker and a sag limit of 0.5 and Sagi says so. The data teaches exactly that: a hanging bridge dips, and the dip is information.
 - **Counts of alternatives** are what was printed in this session; if the engineer retunes any constant, re-run `docs/proto/verify.mjs --count` and update 4.1.
 - Things I did not build (so they are not in the design): a scoring of efficiency (it would break the calm rule), multiple travellers in the story, any text input.
+
+
+---
+
+## 11. What the build changed in this design
+
+The game was built from this file. These are the places where the build found the spec wrong or incomplete, and what is now true. Where this section and an earlier one disagree, this section wins.
+
+**Voice (7.5).** `F4` is on the flat-voice list that `test/voice-speakers.test.js` guards (`M2`, `M3`, `F4`), and that test also asks for a speed of at least 0.75. Old Sagi is `{ voice: 'F3', speed: 0.76, pitch: 0.95 }`: the voice the other narrators use, a little slower and lower. No cast member uses `F3`, so she still never sounds like a villager.
+
+**Solver constants (3.1).** `docs/proto/truss.mjs` does not export `GRADE` (the grade 0.5 is inline); `rules.js` holds `GRADE = 0.5`. `truss.js` itself is the prototype file, byte for byte.
+
+**The story cursor (8.1).** `at.stage = "open"` means "the run of pictures before the board of the first puzzle not yet done" (the chapter opener, a choice, the storm, the first speech line); `at.talk` indexes into `preBeats(puzzleId)` of `story.js`, and `at.puzzle` is always that puzzle. What comes after a pass (the receiver's thanks, a choice's answer, the word) is not saved: the pass writes `done` and moves `at` on at once, so a reload after a pass lands on the next picture, never on a half-told one. The note-mending scene lives at the start of the chapter 5 resting scene (it reappears until `choices.mended`), so a reload cannot lose it. The lantern choice (C3) is asked when the ending is opened and its answer is shown once (`at.talk` 0 to 1).
+
+**Sagi and Tama (6.7, 6.9 S4).** The banks of the long puzzles are only a few pixels wide on an iPad, so a heron "in the shallows" or a cat "on a post near Home" would stand on the bridge. They stand in the lower left foreground of the board, in front of the dark bank band, large and clear of every peg. The traveller waits at the start peg and the one who receives waits past the end peg.
+
+**Layout (3.8).** The road sits at about 54 percent of the height (50 in portrait). Puzzles that reach far below the road (P4, P5, P13 to P15) get a smaller scale so that the sky still shows above the road; the lowest peg and the highest peg always stay on screen. The scale is capped at 150 px per ken. The tray is 134 px in landscape. Pan mode widens the stage and the live layer together and moves them as one.
+
+**Reasons (3.4.1).** `slide` fires when a soft-ground peg has moved more than 0.15 ken (not 0.5) in the picture where the traveller stops. The traveller stops at the first station over the limit, not at the worst one, and at that moment the feet of P14 have only begun to creep. The walk stops 0.3 ken short, the bridge then eases to the failing station, so what she sees is the cause.
+
+**The scroll (5.1).** A panel is one painting per chapter: the chapter's sky and hills, stepped land, a gap cut for each bridge she has built there, the bridge lacquered and a lantern on a post. In portrait the panels are 70 percent of the screen height (not 62) so that the scroll fills the page. Word seals show three letters (the first three of the word); tapping one speaks the whole sentence. Visiting a bridge zooms the scroll to it, the traveller who first crossed walks over once, and a press on the road pokes it exactly as on the board (the solver runs live at up to 30 Hz).
+
+**The poke on the board (3.5).** After a pass only the poke works on the board (the bridge cannot be rebuilt while the Next seal is up); she can still lift nothing and place nothing there. The Workshop starts a new bridge as soon as she touches a piece after a pass.
+
+**Workshop (5.3).** The Workshop's banks are drawn with one tall post on each side (for the anchors at the top of the lattice) and slabs only below the road. Controls sit in two columns (landscape) or two rows (portrait) and the board is laid out inside the space that is left. Prints on the shelf are drawn thin (a fifth of the board's thickness).
+
+**Gate (9.6).** The gate cannot see `busy` when it is true during a pass; the hook reports `busy` as true only while a crossing is walking, a scene is being built, or a wipe is running, so `play.mjs` can press Next the moment the bridge has passed. `__sparkleTest.state().talk` carries a unique `id` per scene, because two single-line scenes in a row look identical otherwise.
+
+**Art technique (6.3).** Heavy texture is baked into canvases through an `<img>` of a strict-XML SVG; every bake has a flat fallback. Cliff faces are courses of cut stone (each block a little lighter or darker, with a carved keyline), not plain strata. The live art (pieces, people, pegs) uses no filters; outline wobble is a seeded offset along the length of each piece. Paper grain is a normal-blend brown speckle, not `multiply`, which looks the same on this paper and costs less on an iPad.
+
+**Not built, on purpose.** The mist band does not drift with a horizontal mask per frame (it slides one baked strip). Keyboard control of the Workshop controls is the default focus order of the seals.
