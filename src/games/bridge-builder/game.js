@@ -152,13 +152,16 @@ export function mount(root, api) {
       onPass: (members) => G.passed(id, members),
     }));
   };
+  /** She has watched a post bow. Only now may 'buckle' (and 'compression') be named: the experience comes before the word. */
+  G.sawSqueeze = () => { const s = S(); if (s.seen.squeeze) return; s.seen.squeeze = true; G.grantSqueezeWords(); G.persist(); };
+  G.grantSqueezeWords = () => { const s = S(); if (!s.seen.squeeze) return; if (s.done.includes('short-and-sturdy') && !s.words.includes('buckle')) s.words.push('buckle'); if (s.done.includes('the-long-lean') && !s.words.includes('compression')) s.words.push('compression'); };
   G.passed = (id, members) => {
     const s = S(); const wasDone = s.done.includes(id); const out = {};
     s.bridges[id] = fromM(members); if (!wasDone || !G.resume) s.draft = null;
     if (!wasDone) {
-      s.done.push(id); const w = P[id]?.word; if (w && !s.words.includes(w)) { s.words.push(w); out.word = w; }
+      s.done.push(id); const w = P[id]?.word; if (w && !s.words.includes(w) && (w !== 'buckle' || s.seen.squeeze)) { s.words.push(w); out.word = w; }
       if (id === 'a-truss-for-the-cart') s.storm = null;
-      afterPassPosition(id); G.resume = null;
+      G.grantSqueezeWords(); afterPassPosition(id); G.resume = null;
     } else { restoreAt(); }
     G.persist(); return out;
   };

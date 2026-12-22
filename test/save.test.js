@@ -80,3 +80,11 @@ test('"Improve it" after the whole story is done survives a reload, with its dra
   const cheat = parseSave(JSON.stringify(good({ done: ORDER.slice(0, 1), at: { stage: 'build', chapter: 1, puzzle: 'two-legs', replay: 'two-legs', talk: 0 } })));
   assert.equal(cheat.at.replay, null, 'a puzzle that is not done cannot be replayed');
 });
+
+test('"seen a squeeze" is saved, and an older save that already has the word keeps it', () => {
+  assert.equal(parseSave(JSON.stringify(good())).seen.squeeze, false);
+  assert.equal(parseSave(JSON.stringify(good({ seen: { squeeze: true } }))).seen.squeeze, true);
+  assert.equal(parseSave(JSON.stringify(good({ seen: { squeeze: 'yes' } }))).seen.squeeze, false);
+  const old = JSON.parse(JSON.stringify(good({ done: ORDER.slice(0, 4), words: ['span', 'buckle'] }))); delete old.seen;
+  assert.equal(parseSave(JSON.stringify(old)).seen.squeeze, true);
+});

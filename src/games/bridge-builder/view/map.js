@@ -111,7 +111,7 @@ export async function mountMap(G, o = {}) {
   const ui = h('div', 'mapui', screen); ui.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:12';
   const caption = h('div', 'slip banded caption hidden', ui); caption.style.cssText = `position:absolute;left:${G.inset.left + 24}px;right:${G.inset.right + 24}px;bottom:${G.inset.bottom + 176}px;font-size:26px;padding:22px 22px 12px;pointer-events:auto`;
   caption.addEventListener('pointerdown', () => { if (caption.textContent) G.speak(caption.textContent, 'narrator'); });
-  const say = (text, who = 'sagi', word = null) => { caption.classList.remove('hidden'); caption.textContent = text; live.textContent = text; G.speak(text, who); if (word && !s.words.includes(word)) { s.words.push(word); G.persist(); drawWords(); } };
+  const say = (text, who = 'sagi', word = null) => { caption.classList.remove('hidden'); caption.textContent = text; live.textContent = text; G.speak(text, who); if (word && !s.words.includes(word) && (word !== 'compression' || s.seen?.squeeze)) { s.words.push(word); G.persist(); drawWords(); } };
 
   // chapter rail: one lantern seal per reached chapter
   const rail = h('div', 'rail', ui); rail.style.cssText = portrait ? `position:absolute;right:${G.inset.right + 8}px;top:${G.inset.top + 92}px;display:flex;flex-direction:column;gap:14px` : `position:absolute;left:0;right:0;top:${G.inset.top + 8}px;display:flex;gap:12px;justify-content:center`;

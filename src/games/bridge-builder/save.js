@@ -11,7 +11,7 @@ const NOTES = ['carried', 'kind', 'hello'];
 export function fresh() {
   return {
     v: VERSION, started: false, at: { stage: 'prologue', chapter: 1, puzzle: null, replay: null, talk: 0 },
-    done: [], bridges: {}, draft: null, storm: null, choices: { first: null, note: null, mended: false, lantern: null }, words: [],
+    done: [], bridges: {}, draft: null, storm: null, choices: { first: null, note: null, mended: false, lantern: null }, words: [], seen: { squeeze: false },
     free: { width: 6, creek: 'shallow', who: 'audrey', draft: [], shelf: [], next: 1 }, settings: { voice: true, sound: true }, welcome: false,
   };
 }
@@ -91,6 +91,7 @@ function sanitize(o) {
   }
   if (Array.isArray(o.words)) s.words = [...new Set(o.words.filter((w) => WORD_ORDER.includes(w)))];
   s.welcome = o.welcome === true;
+  s.seen = { squeeze: isObj(o.seen) ? o.seen.squeeze === true : s.words.includes('buckle') }; // saves from before this field keep the words they have
   // bridges
   if (isObj(o.bridges)) for (const id of s.done) {
     if (id === 'the-storm' || !puzzleById(id)) { if (id === 'the-storm') { /* validated against the storm snapshot below */ } continue; }

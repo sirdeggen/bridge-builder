@@ -410,11 +410,13 @@ export async function mountBoard(G, o) {
   const weakOf = (snap) => snap.uses.reduce((w, q, i) => (q.use > (snap.uses[w]?.use ?? -1) ? i : w), 0);
   function endStop() { busy = false; crossing = null; fails++; stuck(); resetPegs(); drawRest(); drawWaiting(); pieceViews.forEach((v) => v.view.g.classList.remove('pulse')); }
   function reasonSay(reason) {
+    if (reason === 'squeeze') G.sawSqueeze?.();
     const line = reasonLine(pz.id, reason); const first = !spoken.has(`r:${reason}`); spoken.add(`r:${reason}`); say(line, 'sagi', { speak: first, hold: 9000 });
     lookAt = weakX(); tamaPose = 'alert'; setTimeout(() => { tamaPose = 'idle'; }, 3000);
   }
   const weakX = () => null;
-  function stuck() { if (fails === 3) say(UI.stuck, 'sagi', { hold: 8000 }); else if (fails === 6) say(UI.stuck2, 'sagi', { hold: 8000 }); }
+  let stuckTimer = 0; // the reason stays on the slip; the kind line follows it, never replaces it
+  function stuck() { clearTimeout(stuckTimer); const line = fails === 3 ? UI.stuck : fails === 6 ? UI.stuck2 : null; if (line) stuckTimer = setTimeout(() => say(line, 'sagi', { hold: 8000 }), 2600); }
 
   let passed = false;
   function onPassed() {
@@ -477,7 +479,7 @@ export async function mountBoard(G, o) {
 
   const api = {
     el: screen, update, visibility, name: workshop ? 'workshop' : 'board', tryNow: tryCross, hintNow: hint,
-    destroy() { if (drag?.piece) drag.piece.remove(); drag = null; poke = null; idle.stop(); clearTimeout(sayTimer); clearTimeout(glowTimer); clearTimeout(armedTimer); G.sound.cue('humOff'); stage.destroy(); screen.remove(); },
+    destroy() { clearTimeout(stuckTimer); if (drag?.piece) drag.piece.remove(); drag = null; poke = null; idle.stop(); clearTimeout(sayTimer); clearTimeout(glowTimer); clearTimeout(armedTimer); G.sound.cue('humOff'); stage.destroy(); screen.remove(); },
     state() { return { puzzleId: pz.id, members: fromM(members), fixed: fromM(pz.fixed), pile: pileLeft(pz, members), selected, busy: (busy && !solved) || (!!crossing && crossing.phase !== 'done'), verdict, solved, hintRung: ladder.rung }; },
     solution() { return fromM(pz.solutions[0] || []); },
     pegPoint(id) { const p = pegs.get(id); if (!p) return null; const r = svg.getBoundingClientRect(); return { x: r.left + sx(p.x), y: r.top + sy(p.y) }; },
