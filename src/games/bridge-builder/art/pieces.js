@@ -96,6 +96,8 @@ export function makePiece(kind, key, parent) {
       for (const [f, dir] of [[0.2, 1], [0.8, -1]]) { const p = at(f); const s = Math.max(5, w * 0.42); const d1 = (inward ? dir : -dir); cv += `M${r1(p.x - p.tx * s * d1 * 0.6 + p.nx * s)} ${r1(p.y - p.ty * s * d1 * 0.6 + p.ny * s)}L${r1(p.x + p.tx * s * d1 * 0.6)} ${r1(p.y + p.ty * s * d1 * 0.6)}L${r1(p.x - p.tx * s * d1 * 0.6 - p.nx * s)} ${r1(p.y - p.ty * s * d1 * 0.6 - p.ny * s)}`; }
     }
     chev.setAttribute('d', cv); chev.setAttribute('stroke', pose.use > 1 ? PAL.verDeep : PAL.key);
+    // a hint is drawn as a bold vermilion dashed outline on a pink wash, so a five-year-old cannot miss it
+    body.setAttribute('stroke', o.hint ? PAL.ver : PAL.key); body.setAttribute('stroke-dasharray', o.hint ? '10 7' : ''); if (o.hint) { body.setAttribute('stroke-width', '4.5'); body.setAttribute('fill', PAL.pink); for (const q of [grain, lit, deco, wraps, wrapsK, chev, ghost, ghost2]) q.setAttribute('opacity', '0'); }
     g.style.opacity = o.ghostOnly ? '0.5' : '1';
     state.mid = at(0.5);
     return state.mid;

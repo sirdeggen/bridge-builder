@@ -74,9 +74,14 @@ export function legalTargets(pz, placed, kind, aId) {
 export function sameMember(m, n) { return m.kind === n.kind && pairKey(m.a, m.b) === pairKey(n.a, n.b); }
 export const hasMember = (list, m) => list.some((n) => sameMember(n, m));
 
-/** The peg nearest (px, py) inside max(0.45 ken, 32 px), given pixels per ken. `at(p)` maps a peg to screen pixels. */
-export function snapPeg(pz, px, py, K, at, accept = null) {
-  const radius = Math.max(0.45 * K, 32); let best = null; let bd = radius;
+/**
+ * The peg nearest (px, py), given pixels per ken. `at(p)` maps a peg to screen pixels. A press that starts a piece
+ * (`wide` false) must be close to the peg, so the middle of a plank is free for a finger to poke; once a first peg is chosen
+ * or a piece is being dragged (`wide` true) the second peg is caught from further away.
+ */
+export const GRAB = { near: 0.28, far: 0.45, nearMin: 30, farMin: 32 };
+export function snapPeg(pz, px, py, K, at, accept = null, wide = true) {
+  const radius = wide ? Math.max(GRAB.far * K, GRAB.farMin) : Math.max(GRAB.near * K, GRAB.nearMin); let best = null; let bd = radius;
   for (const p of pz.pegs) {
     if (accept && !accept(p.id)) continue;
     const s = at(p); const d = Math.hypot(s.x - px, s.y - py);

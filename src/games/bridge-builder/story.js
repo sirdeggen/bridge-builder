@@ -14,7 +14,7 @@ export const UI = {
   stuck: 'Take your time. Bridges are made slowly.', stuck2: "Even Old Sagi's first bridge fell in the water.",
   welcome: 'Welcome back. Your old bridges are in the Workshop.',
   improve: 'Improve it', back: 'Back', keep: 'Keep', lift: 'Lift',
-  words: 'Words I know', narrower: 'Narrower', wider: 'Wider', shallow: 'Shallow', gorge: 'Gorge',
+  poke: 'Press the road. Feel it bend.', words: 'Words I know', narrower: 'Narrower', wider: 'Wider', shallow: 'Shallow', gorge: 'Gorge',
 };
 
 export const REFUSE = {

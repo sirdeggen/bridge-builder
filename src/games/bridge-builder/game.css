@@ -80,3 +80,8 @@
 .slip.title-slip:not(.chip)::before { content: ''; position: absolute; left: 50%; top: 8px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--key); box-shadow: 0 0 0 2px var(--ver); }
 .tray { background-color: #172255; background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cg fill='none' stroke='%238DB5D1' stroke-width='1.2' opacity='.22'%3E%3Cpath d='M0 22a22 22 0 0 1 44 0'/%3E%3Cpath d='M6 22a16 16 0 0 1 32 0'/%3E%3Cpath d='M12 22a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(#26357A, #121B47); border-top: 5px solid var(--ver); box-shadow: 0 -3px 0 var(--key); }
 .tray .say { box-shadow: 3px 4px 0 rgba(6,10,30,.5); }
+
+/* the second hint rung: a vermilion dashed ghost that breathes */
+.piece.hintghost { opacity: .85; filter: drop-shadow(0 0 5px rgba(217, 67, 42, .75)); animation: hintbreath 1.5s ease-in-out infinite; }
+@keyframes hintbreath { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .piece.hintghost { animation: none; opacity: .9; } }

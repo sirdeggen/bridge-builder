@@ -10,6 +10,7 @@ import { buildStage } from '../art/stage.js';
 import { makePiece, makePeg, svgEl, thickness } from '../art/pieces.js';
 import { person, sagi, tama, ox as oxArt, cartBody, cargo, wheel } from '../art/people.js';
 import { seal } from '../art/seal.js';
+import { handArt } from '../art/hand.js';
 import { icon } from '../art/icons.js';
 import { PAL } from '../art/palette.js';
 import { ease } from '../../../kit/motion.js';
@@ -185,8 +186,10 @@ export async function mountBoard(G, o) {
 
   function onChange(opts = {}) {
     if (workshop && solved) { solved = false; busy = false; crossing = null; pieceViews.forEach((v) => { v.lacq = 0; }); tryBtn.classList.remove('hidden'); resetPegs(); drawWaiting(); }
+    if (verdict) { clearTimeout(sayTimer); setAsk(); }
     sync(); drawRest(); refreshRack(); refreshPegs(); verdict = null; ladder.sync(members.map((m) => ({ ...m }))); clearGhost(); lifted = null; liftSeal.classList.add('hidden');
     o.onChange?.(members.map((m) => ({ ...m })), opts); idle.poke(); if (opts.fresh !== false) crossing = null;
+    if (members.length) stopDemo(); updateTeach();
   }
 
   // ---- placing, lifting, undo ----
@@ -226,7 +229,7 @@ export async function mountBoard(G, o) {
     if (r.ok) placeLinks(r.links); else refuse(r.why, a, pegPos(id)); refreshPegs();
   }
   const local = (e) => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  const nearPeg = (p, accept = null) => snapPeg(pz, p.x, p.y, K, (q) => ({ x: sx(q.x), y: sy(q.y) }), accept);
+  const nearPeg = (p, accept = null, wide = true) => snapPeg(pz, p.x, p.y, K, (q) => ({ x: sx(q.x), y: sy(q.y) }), accept, wide);
   function pieceAt(p) {
     let best = null; let bd = Math.max(16, K * 0.2);
     for (const [, v] of pieceViews) { if (v.m.fixed) continue; const a = pegPos(v.m.a); const b = pegPos(v.m.b); const d = distSeg(p, a, b); if (d < bd) { bd = d; best = v; } }
@@ -245,7 +248,11 @@ export async function mountBoard(G, o) {
     try { svg.setPointerCapture(e.pointerId); } catch { /* mouse */ }
     if (crossing) return;
     if (solved && !workshop) { const s0 = roadHit(p); if (s0 != null) startPoke(s0, e.pointerId); return; }
-    const peg = nearPeg(p);
+    stopDemo();
+    const peg = nearPeg(p, null, armed !== null);
+    if (peg && armed === null) { // a press well off the peg's centre but on a plank is a poke, not the start of a piece
+      const q = pegPos(peg); if (Math.hypot(q.x - p.x, q.y - p.y) > Math.max(0.2 * K, 22)) { const s2 = roadHit(p); if (s2 != null) { startPoke(s2, e.pointerId); return; } }
+    }
     if (peg) { if (!selected && kinds.length) selected = kinds[0]; drag = { from: peg, kind: selected, x: p.x, y: p.y, sx: p.x, sy: p.y, moved: false, id: e.pointerId, snap: null, piece: null }; refreshPegs(); return; }
     const pv = pieceAt(p);
     if (pv && pv.m.kind === 'plank') { const s1 = roadHit(p); if (s1 != null) { startPoke(s1, e.pointerId); poke.pending = pv; poke.t0 = performance.now(); return; } }
@@ -285,7 +292,7 @@ export async function mountBoard(G, o) {
 
   // ---- the poke ----
   let pokeLast = 0;
-  function startPoke(s, id) { poke = { id, s }; relax = null; pokeAt(s, true); }
+  function startPoke(s, id) { poke = { id, s }; relax = null; if (!G.session.seen.poke) { G.session.seen.poke = true; G.persist?.(); } clearTeach(); pokeAt(s, true); }
   function pokeAt(s, force = false) {
     const now = performance.now(); if (!force && now - pokeLast < 33) return; pokeLast = now; poke.s = s;
     const mc = modelFor(); if (!mc.road) return;
@@ -368,7 +375,7 @@ export async function mountBoard(G, o) {
   function cancelCrossing() { crossing = null; busy = false; relaxBridge(); G.sound.cue('humOff'); resetPegs(); drawRest(); drawWaiting(); }
   function relaxBridge() { crossing = null; }
   function tryCross() {
-    if (busy || crossing) return; G.unlockAudio?.(); idle.poke();
+    if (busy || crossing) return; G.unlockAudio?.(); idle.poke(); stopDemo(); clearTeach(); clearTimeout(sayTimer); setAsk();
     const mc = modelFor(); const full = !mc.partial && mc.road;
     let res = null;
     if (full) res = cross(pz, members, { keep: true }, STEP);
@@ -456,7 +463,8 @@ export async function mountBoard(G, o) {
 
   // ---- hints ----
   const hintState = { ghostKey: null };
-  function clearGhost() { if (ghost) { ghost.remove(); ghost = null; } clearTimeout(glowTimer); for (const v of pegView.values()) v.glow(false); }
+  let hintHand = null; let hintAt = null;
+  function clearGhost() { if (hintHand) { hintHand.remove(); hintHand = null; } if (ghost) { ghost.remove(); ghost = null; } clearTimeout(glowTimer); for (const v of pegView.values()) v.glow(false); }
   function hint() {
     if (busy || crossing) return; idle.poke(); const placed = members.map((m) => ({ ...m })); const r = ladder.press(placed);
     const nh = nextHint(pz, placed, (m) => 0); clearGhost();
@@ -465,14 +473,49 @@ export async function mountBoard(G, o) {
     if (r === 1) { say(P[pz.id]?.look || 'Look here.', 'sagi', { hold: 8000 }); pegView.get(piece.a).glow(true); pegView.get(piece.b).glow(true); glowTimer = setTimeout(() => { for (const v of pegView.values()) v.glow(false); }, 4000); sagiPose = 'pointing'; setTimeout(() => { sagiPose = 'idle'; }, 3000); }
     else if (r === 2 || (r === 3 && nh.lift)) {
       if (nh.lift && r === 3) { say(REFUSE.liftfirst, 'sagi', { hold: 6000 }); lifted = nh.lift; const pv = pieceViews.get(keyOf(nh.lift)); if (pv) { const a = pegPos(nh.lift.a); const b = pegPos(nh.lift.b); liftSeal.classList.remove('hidden'); positionLift((a.x + b.x) / 2, (a.y + b.y) / 2); drawRest(); } return; }
-      say(P[pz.id]?.rung2 || 'Like this.', 'sagi', { hold: 8000 }); ghost = makePiece(piece.kind, 'ghost', gFx); ghost.set({ a: pegPos(piece.a), b: pegPos(piece.b), use: 0, mode: 'calm' }, { K, ghostOnly: true }); ghost.g.setAttribute('stroke-dasharray', '6 5'); ghost.g.style.opacity = '.55';
+      say(P[pz.id]?.rung2 || 'Like this.', 'sagi', { hold: 8000 }); ghost = makePiece(piece.kind, 'ghost', gFx); ghost.set({ a: pegPos(piece.a), b: pegPos(piece.b), use: 0, mode: 'calm' }, { K, hint: true }); ghost.g.setAttribute('class', 'piece hintghost'); ghost.g.style.opacity = ''; hintHand = svgEl('g', { 'pointer-events': 'none' }, gFx); hintHand.innerHTML = handArt(0); hintAt = pegPos(piece.a);
     } else {
       const lay1 = tryLay(pz, members, piece.kind, piece.a, piece.b); if (lay1.ok) { say('Like this.', 'sagi', { hold: 5000 }); placeLinks(lay1.links, { viaHint: true }); }
     }
     refreshRack();
   }
-  const idle = createIdle({ onWiggle: (n) => { wiggle = 2000; G.sound.cue('tama'); const nh = !solved && nextHint(pz, members.map((m) => ({ ...m }))); tamaDir = nh ? (pegs.get(nh.piece.a).x > (pz.banks[0] + pz.banks[1]) / 2 ? 1 : -1) : 1; void n; } });
+  const idle = createIdle({ first: pz.id === 'first-plank' || pz.id === 'stones-in-the-stream' ? 8000 : 25000, onWiggle: (n) => { wiggle = 2000; G.sound.cue('tama'); const nh = !solved && nextHint(pz, members.map((m) => ({ ...m }))); tamaDir = nh ? (pegs.get(nh.piece.a).x > (pz.banks[0] + pz.banks[1]) / 2 ? 1 : -1) : 1; void n; } });
   idle.poke();
+
+  // ---- teaching by showing (docs/DESIGN.md 3.7): the first plank is demonstrated until she touches the board; the poke is shown once ----
+  const gDemo = svgEl('g', { 'pointer-events': 'none' }, gFx); let demoOn = pz.id === 'first-plank' && !workshop && !(o.members && o.members.length); let demoPiece = null; const demoT0 = performance.now() + 1600;
+  const demoHand = svgEl('g', { opacity: '0' }, gDemo); demoHand.innerHTML = handArt(0);
+  function stopDemo() { if (!demoOn) return; demoOn = false; demoPiece?.remove(); demoPiece = null; gDemo.innerHTML = ''; }
+  function stepDemo(now) {
+    if (!demoOn || now < demoT0) return; const first = pz.solutions[0]?.[0]; if (!first) return;
+    const a = pegPos(first.a); const b = pegPos(first.b); if (!demoPiece) demoPiece = makePiece('plank', 'demo', gDemo);
+    const T = G.reduced ? 1500 : (now - demoT0) % 6800; const hs = Math.min(0.78, 0.5 + K / 260);
+    let x = a.x; let y = a.y; let alpha = 1; let press = 0; let plankTo = null; let plankOp = 0;
+    if (G.reduced) { alpha = 1; plankTo = b; plankOp = 0.5; }
+    else if (T < 500) alpha = T / 500;
+    else if (T < 900) press = (T - 500) / 400;
+    else if (T < 2500) { const f = ease.smooth((T - 900) / 1600); x = a.x + (b.x - a.x) * f; y = a.y + (b.y - a.y) * f; press = 1; plankTo = { x, y }; plankOp = 0.6; }
+    else if (T < 2900) { x = b.x; y = b.y; press = 1 - (T - 2500) / 400; plankTo = b; plankOp = 0.6; }
+    else if (T < 4200) { x = b.x; y = b.y; alpha = Math.max(0, 1 - (T - 2900) / 500); plankTo = b; plankOp = Math.max(0, 0.6 - (T - 3300) / 900); }
+    else alpha = 0;
+    demoHand.setAttribute('transform', `translate(${x} ${y + 3}) scale(${hs}) rotate(-8)`); demoHand.setAttribute('opacity', String(Math.max(0, alpha)));
+    if (plankTo && plankOp > 0) { demoPiece.set({ a, b: plankTo, use: 0, mode: 'calm' }, { K, hint: true }); demoPiece.g.style.opacity = String(plankOp); demoPiece.g.style.display = ''; } else demoPiece.g.style.display = 'none';
+    demoHand.firstElementChild?.setAttribute('transform', `translate(0 ${press * 6})`);
+  }
+  let teach = null;
+  function clearTeach() { if (teach) { teach.g.remove(); teach = null; } }
+  function updateTeach() {
+    const want = pz.id === 'stones-in-the-stream' && !workshop && !G.session.seen.poke && !solved && !crossing && !busy;
+    const mc = want ? modelFor() : null;
+    if (!want || !mc.road || mc.partial) { clearTeach(); return; }
+    if (teach) return;
+    const total = mc.road.total; const nodeAt = (ni) => ({ x: mc.model.nodes[ni].x, y: mc.model.nodes[ni].y }); let pick = null;
+    for (const f of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) { const q = onRoad(mc.road, nodeAt, total * f); const px = sx(q.x); const py = sy(q.y); if (pz.pegs.every((p) => Math.hypot(sx(p.x) - px, sy(p.y) - py) > 0.4 * K)) { pick = { x: px, y: py }; break; } }
+    if (!pick) return;
+    const g = svgEl('g', { 'pointer-events': 'none' }, gFx); const ring = svgEl('circle', { r: '24', fill: 'none', stroke: PAL.ver, 'stroke-width': '4', opacity: '.7' }, g); const hand = svgEl('g', {}, g); hand.innerHTML = handArt(0);
+    teach = { g, ring, hand, x: pick.x, y: pick.y }; say(UI.poke, 'sagi', { hold: 9000 });
+  }
+  function stepTeach(now) { if (!teach) return; const p = G.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 420); teach.ring.setAttribute('transform', `translate(${teach.x} ${teach.y})`); teach.ring.setAttribute('r', String(18 + p * 12)); teach.ring.setAttribute('opacity', String(0.8 - p * 0.5)); teach.hand.setAttribute('transform', `translate(${teach.x + 4} ${teach.y + 6 + p * 8}) scale(.62) rotate(-8)`); }
 
   // ---- the frame loop ----
   let last = performance.now(); let hiddenPaused = false;
@@ -480,6 +523,8 @@ export async function mountBoard(G, o) {
     stage.update(dt, t); const now = performance.now();
     if (!crossing && !poke && !relax) { /* still scene */ }
     if (wiggle > 0) wiggle -= dt;
+    stepDemo(now); stepTeach(now);
+    if (hintHand) { const p = G.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 380); hintHand.setAttribute('transform', `translate(${hintAt.x + 3} ${hintAt.y + 4 + p * 7}) scale(.66) rotate(-8)`); }
     if (now - lastCharDraw > 90 || crossing) { lastCharDraw = now; drawChars(t); if (!crossing && !poke && !relax && !solved) drawWaiting(t / 1000); }
     for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.stamp) { const s = Math.max(1, 1.15 - f.t / 900); f.el.setAttribute('transform', `translate(${stageW - 80 - G.inset.right} ${lay.barH + 118}) rotate(3) scale(${s})`); continue; } if (f.dx != null) { const p = Math.min(1, f.t / f.life); f.el.setAttribute('cy', String(parseFloat(f.el.getAttribute('cy') || '0') + f.dy * dt / 1000)); f.el.setAttribute('cx', String(parseFloat(f.el.getAttribute('cx')) + f.dx * dt / 1000)); f.el.setAttribute('opacity', String(0.8 * (1 - p))); f.el.setAttribute('r', String(3 + p * 5)); } if (f.fade) f.el.style.opacity = String(0.5 * (1 - f.t / f.life)); if (f.t >= f.life) { f.el.remove(); fx.splice(i, 1); } }
     if (crossing) stepCrossing(dt, t);
@@ -490,7 +535,7 @@ export async function mountBoard(G, o) {
   function visibility(hid) { if (hid) idle.pause(); else idle.resume(); }
 
   // ---- first paint ----
-  sync(); resetPegs(); drawRest(); drawWaiting(); drawChars(0); refreshRack(); refreshPegs(); setAsk();
+  sync(); resetPegs(); drawRest(); drawWaiting(); drawChars(0); refreshRack(); refreshPegs(); setAsk(); updateTeach();
   if (o.members?.length === 0 || !o.members) { /* nothing yet */ }
   if (o.solved) { solved = true; passed = true; pieceViews.forEach((v) => { v.lacq = 1; }); drawRest(); tryBtn.classList.add('hidden'); nextBtn.classList.remove('hidden'); hintBtn.classList.add('hidden'); sayText.textContent = P[pz.id]?.win || ''; }
   setTimeout(() => { if (!o.quiet) say(askLine(pz.id, Object.values(pz.pile).reduce((a, b) => a + b, 0)), 'sagi'); }, 400);

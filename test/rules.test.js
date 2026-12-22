@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { tryLay, whyNot, between, snapPeg, pileLeft, workshopPuzzle, hasMember, counts } from '../src/games/bridge-builder/rules.js';
+import { tryLay, whyNot, between, snapPeg, GRAB, pileLeft, workshopPuzzle, hasMember, counts } from '../src/games/bridge-builder/rules.js';
 import { hydrate, puzzleById } from '../src/games/bridge-builder/puzzles.js';
 
 const P = (id) => hydrate(puzzleById(id));
@@ -38,6 +38,13 @@ test('the snap picks the nearest peg inside max(0.45 ken, 32 px)', () => {
   assert.equal(snapPeg(pz, 112, 6, 100, at), 'A'); assert.equal(snapPeg(pz, 140, 0, 100, at), 'A'); assert.equal(snapPeg(pz, 150, 60, 100, at), null);
   assert.equal(snapPeg(pz, 100, 0, 30, at), 'A');
   assert.equal(snapPeg(pz, 104, 0, 100, at, (id) => id !== 'A'), null);
+});
+test('the first press must be close to a peg, so the middle of a 1 ken plank is free for a finger to poke', () => {
+  const pz = P('stones-in-the-stream'); const at = (p) => ({ x: p.x * 100, y: -p.y * 100 });
+  assert.equal(snapPeg(pz, 112, 6, 100, at, null, false), 'A'); assert.equal(snapPeg(pz, 126, 0, 100, at, null, false), 'A');
+  assert.equal(snapPeg(pz, 135, 0, 100, at, null, false), null); assert.equal(snapPeg(pz, 150, 0, 100, at, null, false), null);
+  assert.equal(snapPeg(pz, 135, 0, 100, at, null, true), 'A'); // the second peg of a drag or a tap-tap is caught from further away
+  assert.ok(GRAB.near < GRAB.far);
 });
 test('the Workshop lattice has rock columns, a bed row and a road row', () => {
   const w = workshopPuzzle({ width: 5, creek: 'shallow' }); const peg = (id) => w.pegs.find((p) => p.id === id);
