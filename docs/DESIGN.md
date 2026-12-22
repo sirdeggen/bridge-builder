@@ -518,7 +518,7 @@ Each puzzle names its **one new idea**. Difficulty is 1 to 10.
 
 Notes the engineer needs:
 - **P3** the hint order is the stored solution's first. Of the four solutions, the cross-legged one (s1 to A and C, s2 to B and D) is the one a bright child will discover.
-- **P4** the trap (posts from the stream bed, 3 ken long) buckles: this is the whole puzzle. Rocks `m`, `m2`, `m3` are the short ones. The bow of a squeezed post is visible and slow: that moment is the lesson.
+- **P4** the trap (posts from the stream bed, 3 ken long) buckles: this is the whole puzzle. Rock `m` is the one short answer (the V of two short posts); the two tall rocks are the tempting straight-down move. The bow of a squeezed post is visible and slow: that moment is the lesson.
 - **P6** the neighbours' frame (three fixed pieces) is drawn already lashed with old rope and a hand-lettered "mend me" tag.
 - **P7** the traps: a ladder of squares. Display the three families with names in the scroll later ("A-frame", "fans", "Warren") as hung labels, not in the game flow.
 - **P9** the trap (all five ropes from the left cliff) fails; the closer-cliff pattern passes.
@@ -558,10 +558,9 @@ Notes the engineer needs:
 #### P4 `short-and-sturdy` (chapter 2, difficulty 3)
 
 - Train: `ox`. Start `L`, end `R`. Land ends at x=0 (left) and x=3 (right); water at y=-2.4; lowest drawn y=-3.4.
-- Pegs: L(0,0,P,d) A(1,0,d) B(2,0,d) R(3,0,P,d) tA(1,-3,P) tB(2,-3,P) m(1.5,-1.4,P) m2(0.5,-1.4,P) m3(2.5,-1.4,P)
+- Pegs: L(0,0,P,d) A(1,0,d) B(2,0,d) R(3,0,P,d) tA(1,-3,P) tB(2,-3,P) m(1.5,-1.4,P)
 - Pile: 3 planks, 2 beams.
 - Stored solution 1: road L-A-B-R; beam m-A m-B. (sag 0.05 of 0.12, hardest piece 75% of its limit)
-- Stored solution 2: road L-A-B-R; beam m2-A m3-B. (sag 0.05 of 0.12, hardest piece 75% of its limit)
 - Trap "tall posts from the stream bed": road L-A-B-R; beam tA-A tB-B -> strain (sag 0.05, hardest 132%).
 
 #### P5 `the-long-lean` (chapter 2, difficulty 4)
@@ -1248,3 +1247,21 @@ The game was built from this file. These are the places where the build found th
 - Tapping the line in the tray, or the caption on the scroll, says it again.
 - Migration (8.3) was checked against what the old game really wrote (`book` entries are `{ id, jobId, width, traveler, members }`, with the old rows `goat` 2, `apples` 2, `gully` 3, `long` 0, `boat` 0 for the road and a creek bed on every job but `long` and `boat`).
 - The blossom branch of the title comes from the top left (the heron stands on the right); the reed worlds have no branch.
+
+**Round 1 review (what is true now; this wins over everything above).**
+
+- **Phone (390 by 844).** The board name is a one-line chip under the top bar (the ema plaque on larger screens). The rack, Try and the line of words sit in two rows. The grown-ups' note is a scroll region over a fixed footer of four seals. Resting buttons use short labels ("Look", "Next", "Free") with the long ones as accessible names.
+- **Title (6.9 S1).** The name is a noren banner hung in the picture with a vermilion seal and the tagline (`art/banner.js`), swaying a little. The buttons sit on a dark lacquer tray (`trayStrip`), a wrapping 2 by 2 on a phone, with Continue's place written inside the tray. The speaker mutes sound and voice together. The welcome-back words are a small scroll beside Sagi, never over his face.
+- **Chapter opener (6.9 S6).** A tall hanging strip at the right with the chapter number as a vermilion seal, the name one word to a line, the place under a vermilion rule. It sits below the sun or moon and never in the middle of the picture.
+- **People (6.7).** One rig, drawn as colour blocks printed 1.6 px off a carved line (heavier on the silhouette than inside), kimono patterns (kasuri, asanoha, seigaiha, stripes), almond eyes without cheek dots, mitten hands with a thumb. Each person has their own height, hair, hat and thing carried (Audrey her mallet, Luke the note, Olivia the lantern, Bella the pot and her flute, Hugh a bucket, Mia a ribbon, Daddy the straw hat). Poses: idle, glad (cheer), think (hand to chin), point, bow, carry, wave, walk, sit. Talk lines choose a pose from the words (a thank or sorry bows, a question thinks, "look" points); the pause shows Audrey sitting; a traveller who has failed twice stands thinking.
+- **Her scroll (5.1).** "My scroll" is `view/scroll.js`: washi between two wooden rollers (left and right on a landscape screen, top and bottom on a portrait one). A serpentine road from Asa to Yu, a river that swells into a pool and crosses the road at every crossing (14 crossings: the storm shares the cart truss site), a small lacquered print of each bridge she built standing on its crossing with a lantern on a post (low for Olivia's until the note is mended), place names on small tags with the chapter number, a dotted road ahead, and the words in a strip of paper tags below, whole words, each speaking its sentence. Tapping a bridge opens the closer look (`view/map.js` with `focus`), where Improve it lives. Only built crossings are drawn, so no empty chapter shows. `rowCounts` keeps the middle rows odd so the river can follow the road round each bend on the outside. The resting scenes and the ending still use the chapter panels.
+- **Resting scene (2.7).** Three equal dark indigo seals with a vermilion icon (an eye, an arrow, a brush). The bridges are lifted 17 percent of the height and drawn at 72 percent of their width so Audrey and the travellers stand large on the banks beside them; the caption sits just above the seals.
+- **Mending the note (2.5).** Olivia and Sagi stand on the banks of her own lacquered bow bridge. The three cards sit low in a row and Send waits until one is chosen.
+- **Workshop (5.3).** The peg lattice is small pale dots that wake near a finger, a chosen peg or a piece, and are hidden in the empty sky. The chosen traveller shows a name. Twelve prints of 58 px fit the shelf.
+- **Words (2.6).** "buckle" (and "compression", whose line ends chapter 2) is named only after she has watched a post bow (`seen.squeeze` in the save, set when a squeeze line is said). A save from before that field keeps what it has.
+- **P4 (4.5).** One near rock `m` (the V of two short posts) and the two tall trap rocks. The second stored solution is gone.
+- **Reasons (3.4.1).** "sway" is only chosen when the structure has a beam or a rope; the line falls back to the puzzle's own "sag" line. A dropped piece with no peg under it is cancelled quietly. A second finger never takes over a live drag. The kind "take your time" line follows the reason after 2.6 s instead of replacing it.
+- **Save (8.1).** `seen: { squeeze }`; `at.resume` keeps the place she came from while she improves a finished bridge, and `at.replay` now survives a reload even after the story is done.
+- **Icons (6.8).** Stay and look is an eye, Back and Close are a left arrow, the brush is a brush with an ink drop. Seals can take an icon colour.
+- **Plates (6.8).** The puzzle name is an ema (wooden plaque), the action bar is an indigo noren strip, the title tray is lacquer, the opener is a hanging strip; cream paper is for body text only.
+- **Sky (6.4).** A low road stands a tall pale range of hills behind it; the sun and moon are kept below the top buttons; the moon has soft maria, not crater strokes. Cliff faces take a warm wash on the lit side and the mill stream has a thin waterfall.
