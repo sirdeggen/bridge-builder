@@ -140,8 +140,10 @@ function sanitize(o) {
 }
 
 // ---- migration from the old payload (8.3) ----
-const OLD_JOB_DECK = { goat: 2, apples: 2, gully: 3, long: 0, boat: 0 };
-const OLD_BED = { goat: true, apples: true, gully: false, long: false, boat: false, free: true };
+// the old jobs: the row of the deck, whether the creek bed was there, and the span between the banks
+const OLD_JOB_DECK = { goat: 2, apples: 2, gully: 3, long: 0, boat: 0, free: 2 };
+const OLD_BED = { goat: true, apples: true, gully: true, long: false, boat: false, free: true };
+const OLD_SPAN = { goat: 3, apples: 5, gully: 4, long: 6, boat: 5 };
 function convertMembers(list, deckRow, W) {
   const out = []; const seen = new Set();
   if (!Array.isArray(list)) return out;
@@ -170,12 +172,13 @@ export function migrate(old) {
     let n = 1;
     for (const b of book) {
       if (!isObj(b)) continue;
-      const job = typeof b.job === 'string' ? b.job : 'free';
+      const job = typeof b.jobId === 'string' ? b.jobId : 'free';
       const deckRow = OLD_JOB_DECK[job] ?? 2;
-      const w = int(Math.round(Number(b.width ?? (Array.isArray(b.banks) ? b.banks[1] - b.banks[0] : width))), 4, 8, width);
-      const members = convertMembers(b.members || b.pieces, deckRow, w);
+      const w = job === 'free' ? int(Math.round(Number(b.width)), 4, 8, width) : Math.max(4, Math.min(8, OLD_SPAN[job] ?? width));
+      const members = convertMembers(b.members, deckRow, w);
       if (!members.length) continue;
-      s.free.shelf.push({ id: `k${n++}`, width: w, creek: OLD_BED[job] === false ? 'gorge' : 'shallow', who: 'audrey', members, passed: false });
+      const who = WHO_LIST.includes(b.traveler) ? b.traveler : 'audrey';
+      s.free.shelf.push({ id: `k${n++}`, width: w, creek: OLD_BED[job] === false ? 'gorge' : 'shallow', who, members, passed: false });
     }
     s.free.next = n;
   } catch { /* an odd old save becomes a fresh one */ }

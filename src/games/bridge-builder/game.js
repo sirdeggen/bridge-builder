@@ -108,11 +108,12 @@ export function mount(root, api) {
 
   /** Run a list of beats (talk lines, chapter openers and choices) for puzzle `id`; `done` runs when the last is passed. */
   G.runBeats = (id, beats, index, done, scene = 'puzzle') => {
-    const run = async (i) => {
+    const run = (i) => {
       if (i >= beats.length) return done();
-      const b = beats[i];
-      if (b.choice) return G.openChoice(b.choice, { done: () => { setAt({ talk: i + 1 }); run(i + 1); }, back: null, id });
-      return G.runTalk(beats, { scene, id, index: i, stage: 'open', chapter: chapterOf(id) }, done);
+      if (beats[i].choice) return G.openChoice(beats[i].choice, { id, done: () => { setAt({ talk: i + 1 }); run(i + 1); } });
+      let j = i; while (j < beats.length && !beats[j].choice) j++;
+      const segment = beats.slice(i, j);
+      return G.show(() => mountTalk(G, { beats: segment, ctx: { scene, id, index: 0, stage: 'open', chapter: chapterOf(id) }, done: () => run(j), onIndex: (k) => { S().at.talk = i + k; G.persist(); } }));
     };
     return run(index || 0);
   };
@@ -120,7 +121,8 @@ export function mount(root, api) {
   G.openChoice = (which, o) => G.show(() => mountChoice(G, { which, ...o }));
   G.openTitle = (opts = {}) => G.show(() => mountTitle(G, opts));
   G.openMap = (o = {}) => G.show(() => mountMap(G, { mode: 'visit', ...o }));
-  G.openWorkshop = () => G.show(() => mountWorkshop(G));
+  G.openWorkshop = (from) => { if (from) G.workshopFrom = from; else if (!G.workshopFrom) G.workshopFrom = { kind: 'title' }; return G.show(() => mountWorkshop(G)); };
+  G.leaveWorkshop = () => { const f = G.workshopFrom || { kind: 'title' }; G.workshopFrom = null; G.sound.stopBed(); if (f.kind === 'rest') return G.openRest(f.chapter); if (f.kind === 'ending') return G.openEnding(); return G.openTitle(); };
   G.openPause = () => G.show(() => mountPause(G));
   G.openRest = (chapter) => {
     const n = chapter;
@@ -152,7 +154,7 @@ export function mount(root, api) {
   };
   G.passed = (id, members) => {
     const s = S(); const wasDone = s.done.includes(id); const out = {};
-    s.bridges[id] = fromM(members); s.draft = null;
+    s.bridges[id] = fromM(members); if (!wasDone || !G.resume) s.draft = null;
     if (!wasDone) {
       s.done.push(id); const w = P[id]?.word; if (w && !s.words.includes(w)) { s.words.push(w); out.word = w; }
       if (id === 'a-truss-for-the-cart') s.storm = null;
@@ -160,7 +162,8 @@ export function mount(root, api) {
     } else { restoreAt(); }
     G.persist(); return out;
   };
-  function restoreAt() { S().at = G.resume ? { ...G.resume, replay: null } : { ...atFromDone(S().done, true) }; G.resume = null; }
+  function restoreAt() { S().at = G.resume ? { ...G.resume, replay: null } : { ...atFromDone(S().done, true) }; G.resume = null; S().draft = G.parked || null; G.parked = null; }
+  G.leaveReplay = () => { restoreAt(); G.persist(); return G.playStage(); };
   function afterPassPosition(id) {
     const next = firstUndone(); const ch = chapterOf(id);
     if (!next) setAt({ stage: 'ending', chapter: 6, puzzle: null, replay: null, talk: 0 });
@@ -184,7 +187,7 @@ export function mount(root, api) {
     G.show(() => mountTalk(G, { beats, ctx: { scene: 'after', id, stage: 'after', chapter: chapterOf(id) }, done: go, onIndex: () => {} }));
     void s;
   };
-  G.improve = (id) => { G.resume = { ...at() }; setAt({ stage: 'build', replay: id, puzzle: id, chapter: chapterOf(id) }); S().draft = { puzzle: id, members: S().bridges[id] || [] }; G.persist(); return G.openBoard(id); };
+  G.improve = (id) => { G.resume = { ...at() }; G.parked = S().draft && S().draft.puzzle !== id ? S().draft : null; setAt({ stage: 'build', replay: id, puzzle: id, chapter: chapterOf(id) }); S().draft = { puzzle: id, members: S().bridges[id] || [] }; G.persist(); return G.openBoard(id); };
   G.nextChapter = () => {
     const n = at().chapter; const next = firstUndone();
     G.sitting.chapters++;

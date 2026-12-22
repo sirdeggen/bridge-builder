@@ -41,12 +41,17 @@ test('the storm snapshot must be legal and consistent', () => {
   const okStorm = good({ done: ORDER.slice(0, 6), storm: { fixed: [['b', 'D1', 'T1']], pile: {}, solution: [['p', 'D1', 'D2']] } }); assert.deepEqual(parseSave(JSON.stringify(okStorm)).storm.pile, { plank: 1, beam: 0, rope: 0, rib: 0 });
 });
 test('migration: the old kept bridges become shelf prints, nothing is marked done', () => {
-  const legacy = { done: ['goat', 'apples'], drafts: { goat: [], free: [{ id: 1, kind: 'plank', a: { col: 0, row: 2 }, b: { col: 1, row: 2 } }] }, freeWidth: 5, traveler: 'goat', next: 3,
-    book: [{ job: 'gully', width: 5, banks: [0, 5], members: [{ id: 1, kind: 'post', a: { col: 1, row: 4 }, b: { col: 1, row: 3 } }, { id: 2, kind: 'plank', a: { col: 0, row: 3 }, b: { col: 1, row: 3 } }, { id: 3, kind: 'rope', a: { col: 9, row: 9 }, b: { col: 1, row: 3 } }] }, { job: 'free', width: 6, members: [{ id: 4, kind: 'beam', a: { col: 0, row: 2 }, b: { col: 1, row: 3 } }] }] };
+  // the shape the old game wrote (git show ea5e5b8:src/games/bridge-builder/save.js): book entries are { id, jobId, width, traveler, members }
+  const legacy = { done: ['goat', 'apples'], drafts: { goat: [{ id: 'm1', kind: 'beam', a: { col: 0, row: 2 }, b: { col: 1, row: 3 } }], free: [{ id: 'm1', kind: 'plank', a: { col: 0, row: 2 }, b: { col: 1, row: 2 } }] }, freeWidth: 5, traveler: 'goat', next: 3,
+    book: [{ id: 'bridge-1', jobId: 'gully', width: null, traveler: 'daddy', members: [{ id: 'm1', kind: 'post', a: { col: 1, row: 4 }, b: { col: 1, row: 3 } }, { id: 'm2', kind: 'plank', a: { col: 0, row: 3 }, b: { col: 1, row: 3 } }, { id: 'm3', kind: 'rope', a: { col: 9, row: 9 }, b: { col: 1, row: 3 } }] },
+      { id: 'bridge-2', jobId: 'long', width: null, traveler: 'mia', members: [{ id: 'm1', kind: 'beam', a: { col: 0, row: 0 }, b: { col: 1, row: 1 } }] },
+      { id: 'bridge-3', jobId: 'free', width: 6, traveler: 'mommy', members: [{ id: 'm1', kind: 'beam', a: { col: 0, row: 2 }, b: { col: 1, row: 3 } }] }] };
   const m = parseSave(JSON.stringify(legacy));
   assert.equal(m.started, false); assert.equal(m.welcome, true); assert.deepEqual(m.done, []); assert.equal(m.free.width, 5); assert.equal(m.free.who, 'audrey');
-  assert.equal(m.free.shelf.length, 2); assert.equal(m.free.shelf[0].creek, 'gorge'); assert.equal(m.free.shelf[1].creek, 'shallow'); assert.equal(m.free.shelf[0].passed, false);
-  assert.deepEqual(m.free.shelf[0].members.map((x) => x.join(':')).sort(), ['b:1,1:1,0', 'p:0,0:1,0'].sort()); assert.deepEqual(m.free.draft, [['p', '0,0', '1,0']]);
+  assert.equal(m.free.shelf.length, 3);
+  assert.deepEqual(m.free.shelf.map((x) => [x.width, x.creek, x.who, x.passed]), [[4, 'shallow', 'daddy', false], [6, 'gorge', 'mia', false], [6, 'shallow', 'mommy', false]]);
+  assert.deepEqual(m.free.shelf[0].members.map((x) => x.join(':')).sort(), ['b:1,1:1,0', 'p:0,0:1,0'].sort());
+  assert.deepEqual(m.free.shelf[1].members, [['b', '0,0', '1,1']]); assert.deepEqual(m.free.draft, [['p', '0,0', '1,0']]);
   assert.equal(migrate({}).welcome, false); assert.ok(!('drafts' in JSON.parse(JSON.stringify(m))));
 });
 test('storage that throws on every call leaves the game running', () => {

@@ -111,10 +111,11 @@ export async function mountBoard(G, o) {
   const tryBtn = seal({ name: 'try', label: UI.try, icon: 'lantern', tone: 'ver', size: 84, onPress: () => tryCross() }); tray.appendChild(tryBtn);
   const nextBtn = seal({ name: 'next', label: UI.next, icon: 'arch', tone: 'ver', size: 84, onPress: () => { if (!busy || solved) G.afterWin?.(); } }); nextBtn.classList.add('hidden'); tray.appendChild(nextBtn);
   kinds.forEach((k) => { const b = seal({ name: `rack:${k}`, label: PIECE_NAME[k], icon: k, tone: 'cedar', size: 72, onPress: () => select(k), aria: `${PIECE_NAME[k]}` }); b.classList.add('rack-block'); const c = h('span', 'count', b); b.dataset.kind = k; tray.appendChild(b); rack.set(k, { b, c }); });
-  const hintBtn = seal({ name: 'hint', label: UI.hint, icon: 'paw', tone: 'indigo', size: 72, onPress: () => hint() }); const undoBtn = seal({ name: 'undo', label: UI.undo, icon: 'undo', tone: 'indigo', size: 72, repeat: true, onPress: () => undoStep() }); const mapBtn = seal({ name: 'scroll', label: UI.map, icon: 'scroll', tone: 'indigo', size: 72, onPress: () => G.openMap({ from: 'board' }) });
+  const hintBtn = seal({ name: 'hint', label: UI.hint, icon: 'paw', tone: 'indigo', size: 72, onPress: () => hint() }); const undoBtn = seal({ name: 'undo', label: UI.undo, icon: 'undo', tone: 'indigo', size: 72, repeat: true, onPress: () => undoStep() }); const mapBtn = workshop ? seal({ name: 'back', label: UI.back, icon: 'next', tone: 'cel', size: 72, onPress: () => G.leaveWorkshop() }) : seal({ name: 'scroll', label: UI.map, icon: 'scroll', tone: 'indigo', size: 72, onPress: () => G.openMap({ from: o.replay ? 'replay' : 'board' }) });
   if (workshop) hintBtn.classList.add('hidden');
   bar.append(hintBtn, undoBtn, mapBtn);
   const live = h('div', 'sr', screen, { 'aria-live': 'polite', role: 'status' });
+  sayBox.addEventListener('pointerdown', (e) => { e.stopPropagation(); const t = sayBox.dataset.line || sayText.textContent; if (t) G.speak(t, 'narrator'); }); sayBox.style.pointerEvents = 'auto'; sayBox.setAttribute('role', 'button'); sayBox.setAttribute('aria-label', 'Hear it again');
   const liftSeal = seal({ name: 'lift', label: UI.lift, icon: 'hand', tone: 'cel', size: 64, onPress: () => liftPiece() }); liftSeal.classList.add('hidden'); pan.appendChild(liftSeal); liftSeal.style.zIndex = '15';
   function titleOf(id) { return id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()); }
 
@@ -459,7 +460,7 @@ export async function mountBoard(G, o) {
   // ---- first paint ----
   sync(); resetPegs(); drawRest(); drawWaiting(); drawChars(0); refreshRack(); refreshPegs(); setAsk();
   if (o.members?.length === 0 || !o.members) { /* nothing yet */ }
-  if (o.solved) { solved = true; pieceViews.forEach((v) => { v.lacq = 1; }); drawRest(); }
+  if (o.solved) { solved = true; passed = true; pieceViews.forEach((v) => { v.lacq = 1; }); drawRest(); tryBtn.classList.add('hidden'); nextBtn.classList.remove('hidden'); hintBtn.classList.add('hidden'); sayText.textContent = P[pz.id]?.win || ''; }
   setTimeout(() => { if (!o.quiet) say(askLine(pz.id, Object.values(pz.pile).reduce((a, b) => a + b, 0)), 'sagi'); }, 400);
   G.live(askText());
 
@@ -473,7 +474,7 @@ export async function mountBoard(G, o) {
     members: () => members, passedNow: () => passed && solved, setMembers(ms) { members = ms.map((m) => ({ ...m })); onChange({ fresh: true }); },
     pz, lay, say, selectKind: select, solved: () => solved, afterPassed: () => nextBtn,
     showNext(on) { nextBtn.classList.toggle('hidden', !on); tryBtn.classList.toggle('hidden', on); },
-    rebuild() { o.onChange?.(members.map((m) => ({ ...m })), {}); if (workshop) G.openWorkshop(); else G.openBoard(pz.id); },
+    rebuild() { if (solved && !workshop) return G.show(() => mountBoard(G, { ...o, members: members.map((m) => ({ ...m })), solved: true, quiet: true }), { wipe: false }); o.onChange?.(members.map((m) => ({ ...m })), {}); if (workshop) G.openWorkshop(); else G.openBoard(pz.id); },
     get replaying() { return !!o.replay; },
   };
   return api;

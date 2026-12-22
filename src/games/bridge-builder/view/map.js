@@ -110,6 +110,7 @@ export async function mountMap(G, o = {}) {
   const home = homeSeal(G); screen.appendChild(home); home.style.zIndex = '20';
   const ui = h('div', 'mapui', screen); ui.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:12';
   const caption = h('div', 'slip banded caption hidden', ui); caption.style.cssText = `position:absolute;left:${G.inset.left + 24}px;right:${G.inset.right + 24}px;bottom:${G.inset.bottom + 176}px;font-size:26px;padding:22px 22px 12px;pointer-events:auto`;
+  caption.addEventListener('pointerdown', () => { if (caption.textContent) G.speak(caption.textContent, 'narrator'); });
   const say = (text, who = 'sagi', word = null) => { caption.classList.remove('hidden'); caption.textContent = text; live.textContent = text; G.speak(text, who); if (word && !s.words.includes(word)) { s.words.push(word); G.persist(); drawWords(); } };
 
   // chapter rail: one lantern seal per reached chapter
@@ -131,10 +132,10 @@ export async function mountMap(G, o = {}) {
     if (mode === 'rest') {
       add(seal({ name: 'stay', label: UI.restStay, icon: 'stay', tone: 'cel', size: 84, onPress: () => { G.unlockAudio(); stay(); } }));
       add(seal({ name: 'next-chapter', label: UI.restNext, icon: 'next', tone: 'ver', size: 84, onPress: () => { G.unlockAudio(); G.nextChapter(); } }));
-      add(seal({ name: 'free', label: UI.restFree, icon: 'brush', tone: 'cel', size: 84, onPress: () => { G.unlockAudio(); G.openWorkshop(); } }));
+      add(seal({ name: 'free', label: UI.restFree, icon: 'brush', tone: 'cel', size: 84, onPress: () => { G.unlockAudio(); G.openWorkshop({ kind: 'rest', chapter: o.chapter }); } }));
     } else if (mode === 'ending') {
       add(seal({ name: 'stay', label: UI.restStay, icon: 'stay', tone: 'cel', size: 84, onPress: () => stay() }));
-      add(seal({ name: 'free', label: UI.restFree, icon: 'brush', tone: 'cel', size: 84, onPress: () => G.openWorkshop() }));
+      add(seal({ name: 'free', label: UI.restFree, icon: 'brush', tone: 'cel', size: 84, onPress: () => G.openWorkshop({ kind: 'ending' }) }));
       add(seal({ name: 'end-home', label: UI.endHome, icon: 'torii', tone: 'cel', size: 84, onPress: () => G.openTitle() }));
     }
     return row;
@@ -157,7 +158,7 @@ export async function mountMap(G, o = {}) {
   }
   let visiting = null; let walkT = -1; let poke0 = null;
   if (mode === 'visit' && o.from === 'board') { /* back to the board with the Home seal and the scroll's own top bar only */ }
-  if (o.from) { const bk = seal({ name: 'close', label: UI.back, icon: 'next', tone: 'cel', size: 72, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.playStage(); else G.openTitle(); } }); bk.style.cssText += `;right:${G.inset.right + 14}px;top:${G.inset.top + 8}px;pointer-events:auto`; if (portrait) bk.style.top = `${G.inset.top + 8}px`; ui.appendChild(bk); }
+  if (o.from) { const bk = seal({ name: 'close', label: UI.back, icon: 'next', tone: 'cel', size: 72, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.leaveReplay(); else G.openTitle(); } }); bk.style.cssText += `;right:${G.inset.right + 14}px;top:${G.inset.top + 8}px;pointer-events:auto`; if (portrait) bk.style.top = `${G.inset.top + 8}px`; ui.appendChild(bk); }
   if (mode === 'ending') { const dn = h('div', 'done-seal', ui); dn.innerHTML = '<svg viewBox="-50 -50 100 100" width="100" height="100" aria-hidden="true"><rect x="-38" y="-38" width="76" height="76" fill="#D9432A" stroke="#0B1430" stroke-width="4" transform="rotate(3)"/><path d="M-26 22Q0 -24 26 22" fill="none" stroke="#F4EEDC" stroke-width="6" stroke-linecap="round" transform="rotate(3)"/><text y="-16" text-anchor="middle" font-family="Shippori Mincho" font-weight="700" font-size="20" fill="#F4EEDC" transform="rotate(3)">done</text></svg>'; dn.style.cssText = `position:absolute;right:${G.inset.right + 18}px;top:${G.inset.top + 18}px;opacity:0;transform:scale(1.5) rotate(3deg);transition:transform 160ms ease-out, opacity 160ms;pointer-events:none`; setTimeout(() => { dn.style.opacity = '.96'; dn.style.transform = 'scale(1) rotate(3deg)'; G.sound.cue('stamp'); }, 1600); }
   if (mode === 'rest' || mode === 'ending') { const lines = mode === 'rest' ? [...(REST[o.chapter] || []), ...(o.chapter === 5 && s.choices.note && s.choices.note !== 'carried' ? MEND.other : [])] : END; if (lines.length) { let i = 0; const run = () => { const l = lines[i]; say(l.text, l.who === 'N' ? 'N' : 'sagi', l.word); i++; if (i < lines.length) setTimeout(run, 3800); }; setTimeout(run, 700); } }
 
@@ -212,7 +213,7 @@ export async function mountMap(G, o = {}) {
     }
     for (const l of lanterns) { const f = 1 + (l.low ? 0.06 : 0.04) * Math.sin(t / (l.low ? 420 : 3000 / 6.28) + l.ph); l.el.setAttribute('transform', `translate(${l.base.x} ${l.base.y}) scale(${f.toFixed(3)})`); }
     if (now - (update.last || 0) > 90) { update.last = now; for (const a of actors) { a.el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${a.s})`); a.el.innerHTML = a.kind === 'sagi' ? sagi({ name: 'idle', t: t / 1000 }) : person(a.who, { name: a.glad ? 'glad' : 'idle', t: t / 1000 + a.x * 0.01 }) + (a.lantern ? `<g transform="translate(24 -66)"><path d="M0 -14V-4" stroke="${PAL.key}" stroke-width="2"/><ellipse cy="8" rx="9" ry="11" fill="${PAL.lantern}" stroke="${PAL.key}" stroke-width="2.2"/></g>` : ''); } }
-    if (visiting && zoom && !anim) { /* the traveller who first crossed walks once, quietly */ walkT += dt; if (walkT > 0) { const z = visiting; let g = z.walker; if (!g) { g = svgEl('g', {}, bridgeSvgs.get(z.c)); z.walker = g; } const st = z.st; const p = Math.min(1, walkT / 5200); const x = st.x0 + (st.x1 - st.x0) * p; const sc = Math.max(0.5, st.K / 100) * 0.9; g.setAttribute('transform', `translate(${x} ${st.deckY - 6 * sc}) scale(${sc})`); g.innerHTML = person(pmeta(z.id).who, { name: p < 1 ? 'walk' : 'wave', t: t / 1000 }); } }
+    if (visiting && zoom && !anim) { /* the traveller who first crossed walks once, quietly */ walkT += dt; if (walkT > 0) { const z = visiting; let g = z.walker; if (!g) { g = svgEl('g', {}, bridgeSvgs.get(z.c)); z.walker = g; } const st = z.st; const p = Math.min(1, walkT / 5200); const x = st.x0 + (st.x1 - st.x0) * p; const sc = st.K / 125; g.setAttribute('transform', `translate(${x} ${st.deckY - 3 * sc}) scale(${sc})`); g.innerHTML = person(pmeta(z.id).who, { name: p < 1 ? 'walk' : 'wave', t: t / 1000 }); } }
   }
   return {
     el: screen, name: mode === 'visit' ? 'map' : mode, update, destroy() { screen.remove(); G.sound.stopBed(); }, rebuild() { G.show(() => mountMap(G, o), { wipe: false }); },

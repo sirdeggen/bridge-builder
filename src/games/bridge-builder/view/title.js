@@ -10,7 +10,7 @@ export async function mountTitle(G, { afterReset = false } = {}) {
   const { W, H } = G; const portrait = H > W * 1.05; const s = G.session; const save = s.started;
   const deckY = H * (portrait ? 0.5 : 0.6); const bankL = W * (portrait ? 0.26 : 0.34); const bankR = W * (portrait ? 0.74 : 0.66);
   const geo = { deckY, bankL, bankR, waterY: deckY + H * (portrait ? 0.07 : 0.1), K: W * (portrait ? 0.12 : 0.09), ox: bankL };
-  const st = await pictureStage({ world: 1, W, H, geo, place: 'asa', name: 'title', fg: 'bamboo' });
+  const st = await pictureStage({ world: 1, W, H, geo, place: 'asa', name: 'title', fg: 'bamboo', blossom: 'left' });
   const screen = screenEl('title'); screen.appendChild(st.el);
   const arch = st.put(taiko(bankL - 6, bankR + 6, deckY - 4, H * (portrait ? 0.1 : 0.15), { broken: true }));
   const sg = st.put(''); const tm = st.put('');
@@ -35,7 +35,7 @@ export async function mountTitle(G, { afterReset = false } = {}) {
     const where = h('div', 'where slip', wrap); where.textContent = G.where(); where.style.cssText = 'margin-top:36px;font-size:19px;padding:6px 16px;white-space:nowrap';
   }
   mk(seal({ name: 'scroll', label: UI.scroll, icon: 'scroll', tone: 'indigo', size: 64, onPress: act(() => G.openMap({ from: 'title' })) }));
-  mk(seal({ name: 'workshop', label: UI.workshop, icon: 'brush', tone: 'indigo', size: 64, onPress: act(() => G.openWorkshop()) }));
+  mk(seal({ name: 'workshop', label: UI.workshop, icon: 'brush', tone: 'indigo', size: 64, onPress: act(() => G.openWorkshop({ kind: 'title' })) }));
   const snd = seal({ name: 'sound', label: '', aria: 'Sound', icon: s.settings.sound === false ? 'mute' : 'speaker', tone: 'indigo', size: 64, noLabel: true, onPress: () => { G.setSetting('sound', s.settings.sound === false); snd.remove(); ui.appendChild(rebuildSnd()); } });
   const rebuildSnd = () => { const b = seal({ name: 'sound', aria: 'Sound', icon: s.settings.sound === false ? 'mute' : 'speaker', tone: 'indigo', size: 64, noLabel: true, onPress: () => { G.setSetting('sound', s.settings.sound === false); b.remove(); ui.appendChild(rebuildSnd()); } }); b.style.right = `${G.inset.right + 10}px`; b.style.top = `${G.inset.top + 8}px`; b.style.pointerEvents = 'auto'; return b; };
   snd.remove(); ui.appendChild(rebuildSnd());

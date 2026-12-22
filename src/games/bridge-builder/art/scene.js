@@ -207,14 +207,14 @@ function layerFg(w, spec, g) {
   if (spec.fg === 'bamboo' || !spec.fg) {
     o += `<g filter="url(#carve)">${edgeStalk(W * 0.012 + 8, H * 0.52, 22)}${edgeStalk(W * 0.012 + 50, H * 0.42, 15)}${edgeStalk(W - 34, H * 0.6, 22)}</g>`;
     for (let i = 0; i < 8; i++) o += D.bambooLeaf(40, H - H * 0.42 + i * 20, 60 + R() * 38, -40 - R() * 60) + D.bambooLeaf(W - 22, H - H * 0.46 + i * 22, 60 + R() * 38, 200 + R() * 60);
-    if (w.name === 'dawn' || w.name === 'dusk') o += `<g filter="url(#carve)">${D.blossomBranch(W + 14, H * 0.2, W * 0.68, H * 0.3, 9, 26)}</g>`;
+    if (w.name === 'dawn') o += `<g filter="url(#carve)">${spec.blossom === 'left' ? D.blossomBranch(-14, H * 0.2, W * 0.3, H * 0.3, 9, 24) : D.blossomBranch(W + 14, H * 0.2, W * 0.68, H * 0.3, 9, 26)}</g>`;
   }
   if (spec.fg === 'maple') {
     o += `<path d="M${W + 14} ${H * 0.18}Q${W * 0.86} ${H * 0.2} ${W * 0.74} ${H * 0.28}T${W * 0.64} ${H * 0.36}" stroke="#3a2a22" stroke-width="9" fill="none" stroke-linecap="round"/>`;
     for (let i = 0; i < 26; i++) { const t = R(); const x = W - 20 - t * W * 0.34 + (R() - 0.5) * 36; const y = H * 0.19 + t * H * 0.17 + R() * 34; o += `<path d="M0 0Q8-14 18 0Q8 4 0 0Z" transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(R() * 360)}) scale(${r1(1 + R())})" fill="${i % 3 ? PAL.ver : '#E5603D'}" stroke="${K}" stroke-width="1.8"/>`; }
     o += `<g filter="url(#carve)">${edgeStalk(W * 0.01 + 10, H * 0.4, 18)}</g>`;
   }
-  if (spec.fg === 'reeds') { o += D.reeds(40, H + 4, 14, H * 0.24, 3) + D.reeds(W - 50, H + 4, 14, H * 0.28, 8) + D.reeds(110, H + 4, 6, H * 0.14, 5); o += `<g filter="url(#carve)">${D.blossomBranch(-10, H * 0.21, W * 0.3, H * 0.28, 2, 14).replace(/#F2B8A6/g, '#8DB5D1')}</g>`; }
+  if (spec.fg === 'reeds') { o += D.reeds(40, H + 4, 14, H * 0.24, 3) + D.reeds(W - 50, H + 4, 14, H * 0.28, 8) + D.reeds(110, H + 4, 6, H * 0.14, 5); }
   if (spec.fg === 'pine') {
     o += `<path d="M-14 ${H * 0.1}Q${W * 0.1} ${H * 0.12} ${W * 0.2} ${H * 0.24}" stroke="#2c2230" stroke-width="12" fill="none" stroke-linecap="round"/>`;
     for (const [x, y, s] of [[0.06, 0.12, 1], [0.13, 0.17, 0.9], [0.19, 0.23, 0.8]]) o += `<path d="M${r1(W * x - 60)} ${r1(H * y + 10)}Q${r1(W * x)} ${r1(H * y - 30)} ${r1(W * x + 70)} ${r1(H * y + 14)}Q${r1(W * x)} ${r1(H * y + 8)} ${r1(W * x - 60)} ${r1(H * y + 10)}Z" fill="${PAL.pine}" stroke="${K}" stroke-width="2.6" transform="scale(${s})" transform-origin="${r1(W * x)} ${r1(H * y)}"/>`;
