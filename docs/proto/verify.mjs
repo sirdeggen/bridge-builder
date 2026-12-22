@@ -58,7 +58,8 @@ if (doCount) {
   const near = (m, ids) => ids.some((v) => m.a === v || m.b === v);
   countSplit('meet-in-the-middle', (m) => near(m, ['lL', 'lR']) , (m) => near(m, ['aL', 'aR']), 3, 3);
   const pier = (m) => near(m, ['m']);
-  for (const [kb, kr] of [[1, 6], [2, 5], [3, 4]]) countSplit('the-lantern-supper', pier, (m) => near(m, ['aL', 'aR']), kb, kr);
+  countSplit('the-lantern-supper', pier, (m) => near(m, ['aL', 'aR']), 3, 4);
+  countSplit('the-lantern-supper', (m) => near(m, ['m', 'lL', 'lR']), (m) => near(m, ['aL', 'aR']), 4, 3);
 }
 console.log(bad ? `${bad} PROBLEM(S)` : 'all puzzles verified');
 process.exit(bad ? 1 : 0);

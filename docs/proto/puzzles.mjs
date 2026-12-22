@@ -112,8 +112,10 @@ export const PUZZLES = [
     traps: [{ name: 'hangers under every second cable peg', members: [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), r('P1', 'C2'), r('C2', 'C3'), r('C3', 'C4'), r('C4', 'C5'), r('C5', 'C6'), r('C6', 'P2'), r('C2', 'D2'), r('C4', 'D4'), r('C6', 'D6')] }] },
   { id: 'the-lantern-supper', chapter: 6, difficulty: 10, train: 'lanterns', sagLimit: 0.2, banks: [0, 8], water: -2.9, floor: -3.6,
     pegs: pg(supperPegs()),
-    start: 'L', end: 'R', pile: { plank: 8, beam: 4, rope: 4, rib: 0 },
-    solutions: [[...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D3'), b('m', 'D4'), b('m', 'D5'), r('aL', 'D1'), r('aL', 'D2'), r('aR', 'D6'), r('aR', 'D7')]],
+    start: 'L', end: 'R', pile: { plank: 8, beam: 5, rope: 4, rib: 0 },
+    solutions: [[...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D3'), b('m', 'D4'), b('m', 'D5'), r('aL', 'D1'), r('aL', 'D2'), r('aR', 'D6'), r('aR', 'D7')],
+      [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D3'), b('m', 'D4'), b('m', 'D5'), b('lL', 'D1'), r('aL', 'D2'), r('aR', 'D6'), r('aR', 'D7')],
+      [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D3'), b('m', 'D4'), b('m', 'D5'), b('lL', 'D1'), b('lR', 'D7'), r('aL', 'D2'), r('aR', 'D6')]],
     traps: [{ name: 'a rope to every peg from the nearest cliff', members: [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), r('aL', 'D1'), r('aL', 'D2'), r('aL', 'D3'), r('aR', 'D5'), r('aR', 'D6'), r('aR', 'D7')] },
       { name: 'a pier, and ropes on one side only', members: [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D3'), b('m', 'D4'), b('m', 'D5'), r('aL', 'D1'), r('aL', 'D2')] }] },
 ];
