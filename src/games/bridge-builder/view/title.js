@@ -42,7 +42,8 @@ export async function mountTitle(G, { afterReset = false } = {}) {
   const cols = phone ? 2 : items.length; const rows = Math.ceil(items.length / cols); const cellW = phone ? Math.min(150, (W - 60) / 2) : 128; const cellH = 112;
   const whereTxt = save ? G.where() : ''; const subH = whereTxt ? 34 : 0;
   const trayW = cols * cellW + 32; const trayH = rows * cellH + 26 + subH;
-  const tray = h('div', 'title-tray', ui); tray.style.cssText = `position:absolute;left:50%;margin-left:${-trayW / 2}px;width:${trayW}px;height:${trayH}px;bottom:${G.inset.bottom + (portrait ? 70 : phone ? 22 : 30)}px;pointer-events:none`;
+  const trayBottom = G.inset.bottom + (portrait ? 70 : phone ? 22 : 30);
+  const tray = h('div', 'title-tray', ui); tray.style.cssText = `position:absolute;left:50%;margin-left:${-trayW / 2}px;width:${trayW}px;height:${trayH}px;bottom:${trayBottom}px;pointer-events:none`;
   tray.innerHTML = trayStrip(trayW, trayH);
   items.forEach((it, i) => {
     const cell = h('div', 'opt', tray); const c = i % cols; const r = Math.floor(i / cols);
@@ -62,7 +63,7 @@ export async function mountTitle(G, { afterReset = false } = {}) {
   if (s.welcome) { // a small speech scroll from Sagi, set beside him so his face stays clear
     s.welcome = false; G.persist(); setTimeout(() => { live.textContent = UI.welcome; G.speak(UI.welcome, 'narrator'); }, 500);
     const w = h('div', 'welcome slip banded', ui); w.textContent = UI.welcome;
-    const bx = phone ? 14 : portrait ? W * 0.5 : sagiAt.x - 40; w.style.cssText = `position:absolute;left:${phone ? 14 : bx}px;${phone ? `bottom:${trayH + 40}px;right:14px` : `top:${portrait ? H * 0.32 : H * 0.17}px;width:${Math.min(250, W - bx - 16)}px`};font-size:${phone ? 18 : 21}px;text-align:center;padding:20px 16px 10px`;
+    const bx = phone ? 14 : portrait ? W * 0.5 : sagiAt.x - 40; w.style.cssText = `position:absolute;left:${phone ? 14 : bx}px;${phone ? `bottom:${trayBottom + trayH + 14}px;right:14px` : `top:${portrait ? H * 0.32 : H * 0.17}px;width:${Math.min(250, W - bx - 16)}px`};font-size:${phone ? 18 : 21}px;text-align:center;padding:20px 16px 10px`;
     setTimeout(() => w.remove(), 9000);
   }
   G.sound.stopBed();

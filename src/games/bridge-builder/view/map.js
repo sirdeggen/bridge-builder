@@ -115,19 +115,7 @@ export async function mountMap(G, o = {}) {
   const ui = h('div', 'mapui', screen); ui.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:12';
   const caption = h('div', 'slip banded caption hidden', ui); caption.style.cssText = `position:absolute;left:${G.inset.left + 24}px;right:${G.inset.right + 24}px;bottom:${G.inset.bottom + (mode === 'visit' ? 176 : 150)}px;font-size:${W < 520 ? 21 : 26}px;padding:${W < 520 ? 18 : 22}px 22px 10px;pointer-events:auto`;
   caption.addEventListener('pointerdown', () => { if (caption.textContent) G.speak(caption.textContent, 'narrator'); });
-  const say = (text, who = 'sagi', word = null) => { caption.classList.remove('hidden'); caption.textContent = text; live.textContent = text; G.speak(text, who); if (word && !s.words.includes(word) && (word !== 'compression' || s.seen?.squeeze)) { s.words.push(word); G.persist(); drawWords(); } };
-
-  // chapter rail: one lantern seal per reached chapter
-  const rail = h('div', 'rail', ui); rail.style.cssText = portrait ? `position:absolute;right:${G.inset.right + 8}px;top:${G.inset.top + 92}px;display:flex;flex-direction:column;gap:14px` : `position:absolute;left:0;right:0;top:${G.inset.top + 8}px;display:flex;gap:12px;justify-content:center`;
-  if (mode === 'visit' && !o.focus) panels.forEach((c) => { const b = seal({ name: `chapter:${c}`, aria: `Chapter ${c}, ${CHAPTERS[c].name}`, icon: 'lantern', tone: 'indigo', size: 64, noLabel: true, onPress: () => { G.sound.cue('chime'); leaveZoom(); tweenTo(Math.max(0, Math.min(maxScroll(), rod + (c - 1) * (axis === 'x' ? pw : ph) - (axis === 'x' ? 0 : (H - ph) / 2))), 520); } }); b.style.position = 'relative'; b.style.pointerEvents = 'auto'; const n = h('span', 'num', b); n.textContent = String(c); n.style.cssText = 'position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 17px "Shippori Mincho",serif;color:#F4EEDC;-webkit-text-stroke:3px #0B1430;paint-order:stroke fill;pointer-events:none'; rail.appendChild(b); });
-
-  // word seals along the margin
-  const words = h('div', 'words', ui); words.style.cssText = `position:absolute;left:${G.inset.left + 10}px;right:${G.inset.right + 10}px;bottom:${G.inset.bottom + 8}px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none;padding:8px 6px;`;
-  function drawWords() {
-    words.innerHTML = ''; if (mode !== 'visit' || o.focus) return;
-    for (const id of WORD_ORDER.filter((w) => s.words.includes(w))) { const wd = WORDS[id]; const b = seal({ name: `word:${id}`, aria: `${wd.word}. ${wd.text}`, icon: 'arch', tone: 'ver', size: 64, noLabel: true, art: `<text y="9" text-anchor="middle" font-family="Shippori Mincho" font-weight="700" font-size="21" fill="${PAL.paper}" stroke="${PAL.key}" stroke-width="3" paint-order="stroke">${wd.word.slice(0, 3)}</text>`, onPress: () => { G.sound.cue('chime'); say(wd.text, 'sagi'); } }); b.style.position = 'relative'; b.style.pointerEvents = 'auto'; words.appendChild(b); }
-  }
-  drawWords();
+  const say = (text, who = 'sagi', word = null) => { caption.classList.remove('hidden'); caption.textContent = text; live.textContent = text; G.speak(text, who); if (word && !s.words.includes(word) && (word !== 'compression' || s.seen?.squeeze)) { s.words.push(word); G.persist(); } };
 
   // the three equal seals of a resting scene
   function restButtons() {
@@ -155,7 +143,7 @@ export async function mountMap(G, o = {}) {
     if (zoom) return; const st = z.st; const gw = st.x1 - st.x0; const sc = Math.max(1, Math.min(3.2, (axis === 'x' ? W : W) * 0.8 / gw)); const org = origin(z.c - 1);
     const bx = org.x + (st.x0 + st.x1) / 2; const by = org.y + st.deckY; const tx = W / 2 - sc * bx; const ty = H * (portrait ? 0.42 : 0.5) - sc * by;
     const from = { s: 1, tx: axis === 'x' ? -scroll : 0, ty: axis === 'y' ? -scroll : 0 }; const to = { s: sc, tx, ty }; anim = { zoomFrom: from, zoomTo: to, t: 0, ms: 600, z };
-    visitRow = h('div', 'seal-row', ui); visitRow.style.cssText = `position:absolute;left:0;right:0;bottom:${G.inset.bottom + 44 + (words.childElementCount ? 84 : 0)}px;gap:40px;pointer-events:none`;
+    visitRow = h('div', 'seal-row', ui); visitRow.style.cssText = `position:absolute;left:0;right:0;bottom:${G.inset.bottom + 44 + 0}px;gap:40px;pointer-events:none`;
     const imp = seal({ name: 'improve', label: UI.improve, icon: 'brush', tone: 'ver', size: 84, onPress: () => { G.unlockAudio(); G.improve(z.id); } }); const bk = seal({ name: 'back', label: UI.back, icon: 'back', tone: 'cel', size: 84, onPress: () => { if (o.focus) G.openScroll(o.back || {}); else leaveZoom(); } });
     for (const b of [imp, bk]) { b.style.position = 'relative'; b.style.pointerEvents = 'auto'; visitRow.appendChild(b); }
     visiting = z; walkT = 0;

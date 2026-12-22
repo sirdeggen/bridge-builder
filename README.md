@@ -17,7 +17,7 @@ Six chapters, fifteen designed puzzles, each with one new idea:
 5. **Moon Crossing**: the arch, its sideways thrust, and the tie that holds it.
 6. **The Great River**: a pier halves the span, and everything comes together.
 
-Every bridge she builds is drawn on her scroll map exactly as she built it. The **Workshop** (free play) is open from the first minute: any width of river, every material, any traveller, a shelf of kept bridges.
+Every bridge she builds is drawn on her scroll exactly as she built it: a washi river map from Asa to Yu between two rollers, with the river crossing the road at every bridge. The **Workshop** (free play) is open from the first minute: any width of river, every material, any traveller, a shelf of kept bridges.
 
 ## Develop
 
