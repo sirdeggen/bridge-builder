@@ -87,7 +87,7 @@ export async function mountBoard(G, o) {
   }
 
   // ---- characters ----
-  const sceneScale = K / 100;
+  const sceneScale = K / 100; const trav = Math.min(sceneScale, 1.15) * 0.7; // travellers are in proportion to the bridge, not the screen
   const land = (side) => (side === 'L' ? sx(pz.banks[0]) : sx(pz.banks[1]));
   const charLayer = { sagi: svgEl('g', {}, gChars), tama: svgEl('g', {}, gChars), recv: svgEl('g', {}, gChars) };
   const groundY = lay.oy + 5 * sceneScale;
@@ -314,7 +314,7 @@ export async function mountBoard(G, o) {
   // ---- the train ----
   const WHO_LANTERN = ['luke', 'olivia', 'audrey', 'mia', 'bella'];
   function drawTrain(road, pos, front, { walk = false, t = 0, poking = false, wavePose = false } = {}) {
-    let svgS = ''; const sc = 0.92 * sceneScale; const dirFlip = 1;
+    let svgS = ''; const sc = trav; const dirFlip = 1;
     const spot = (at) => { const q = onRoad(road, pos, at); return { x: sx(q.x), y: sy(q.y) - thickness('plank', K) / 2 + 1, ang: -q.ang * 180 / Math.PI }; };
     const clampAng = (a) => Math.max(-22, Math.min(22, a));
     const kind = pz.train; void kind; const who = mt.who; const name = walk ? 'walk' : 'idle';
@@ -341,7 +341,7 @@ export async function mountBoard(G, o) {
   const trainName = () => (pz.workshop ? ({ audrey: 'light', mia: 'light', luke: 'light', mommy: 'basket', daddy: 'ox', lanterns: 'lanterns', cat: 'cat' }[o.who || 'audrey'] || 'light') : ({ 'first-plank': 'light', 'stones-in-the-stream': 'light', 'two-legs': 'basket', 'short-and-sturdy': 'ox', 'the-long-lean': 'ox', 'the-square-that-leans': 'light', 'the-vine-road': 'light', 'the-lantern-supper': 'lanterns' }[pz.id] || (train.length === 2 && train[1].w === 1.4 ? 'wagon' : 'cart')));
   // the train waits at the start of the road
   function drawWaiting(tt = 0) {
-    const a = pegPos(pz.start); const sc = 0.92 * sceneScale; const tn = trainName();
+    const a = pegPos(pz.start); const sc = trav; const tn = trainName();
     const x = a.x - K * (tn === 'ox' || tn === 'cart' || tn === 'wagon' ? 0.55 : 0.4); const y = a.y - thickness('plank', K) / 2 + 1;
     let s = '';
     if (tn === 'lanterns') { ['luke', 'olivia', 'audrey', 'mia', 'bella'].forEach((w, i) => { s += `<g transform="translate(${a.x - K * (0.5 + i * 0.7)} ${y}) scale(${sc * 0.85})">${person(w, { name: 'idle', t: i + tt })}<g transform="translate(22 -62)">${lanternSvg()}</g></g>`; }); }

@@ -31,13 +31,13 @@ export function layerA(w, spec, g) {
   o += `<g filter="url(#streak)" opacity=".16"><rect width="${W}" height="${r1(horizon * 0.95)}" fill="${PAL.paper}"/></g>`;
   const sr = H * 0.075;
   if (w.sun && !spec.storm) {
-    const sx = W * w.sun.x; const sy = w.sun.high ? horizon - H * 0.3 : horizon - H * 0.1;
+    const sx = W * w.sun.x; const sy = Math.max(w.sun.high ? horizon - H * 0.3 : horizon - H * 0.1, 104 + sr * 1.15); // never under the top buttons
     o += `<radialGradient id="halo"><stop offset="0" stop-color="${PAL.paper}" stop-opacity=".85"/><stop offset=".5" stop-color="${w.sun.halo}" stop-opacity=".55"/><stop offset="1" stop-color="${w.sun.halo}" stop-opacity="0"/></radialGradient>
 <circle cx="${r1(sx)}" cy="${r1(sy)}" r="${r1(sr * 4.4)}" fill="url(#halo)"/><circle cx="${r1(sx + 7)}" cy="${r1(sy + 6)}" r="${r1(sr)}" fill="${PAL.pinkDeep}" opacity=".7"/><circle cx="${r1(sx)}" cy="${r1(sy)}" r="${r1(sr)}" fill="${w.sun.col}"/>`;
     g.sun = { x: sx, y: sy, r: sr };
   }
   if (w.moon) {
-    const mx = W * w.moon.x; const my = horizon - H * (w.moon.small ? 0.36 : 0.3); const mr = H * (w.moon.small ? 0.06 : 0.12);
+    const mx = W * w.moon.x; const mr = H * (w.moon.small ? 0.06 : 0.12); const my = Math.max(horizon - H * (w.moon.small ? 0.36 : 0.3), 104 + mr * 1.1);
     o += `<radialGradient id="halo"><stop offset="0" stop-color="${PAL.paper}" stop-opacity=".5"/><stop offset=".45" stop-color="${PAL.pink}" stop-opacity=".4"/><stop offset="1" stop-color="${PAL.pink}" stop-opacity="0"/></radialGradient>
 <circle cx="${r1(mx)}" cy="${r1(my)}" r="${r1(mr * 3.2)}" fill="url(#halo)"/><circle cx="${r1(mx + 4)}" cy="${r1(my + 3)}" r="${r1(mr)}" fill="${PAL.pink}" opacity=".6"/><circle cx="${r1(mx)}" cy="${r1(my)}" r="${r1(mr)}" fill="${PAL.paper}"/>
 <path d="M${r1(mx - mr * .5)} ${r1(my - mr * .2)}q${r1(mr * .2)} ${r1(-mr * .25)} ${r1(mr * .45)} ${r1(-mr * .1)}M${r1(mx + mr * .1)} ${r1(my + mr * .35)}q${r1(mr * .22)} ${r1(mr * .12)} ${r1(mr * .42)} ${r1(-mr * .05)}" stroke="${PAL.paperShade}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
