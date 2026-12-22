@@ -29,7 +29,10 @@ export function layerA(w, spec, g) {
   const skyStops = spec.storm ? STORM_SKY : w.sky;
   let o = `<linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">${stops(skyStops)}</linearGradient><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
   o += `<g filter="url(#streak)" opacity=".16"><rect width="${W}" height="${r1(horizon * 0.95)}" fill="${PAL.paper}"/></g>`;
-  const sr = H * 0.075;
+  const sr = H * 0.075; const valley = g.noGap ? H : g.waterY != null ? Math.min(g.waterY, horizon + H * 0.09) : H;
+  if (!g.noGap && horizon > H * 0.5) { // a low road leaves a big sky: stand a tall, pale range behind it so the picture is never empty
+    const up = Math.min(0.32, horizon / H - 0.26); o += `<g opacity=".5">${ridge(W, H, horizon - H * up, H * 0.16, w.far, 7, 61, true, valley)}</g>${mistBand('0', W * 0.05, W * 0.8, horizon - H * up * 0.55, H * 0.03, 2)}<g opacity=".7">${ridge(W, H, horizon - H * up * 0.5, H * 0.12, w.far, 9, 62, true, valley)}</g>`;
+  }
   if (w.sun && !spec.storm) {
     const sx = W * w.sun.x; const sy = Math.max(w.sun.high ? horizon - H * 0.3 : horizon - H * 0.1, 104 + sr * 1.15); // never under the top buttons
     o += `<radialGradient id="halo"><stop offset="0" stop-color="${PAL.paper}" stop-opacity=".85"/><stop offset=".5" stop-color="${w.sun.halo}" stop-opacity=".55"/><stop offset="1" stop-color="${w.sun.halo}" stop-opacity="0"/></radialGradient>
@@ -50,10 +53,6 @@ export function layerA(w, spec, g) {
   // far mountain (Hokusai's), then ridges with mist between
   const peakX = W * (w.sun ? (w.sun.x < 0.5 ? 0.66 : 0.3) : 0.5);
   if (w.fuji) o += `<path d="M${r1(peakX - W * 0.34)} ${r1(horizon + 10)}Q${r1(peakX - W * 0.12)} ${r1(horizon - H * 0.06)} ${r1(peakX - W * 0.035)} ${r1(horizon - H * 0.2)}L${r1(peakX + W * 0.035)} ${r1(horizon - H * 0.2)}Q${r1(peakX + W * 0.14)} ${r1(horizon - H * 0.06)} ${r1(peakX + W * 0.34)} ${r1(horizon + 10)}Z" fill="${PAL.blue}" opacity=".8"/><path d="M${r1(peakX - W * 0.075)} ${r1(horizon - H * 0.16)}L${r1(peakX - W * 0.035)} ${r1(horizon - H * 0.2)}L${r1(peakX + W * 0.035)} ${r1(horizon - H * 0.2)}L${r1(peakX + W * 0.075)} ${r1(horizon - H * 0.16)}L${r1(peakX + W * 0.04)} ${r1(horizon - H * 0.145)}L${r1(peakX + W * 0.01)} ${r1(horizon - H * 0.17)}L${r1(peakX - W * 0.02)} ${r1(horizon - H * 0.14)}Z" fill="${PAL.paper}" opacity=".9"/>`;
-  const valley = g.noGap ? H : g.waterY != null ? Math.min(g.waterY, horizon + H * 0.09) : H;
-  if (!g.noGap && horizon > H * 0.5) { // a low road leaves a big sky: stand a tall, pale range behind it so the picture is never empty
-    const up = Math.min(0.32, horizon / H - 0.26); o += `<g opacity=".5">${ridge(W, H, horizon - H * up, H * 0.16, w.far, 7, 61, true, valley)}</g>${mistBand('0', W * 0.05, W * 0.8, horizon - H * up * 0.55, H * 0.03, 2)}<g opacity=".7">${ridge(W, H, horizon - H * up * 0.5, H * 0.12, w.far, 9, 62, true, valley)}</g>`;
-  }
   o += ridge(W, H, horizon - H * 0.03, H * 0.1, w.far, 9, 11, true, valley);
   o += mistBand('1', -80, W * 0.7, horizon - H * 0.035, H * 0.03, 3) + mistBand('2', W * 0.35, W + 80, horizon - H * 0.005, H * 0.026, 4);
   o += ridge(W, H, horizon + H * 0.01, H * 0.075, w.mid, 8, 5, true, valley);
