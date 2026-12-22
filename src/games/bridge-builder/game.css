@@ -73,3 +73,10 @@
 .slip.caption { color: var(--key); }
 .slip.chip { background-image: var(--paper-tex, none); padding: 5px 16px 4px; font-size: 17px; }
 .ws-controls .seal-label { font-size: 16px; }
+
+/* plates that are not all cream paper: the puzzle name is an ema plaque, the action bar is an indigo noren strip */
+.slip.title-slip:not(.chip) { background-color: #E3C48B; background-image: repeating-linear-gradient(90deg, rgba(120,80,40,0) 0 9px, rgba(120,80,40,.2) 9px 10px, rgba(120,80,40,0) 10px 17px), linear-gradient(#EFD29C, #D6B070); border: 3px solid var(--key); clip-path: polygon(0 17px, 50% 0, 100% 17px, 100% 100%, 0 100%); padding: 24px 30px 8px 24px; text-align: center; }
+.slip.title-slip:not(.chip)::after { display: none; }
+.slip.title-slip:not(.chip)::before { content: ''; position: absolute; left: 50%; top: 8px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--key); box-shadow: 0 0 0 2px var(--ver); }
+.tray { background-color: #172255; background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cg fill='none' stroke='%238DB5D1' stroke-width='1.2' opacity='.22'%3E%3Cpath d='M0 22a22 22 0 0 1 44 0'/%3E%3Cpath d='M6 22a16 16 0 0 1 32 0'/%3E%3Cpath d='M12 22a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(#26357A, #121B47); border-top: 5px solid var(--ver); box-shadow: 0 -3px 0 var(--key); }
+.tray .say { box-shadow: 3px 4px 0 rgba(6,10,30,.5); }
