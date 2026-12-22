@@ -138,6 +138,7 @@ export async function mountBoard(G, o) {
       for (const b of [tryBtn, nextBtn]) { b.style.left = `${w - ins.right - 110}px`; b.style.top = `${trayH - 118}px`; }
     }
     sayBox.style.fontSize = w < 500 ? '17px' : (portrait || sayBox.clientWidth < 420) ? '21px' : '24px';
+    if (w < 500 && workshop) titleSlip.classList.add('hidden');
     if (w < 500) { titleSlip.style.whiteSpace = 'normal'; titleSlip.style.fontSize = '17px'; titleSlip.style.lineHeight = '1.1'; titleSlip.style.padding = '16px 18px 4px 10px'; titleSlip.style.maxWidth = `${Math.max(100, slipRight - slipLeft)}px`; }
   }
   place_ui();
@@ -226,7 +227,8 @@ export async function mountBoard(G, o) {
     if (solved && !workshop) { const s0 = roadHit(p); if (s0 != null) startPoke(s0, e.pointerId); return; }
     const peg = nearPeg(p);
     if (peg) { if (!selected && kinds.length) selected = kinds[0]; drag = { from: peg, kind: selected, x: p.x, y: p.y, sx: p.x, sy: p.y, moved: false, id: e.pointerId, snap: null, piece: null }; refreshPegs(); return; }
-    const pv = (!workshop || true) ? pieceAt(p) : null;
+    const pv = pieceAt(p);
+    if (pv && pv.m.kind === 'plank') { const s1 = roadHit(p); if (s1 != null) { startPoke(s1, e.pointerId); poke.pending = pv; poke.t0 = performance.now(); return; } }
     if (pv) { lifted = pv.m; liftSeal.classList.remove('hidden'); const a = pegPos(pv.m.a); const b = pegPos(pv.m.b); positionLift((a.x + b.x) / 2, (a.y + b.y) / 2); drawRest(); G.sound.cue('lift'); return; }
     if (lifted) { lifted = null; liftSeal.classList.add('hidden'); drawRest(); }
     const s = roadHit(p);
@@ -269,7 +271,13 @@ export async function mountBoard(G, o) {
     const res = solve(mc.model, loads); const uses = mc.model.pieces.map((q) => pieceUse(mc.model, res, q));
     poke.snap = { u: Array.from(res.u), uses, s }; renderPose(poke.snap, 1, { travellerAt: s, poking: true });
   }
-  function endPoke() { const p = poke; poke = null; if (p?.snap) relax = { snap: p.snap, t0: performance.now(), dur: 320 }; }
+  function endPoke() {
+    const p = poke; poke = null;
+    if (p?.pending && performance.now() - p.t0 < 260) { // a quick tap on a plank lifts it; holding pokes
+      relax = null; resetPegs(); drawRest(); lifted = p.pending.m; liftSeal.classList.remove('hidden'); const a = pegPos(lifted.a); const c = pegPos(lifted.b); positionLift((a.x + c.x) / 2, (a.y + c.y) / 2); drawRest(); G.sound.cue('lift'); return;
+    }
+    if (p?.snap) relax = { snap: p.snap, t0: performance.now(), dur: 320 };
+  }
 
   // ---- drawing a station ----
   const travFig = svgEl('g', {}, gTrain); const pokeFig = svgEl('g', {}, gFx);

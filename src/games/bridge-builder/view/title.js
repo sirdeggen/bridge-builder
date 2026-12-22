@@ -22,7 +22,7 @@ export async function mountTitle(G, { afterReset = false } = {}) {
 
   const ui = h('div', 'ui', screen); ui.style.cssText = 'position:absolute;inset:0;pointer-events:none';
   const name = h('div', 'title-name slip display', ui); name.innerHTML = `<span>Bridge Builder</span><em class="tag">${UI.tag}</em>`; name.style.pointerEvents = 'none';
-  name.style.cssText += `;width:max-content;left:50%;top:${portrait ? H * 0.065 : H * 0.07}px;transform:translateX(-50%);text-align:center;padding:18px 34px 12px;max-width:${W - 40}px`;
+  name.style.cssText += `;width:max-content;left:50%;top:${portrait ? H * (W < 500 ? 0.11 : 0.065) : H * 0.07}px;transform:translateX(-50%);text-align:center;padding:18px 34px 12px;max-width:${W - 40}px`;
   const live = liveRegion(screen); const hm = homeSeal(G); hm.style.pointerEvents = 'auto'; ui.appendChild(hm);
   const act = (fn) => () => { G.unlockAudio(); fn(); };
   const row = h('div', 'title-row', ui); row.style.cssText = `position:absolute;left:0;right:0;bottom:${(portrait ? 96 : 70) + G.inset.bottom}px;display:flex;gap:34px;justify-content:center;align-items:flex-start;pointer-events:none`;
