@@ -24,7 +24,8 @@ export function boardLayout(pz, W, H, inset = { top: 0, right: 0, bottom: 0, lef
   const by = barH + 6; const bh = Math.max(120, bottom - by - 6);
   const xs = pz.pegs.map((p) => p.x); const ys = pz.pegs.map((p) => p.y);
   const spanX = Math.max(...xs) - Math.min(...xs); const spanY = Math.max(...ys) - Math.min(...ys);
-  let K = Math.min(bw / (spanX + 1.2), bh / (spanY + 1.0));
+  const lead = pz.lead || 0; // ken of extra bank on the left, for a queue that waits there
+  let K = Math.min(bw / (spanX + 1.2 + lead), bh / (spanY + 1.0));
   K = Math.min(K, 150);
   // deep puzzles: keep the road low enough in the picture that the sky still shows above it
   const below = Math.max(0, -Math.min(...ys));
@@ -39,8 +40,8 @@ export function boardLayout(pz, W, H, inset = { top: 0, right: 0, bottom: 0, lef
   oy = Math.max(oy, by + maxY * K + K * 0.7);
   oy = Math.min(oy, bottom - 8 + minY * K - K * 0.45);
   oy = Math.max(oy, by + maxY * K + K * 0.5);
-  const stageW = pan ? Math.ceil(spanX * K + K * 1.6 + 60) : W;
-  const ox = pan ? stageW / 2 - midX * K : bx + bw / 2 - midX * K;
+  const stageW = pan ? Math.ceil((spanX + lead) * K + K * 1.6 + 60) : W;
+  const ox = pan ? stageW / 2 - (midX - lead / 2) * K : bx + bw / 2 - (midX - lead / 2) * K;
   return { W, H, portrait, K, ox, oy, pan, stageW, board: { x: bx, y: by, w: bw, h: bh }, tray: { y: H - trayH, h: trayH }, barH, midX };
 }
 

@@ -32,7 +32,10 @@ export async function mountBoard(G, o) {
   const stage = await buildStage({ world: WORLD_OF(pz), W: stageW, H, pz, lay, place, storm: !!o.storm, lit: o.storm, name: pz.id });
   const screen = h('div', 'screen board fade'); const pan = h('div', 'pan', screen); pan.style.cssText = `position:absolute;left:0;top:0;width:${stageW}px;height:${H}px`;
   pan.appendChild(stage.el);
-  let panX = lay.pan ? Math.round((W - stageW) / 2) : 0; const applyPan = () => { pan.style.transform = `translateX(${panX}px)`; };
+  let panX = 0; // a board wider than the screen opens at its left bank, where she builds from
+  // two paper arrows at the edges say there is more to see; they fade at the ends
+  const edgeArrows = ['left', 'right'].map((side) => { const a = h('div', `edge-arrow ${side}`, screen); a.setAttribute('aria-hidden', 'true'); a.innerHTML = `<svg viewBox="-24 -24 48 48" width="44" height="44"><circle r="20" fill="${PAL.paper}" stroke="${PAL.key}" stroke-width="3"/><path d="M${side === 'left' ? 5 : -5} -10L${side === 'left' ? -6 : 6} 0L${side === 'left' ? 5 : -5} 10" fill="none" stroke="${PAL.ver}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`; a.style.display = lay.pan ? '' : 'none'; return a; });
+  const applyPan = () => { pan.style.transform = `translateX(${panX}px)`; if (lay.pan) { edgeArrows[0].style.opacity = panX < -4 ? '.85' : '0'; edgeArrows[1].style.opacity = panX > W - stageW + 4 ? '.85' : '0'; } };
   applyPan();
   const svg = svgEl('svg', { class: 'live', width: stageW, height: H, viewBox: `0 0 ${stageW} ${H}` }); stage.board.appendChild(svg);
   const gShadow = svgEl('g', {}, svg); const gChars = svgEl('g', {}, svg); const gPieces = svgEl('g', {}, svg); const gPegs = svgEl('g', {}, svg); const gTrain = svgEl('g', {}, svg); const gFx = svgEl('g', {}, svg);
@@ -96,11 +99,12 @@ export async function mountBoard(G, o) {
   const fgY = Math.min(lay.tray.y - 6, H - 8); const sagiAt = () => ({ x: Math.max(56, Math.min(land('L') - K * 0.7, W * 0.11)), y: fgY });
   let sagiPose = 'idle'; let tamaPose = 'idle'; let recvPose = 'idle'; let tamaDir = 1; let lastCharDraw = 0;
   const recvAt = () => ({ x: Math.min(W - 40, stageW - 40, land('R') + K * 1.1), y: groundY });
+  const setIn = (el, key, fn) => { if (el._k !== key) { el._k = key; el.innerHTML = fn(); } };
   function drawChars(t) {
     const sa = sagiAt(); const s1 = Math.min(0.95, 0.78 * sceneScale + 0.1) * (lay.portrait ? 0.9 : 1) * 0.8;
-    charLayer.sagi.setAttribute('transform', `translate(${sa.x} ${sa.y}) scale(${s1})`); charLayer.sagi.innerHTML = sagi({ name: sagiPose, t: t / 1000 });
-    const ta = { x: sa.x + 74 * s1 * 1.5 + 20, y: fgY }; charLayer.tama.setAttribute('transform', `translate(${ta.x} ${ta.y}) scale(${Math.min(0.8, 0.62 * sceneScale + 0.1)})`); charLayer.tama.innerHTML = tama({ name: wiggle > 0 ? 'wiggle' : tamaPose, t: t / 1000, dir: tamaDir });
-    if (mt.receiver && mt.receiver !== mt.who) { const ra = recvAt(); charLayer.recv.setAttribute('transform', `translate(${ra.x} ${ra.y}) scale(${trav * 0.95})`); charLayer.recv.innerHTML = person(mt.receiver, { name: recvPose, t: t / 1000, dir: -1 }); }
+    charLayer.sagi.setAttribute('transform', `translate(${sa.x} ${sa.y}) scale(${s1})`); setIn(charLayer.sagi, `s|${sagiPose}|${Math.floor(t / 200)}`, () => sagi({ name: sagiPose, t: t / 1000 }));
+    const ta = { x: sa.x + 74 * s1 * 1.5 + 20, y: fgY }; charLayer.tama.setAttribute('transform', `translate(${ta.x} ${ta.y}) scale(${Math.min(0.8, 0.62 * sceneScale + 0.1)})`); setIn(charLayer.tama, `t|${wiggle > 0 ? 'wiggle' : tamaPose}|${tamaDir}|${Math.floor(t / 200)}`, () => tama({ name: wiggle > 0 ? 'wiggle' : tamaPose, t: t / 1000, dir: tamaDir }));
+    if (mt.receiver && mt.receiver !== mt.who) { const ra = recvAt(); charLayer.recv.setAttribute('transform', `translate(${ra.x} ${ra.y}) scale(${trav * 0.95})`); setIn(charLayer.recv, `r|${recvPose}|${Math.floor(t / 200)}`, () => person(mt.receiver, { name: recvPose, t: t / 1000, dir: -1 })); }
   }
 
   // ---- UI ----
@@ -254,7 +258,7 @@ export async function mountBoard(G, o) {
     if (peg && armed === null) { // a press well off the peg's centre but on a plank is a poke, not the start of a piece
       const q = pegPos(peg); if (Math.hypot(q.x - p.x, q.y - p.y) > Math.max(0.2 * K, 22)) { const s2 = roadHit(p); if (s2 != null) { startPoke(s2, e.pointerId); return; } }
     }
-    if (peg) { if (!selected && kinds.length) selected = kinds[0]; drag = { from: peg, kind: selected, x: p.x, y: p.y, sx: p.x, sy: p.y, moved: false, id: e.pointerId, snap: null, piece: null }; refreshPegs(); return; }
+    if (peg) { if (!selected && kinds.length) selected = kinds[0]; drag = { from: peg, kind: selected, x: p.x, y: p.y, cx: e.clientX, cy: e.clientY, sx: p.x, sy: p.y, moved: false, id: e.pointerId, snap: null, piece: null }; refreshPegs(); return; }
     const pv = pieceAt(p);
     if (pv && pv.m.kind === 'plank') { const s1 = roadHit(p); if (s1 != null) { startPoke(s1, e.pointerId); poke.pending = pv; poke.t0 = performance.now(); return; } }
     if (pv) { lifted = pv.m; liftSeal.classList.remove('hidden'); const a = pegPos(pv.m.a); const b = pegPos(pv.m.b); positionLift((a.x + b.x) / 2, (a.y + b.y) / 2); drawRest(); G.sound.cue('lift'); return; }
@@ -270,13 +274,24 @@ export async function mountBoard(G, o) {
     if (poke && poke.id === e.pointerId) { const s = roadHit(local(e)); if (s != null) pokeAt(s); return; }
     if (!drag || drag.id !== e.pointerId) return;
     if (drag.pan) { panX = Math.max(W - stageW, Math.min(0, drag.panX + e.clientX - drag.x)); applyPan(); return; }
-    const p = local(e); drag.x = p.x; drag.y = p.y; if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > 10) drag.moved = true;
+    const p = local(e); drag.x = p.x; drag.y = p.y; drag.cx = e.clientX; drag.cy = e.clientY; if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > 10) drag.moved = true;
     if (!drag.moved) return;
+    moveDragPiece();
+  });
+  function moveDragPiece() {
+    const p = { x: drag.x, y: drag.y };
     if (!drag.piece) { drag.piece = makePiece(drag.kind || 'plank', 'drag', gFx); }
     drag.snap = nearPeg(p, (id) => id !== drag.from && tryLay(pz, members, drag.kind, drag.from, id).ok);
     const a = pegPos(drag.from); const b = drag.snap ? pegPos(drag.snap) : p;
     drag.piece.set({ a, b, use: 0, mode: 'calm' }, { K, ghostOnly: true }); refreshPegs();
-  });
+  }
+  // holding a piece near the edge of a wide board slides the board, so the far pegs can be reached without letting go
+  function edgePan(dt) {
+    if (!lay.pan || !drag || drag.pan || !drag.moved || drag.cx == null) return; const edge = 72; const x = drag.cx; let v = 0;
+    if (x > W - G.inset.right - edge) v = -(x - (W - G.inset.right - edge)) / edge; else if (x < G.inset.left + edge) v = (G.inset.left + edge - x) / edge;
+    if (!v) return; const np = Math.max(W - stageW, Math.min(0, panX + Math.max(-1, Math.min(1, v)) * 0.5 * dt)); if (np === panX) return;
+    panX = np; applyPan(); const r = svg.getBoundingClientRect(); drag.x = drag.cx - r.left; drag.y = drag.cy - r.top; moveDragPiece();
+  }
   const endDrag = (e) => {
     if (poke && poke.id === e.pointerId) { endPoke(); return; }
     if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null;
@@ -334,42 +349,61 @@ export async function mountBoard(G, o) {
 
   // ---- the train ----
   const WHO_LANTERN = ['luke', 'olivia', 'audrey', 'mia', 'bella'];
+  // a figure is rebuilt only when its pose changes (a step of the animation clock) and is moved by its transform alone,
+  // so a crossing makes a few short-lived nodes a second, not thousands
+  const slots = new Map();
+  function putFig(host, i, tf, key, fn) {
+    let list = slots.get(host); if (!list) { list = []; slots.set(host, list); }
+    let g = list[i]; if (!g) { g = svgEl('g', {}, host); list[i] = g; }
+    g.setAttribute('transform', tf); if (g._k !== key) { g._k = key; g.innerHTML = fn(); }
+  }
+  const trimFigs = (host, n) => { const list = slots.get(host); if (!list) return; while (list.length > n) list.pop().remove(); };
   function drawTrain(road, pos, front, { walk = false, t = 0, poking = false, wavePose = false } = {}) {
-    let svgS = ''; const sc = trav; const dirFlip = 1;
+    const sc = trav; const dirFlip = 1; const tq = Math.floor(t * 12); let n = 0;
     const spot = (at) => { const q = onRoad(road, pos, at); return { x: sx(q.x), y: sy(q.y) - thickness('plank', K) / 2 + 1, ang: -q.ang * 180 / Math.PI }; };
     const clampAng = (a) => Math.max(-22, Math.min(22, a));
-    const kind = pz.train; void kind; const who = mt.who; const name = walk ? 'walk' : 'idle';
+    const who = mt.who; const name = walk ? 'walk' : 'idle';
     const loads = train.slice();
     const tn = trainName();
     if (tn === 'light' || tn === 'basket' || tn === 'cat') {
-      const q = spot(front); const p = tn === 'cat' ? '' : person(who, { name: wavePose ? 'wave' : (tn === 'basket' ? (walk ? 'walk' : 'carry') : name), t, dir: dirFlip });
-      svgS += `<g transform="translate(${q.x} ${q.y}) rotate(${clampAng(q.ang) * 0.5}) scale(${sc})">${tn === 'cat' ? tama({ name: 'idle', t, dir: 1 }) : p}${tn === 'basket' ? `<g transform="translate(0 -56)">${cargo(mt.carries)}</g>` : ''}</g>`;
+      const q = spot(front); const pn = wavePose ? 'wave' : (tn === 'basket' ? (walk ? 'walk' : 'carry') : name);
+      putFig(travFig, n++, `translate(${q.x} ${q.y}) rotate(${clampAng(q.ang) * 0.5}) scale(${sc})`, `${tn}|${who}|${pn}|${tq}`, () => (tn === 'cat' ? tama({ name: 'idle', t, dir: 1 }) : person(who, { name: pn, t, dir: dirFlip })) + (tn === 'basket' ? `<g transform="translate(0 -56)">${cargo(mt.carries)}</g>` : ''));
     } else if (tn === 'cart' || tn === 'wagon' || tn === 'ox') {
       const span = loads[1].dx * K; const back = spot(front - loads[1].dx); const fr = spot(front);
       const mid = { x: (back.x + fr.x) / 2, y: (back.y + fr.y) / 2 }; const ang = Math.atan2(back.y - fr.y, fr.x - back.x) * 180 / Math.PI * -1;
-      const rot = (front * 80) % 360;
-      if (tn === 'ox') { const o2 = spot(front - 0.5); svgS += `<g transform="translate(${o2.x + K * 0.9} ${o2.y}) rotate(${clampAng(o2.ang) * 0.5}) scale(${sc * 0.82})">${oxArt(t, walk)}</g>`; }
-      svgS += `<g transform="translate(${mid.x} ${mid.y}) rotate(${clampAng(-ang) * 0.6}) scale(${sc * (tn === 'ox' ? 1 : 1.05)})">${cartBody(span / (sc * (tn === 'ox' ? 1 : 1.05)), tn, mt.carries, rot)}</g>`;
-      const p = tn === 'ox' ? spot(front + 0.15) : spot(front + 0.35);
-      svgS += `<g transform="translate(${p.x + (tn === 'ox' ? K * 0.45 : 0)} ${p.y}) scale(${sc})">${person(who, { name: wavePose ? 'wave' : walk ? 'walk' : 'idle', t })}</g>`;
+      const rot = (front * 80) % 360; const cs = sc * (tn === 'ox' ? 1 : 1.05);
+      if (tn === 'ox') { const o2 = spot(front - 0.5); putFig(travFig, n++, `translate(${o2.x + K * 0.9} ${o2.y}) rotate(${clampAng(o2.ang) * 0.5}) scale(${sc * 0.82})`, `ox|${walk}|${tq}`, () => oxArt(t, walk)); }
+      putFig(travFig, n++, `translate(${mid.x} ${mid.y}) rotate(${clampAng(-ang) * 0.6}) scale(${cs})`, `cart|${tn}|${Math.round(span)}|${Math.round(rot / 9)}`, () => cartBody(span / cs, tn, mt.carries, rot));
+      const p = tn === 'ox' ? spot(front + 0.15) : spot(front + 0.35); const pn = wavePose ? 'wave' : walk ? 'walk' : 'idle';
+      putFig(travFig, n++, `translate(${p.x + (tn === 'ox' ? K * 0.45 : 0)} ${p.y}) scale(${sc})`, `cp|${who}|${pn}|${tq}`, () => person(who, { name: pn, t }));
     } else if (tn === 'lanterns') {
-      loads.slice().reverse().forEach((ld, i) => { const idx = loads.length - 1 - i; const q = spot(front - ld.dx); svgS += `<g transform="translate(${q.x} ${q.y}) scale(${sc * 0.9})">${person(WHO_LANTERN[idx], { name: wavePose ? 'wave' : walk ? 'walk' : 'idle', t: t + idx * 0.3, lantern: !wavePose })}</g>`; });
+      const pn = wavePose ? 'wave' : walk ? 'walk' : 'idle';
+      loads.slice().reverse().forEach((ld, i) => { const idx = loads.length - 1 - i; const q = spot(front - ld.dx); putFig(travFig, n++, `translate(${q.x} ${q.y}) scale(${sc * 0.9})`, `ln|${idx}|${pn}|${wavePose}|${tq}`, () => person(WHO_LANTERN[idx], { name: pn, t: t + idx * 0.3, lantern: !wavePose })); });
     }
-    travFig.innerHTML = svgS;
+    trimFigs(travFig, n);
     if (poking) pokeFig.innerHTML = '';
   }
-  const lanternSvg = () => `<path d="M0 -14V-4" stroke="${PAL.key}" stroke-width="2"/><ellipse cy="8" rx="9" ry="11" fill="${PAL.lantern}" stroke="${PAL.key}" stroke-width="2.2"/><path d="M-8 4q8 3 16 0M-8 12q8 3 16 0" stroke="${PAL.ver}" stroke-width="2" fill="none"/>`;
   const trainName = () => (pz.workshop ? ({ audrey: 'light', mia: 'light', luke: 'light', mommy: 'basket', daddy: 'ox', lanterns: 'lanterns', cat: 'cat' }[o.who || 'audrey'] || 'light') : ({ 'first-plank': 'light', 'stones-in-the-stream': 'light', 'two-legs': 'basket', 'short-and-sturdy': 'ox', 'the-long-lean': 'ox', 'the-square-that-leans': 'light', 'the-vine-road': 'light', 'the-lantern-supper': 'lanterns' }[pz.id] || (train.length === 2 && train[1].w === 1.4 ? 'wagon' : 'cart')));
   // the train waits at the start of the road
   function drawWaiting(tt = 0) {
-    const a = pegPos(pz.start); const sc = trav; const tn = trainName();
-    const x = a.x - K * (tn === 'ox' || tn === 'cart' || tn === 'wagon' ? 0.55 : 0.4); const y = a.y - thickness('plank', K) / 2 + 1;
-    let s = '';
-    if (tn === 'lanterns') { const gapB = Math.max(16, Math.min(K * 0.7, (a.x - K * 0.4 - 26) / 4)); ['luke', 'olivia', 'audrey', 'mia', 'bella'].forEach((w, i) => { s += `<g transform="translate(${a.x - K * 0.4 - i * gapB} ${y}) scale(${sc * 0.85})">${person(w, { name: 'idle', t: i + tt, lantern: true })}</g>`; }); }
-    else if (tn === 'cat') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${tama({ name: 'idle', t: 0 })}</g>`;
-    else if (tn === 'light' || tn === 'basket') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${person(mt.who, { name: tn === 'basket' ? 'carry' : fails >= 2 ? 'think' : 'idle', t: tt })}${tn === 'basket' ? `<g transform="translate(0 -56)">${cargo(mt.carries)}</g>` : ''}</g>`;
-    else { const bx = a.x - K * 1.1; const span = (train[1]?.dx || 1.2) * K; s = `${tn === 'ox' ? `<g transform="translate(${a.x + K * 0.15} ${y}) scale(${sc * 0.82})">${oxArt(0, false)}</g>` : ''}<g transform="translate(${Math.max(a.x - span / 2 - K * 0.1, 8 + span / 2 + 22 * sc)} ${y}) scale(${sc})">${cartBody(span / sc, tn, mt.carries, 0)}</g><g transform="translate(${a.x + K * (tn === 'ox' ? 0.7 : 0.35)} ${y}) scale(${sc})">${person(mt.who, { name: fails >= 2 ? 'think' : 'idle', t: tt })}</g>`; void bx; void x; }
-    travFig.innerHTML = s;
+    const a = pegPos(pz.start); const sc = trav; const tn = trainName(); const tq = Math.floor(tt * 5); let n = 0;
+    const y = a.y - thickness('plank', K) / 2 + 1;
+    const fig = (tf, key, fn) => putFig(travFig, n++, tf, `w|${key}|${tq}`, fn);
+    if (tn === 'lanterns') { const q = lanternQueue(a, y); ['luke', 'olivia', 'audrey', 'mia', 'bella'].forEach((w, i) => { fig(`translate(${q.x(i)} ${q.y(i)}) scale(${sc * q.s})`, `ln${w}${i}`, () => person(w, { name: 'idle', t: i + tt, lantern: true })); }); }
+    else if (tn === 'cat') fig(`translate(${a.x} ${y}) scale(${sc})`, 'cat', () => tama({ name: 'idle', t: 0 }));
+    else if (tn === 'light' || tn === 'basket') fig(`translate(${a.x} ${y}) scale(${sc})`, `${tn}${mt.who}${fails >= 2}`, () => person(mt.who, { name: tn === 'basket' ? 'carry' : fails >= 2 ? 'think' : 'idle', t: tt }) + (tn === 'basket' ? `<g transform="translate(0 -56)">${cargo(mt.carries)}</g>` : ''));
+    else {
+      const span = (train[1]?.dx || 1.2) * K;
+      if (tn === 'ox') fig(`translate(${a.x + K * 0.15} ${y}) scale(${sc * 0.82})`, 'ox', () => oxArt(0, false));
+      fig(`translate(${Math.max(a.x - span / 2 - K * 0.1, 8 + span / 2 + 22 * sc)} ${y}) scale(${sc})`, `cart${tn}`, () => cartBody(span / sc, tn, mt.carries, 0));
+      fig(`translate(${a.x + K * (tn === 'ox' ? 0.7 : 0.35)} ${y}) scale(${sc})`, `drv${mt.who}${fails >= 2}`, () => person(mt.who, { name: fails >= 2 ? 'think' : 'idle', t: tt }));
+    }
+    trimFigs(travFig, n);
+  }
+  // the five bearers wait on the near bank in two staggered rows, all of them inside the screen
+  function lanternQueue(a, y) {
+    const left = G.inset.left + 34; const per = Math.max(24, Math.min(K * 0.62, (a.x - K * 0.35 - left) / 2.5)); const s0 = Math.max(0.9, Math.min(1.05, K / 110));
+    return { x: (i) => Math.max(left, a.x - K * 0.35 - Math.floor(i / 2) * per * 1.15 - (i % 2) * per * 0.55), y: (i) => y - (i % 2) * K * 0.16, s: s0 };
   }
 
   // ---- Try, the crossing ----
@@ -524,7 +558,7 @@ export async function mountBoard(G, o) {
     stage.update(dt, t); const now = performance.now();
     if (!crossing && !poke && !relax) { /* still scene */ }
     if (wiggle > 0) wiggle -= dt;
-    stepDemo(now); stepTeach(now);
+    stepDemo(now); stepTeach(now); edgePan(dt);
     if (hintHand) { const p = G.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 380); hintHand.setAttribute('transform', `translate(${hintAt.x + 3} ${hintAt.y + 4 + p * 7}) scale(.66) rotate(-8)`); }
     if (now - lastCharDraw > 90 || crossing) { lastCharDraw = now; drawChars(t); if (!crossing && !poke && !relax && !solved) drawWaiting(t / 1000); }
     for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.stamp) { const s = Math.max(1, 1.15 - f.t / 900); f.el.setAttribute('transform', `translate(${stageW - 80 - G.inset.right} ${lay.barH + 118}) rotate(3) scale(${s})`); continue; } if (f.dx != null) { const p = Math.min(1, f.t / f.life); f.el.setAttribute('cy', String(parseFloat(f.el.getAttribute('cy') || '0') + f.dy * dt / 1000)); f.el.setAttribute('cx', String(parseFloat(f.el.getAttribute('cx')) + f.dx * dt / 1000)); f.el.setAttribute('opacity', String(0.8 * (1 - p))); f.el.setAttribute('r', String(3 + p * 5)); } if (f.fade) f.el.style.opacity = String(0.5 * (1 - f.t / f.life)); if (f.t >= f.life) { f.el.remove(); fx.splice(i, 1); } }

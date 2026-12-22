@@ -113,7 +113,7 @@ export const PUZZLES = [
     start: 'L', end: 'R', pile: { plank: 4, beam: 3, rope: 2, rib: 4 },
     solutions: [[...road(['L', 'D1', 'D2', 'D3', 'R']), rb('F1', 'A1'), rb('A1', 'A2'), rb('A2', 'A3'), rb('A3', 'F2'), b('A1', 'D1'), b('A2', 'D2'), b('A3', 'D3'), r('F1', 'T'), r('T', 'F2')]],
     traps: [{ name: 'the bow with no tie', members: [...road(['L', 'D1', 'D2', 'D3', 'R']), rb('F1', 'A1'), rb('A1', 'A2'), rb('A2', 'A3'), rb('A3', 'F2'), b('A1', 'D1'), b('A2', 'D2'), b('A3', 'D3')] }] },
-  { id: 'the-lantern-supper', chapter: 6, difficulty: 10, train: 'lanterns', sagLimit: 0.2, banks: [0, 8], water: -2.4, floor: -3.4,
+  { id: 'the-lantern-supper', chapter: 6, difficulty: 10, train: 'lanterns', lead: 2, sagLimit: 0.2, banks: [0, 8], water: -2.4, floor: -3.4,
     pegs: pg(supperPegs()),
     start: 'L', end: 'R', pile: { plank: 8, beam: 18, rope: 0, rib: 0 },
     solutions: [
