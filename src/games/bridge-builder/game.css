@@ -1,0 +1,346 @@
+/* Bridge Builder. A creek on a wooden table, beams, and a slow cart. */
+
+.bb.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding:
+    calc(env(safe-area-inset-top) + 8px)
+    calc(env(safe-area-inset-right) + 8px)
+    calc(env(safe-area-inset-bottom) + 8px)
+    calc(env(safe-area-inset-left) + 8px);
+  color: var(--walnut);
+  background:
+    radial-gradient(ellipse 80% 46% at 50% 100%, rgba(147, 170, 183, 0.26), transparent 62%),
+    repeating-linear-gradient(90deg, rgba(94, 70, 50, 0.035) 0 1px, transparent 1px 14px),
+    var(--paper);
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.bb button:focus-visible {
+  outline: 4px solid var(--walnut);
+  outline-offset: 3px;
+}
+
+.bb .home-btn,
+.bb-tool,
+.bb-piece,
+.bb-face,
+.bb-card,
+.bb-keep,
+.bb-kept-open,
+.bb-kept-let,
+.bb-play {
+  color: var(--walnut);
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--birch-shade);
+  border-radius: 24px;
+}
+
+.bb .home-btn,
+.bb-tool,
+.bb-piece,
+.bb-face,
+.bb-keep,
+.bb-kept-let {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 84px;
+  height: 84px;
+  min-width: 84px;
+  min-height: 84px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.bb .home-btn svg,
+.bb-tool svg,
+.bb-piece svg,
+.bb-keep svg,
+.bb-kept-let svg {
+  width: 46px;
+  height: 46px;
+}
+
+.bb .home-btn:active,
+.bb-tool:active,
+.bb-piece:active,
+.bb-face:active,
+.bb-card:active,
+.bb-keep:active,
+.bb-kept-open:active,
+.bb-kept-let:active,
+.bb-play:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--birch-shade);
+}
+
+.bb-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 84px;
+}
+
+.bb-gap {
+  flex: 1;
+}
+
+.bb-tool[aria-disabled="true"],
+.bb-piece[aria-disabled="true"],
+.bb-keep.is-quiet,
+.bb-kind.is-quiet .bb-piece {
+  opacity: 0.45;
+}
+
+.bb-body,
+.bb-layout,
+.bb-cards,
+.bb-shelf {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.bb-body {
+  display: grid;
+  place-items: center;
+}
+
+.bb-play {
+  width: min(520px, 92%);
+  height: min(420px, 86%);
+  min-width: 84px;
+  min-height: 84px;
+  display: grid;
+  place-items: center;
+}
+
+.bb-play svg {
+  width: min(460px, 88%);
+  height: auto;
+}
+
+.bb-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bb-stage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bb-scene {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 3px rgba(94, 70, 50, 0.08),
+    0 8px 0 rgba(94, 70, 50, 0.05);
+}
+
+.bb-scene svg,
+.bb-board {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bb-pile {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 8px;
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 42%),
+    var(--birch);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 6px 0 var(--birch-shade);
+}
+
+.bb-kind {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 84px;
+}
+
+.bb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  max-width: 96px;
+  min-height: 18px;
+}
+
+.bb-chip {
+  width: 28px;
+  height: 16px;
+  display: block;
+}
+
+.bb-chip svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bb-who {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.bb-face {
+  padding: 6px;
+}
+
+.bb-face svg {
+  width: 62px;
+  height: 72px;
+}
+
+.bb-face.is-on {
+  background: var(--sage);
+}
+
+.bb-cards,
+.bb-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(84px, 1fr));
+  gap: 12px;
+  align-content: center;
+  justify-content: center;
+}
+
+.bb-cards {
+  grid-auto-rows: minmax(140px, 1fr);
+}
+
+.bb-shelf {
+  grid-auto-rows: minmax(180px, 240px);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
+}
+
+.bb-card,
+.bb-kept-open,
+.bb-keep {
+  min-width: 84px;
+  min-height: 84px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+
+.bb-card svg,
+.bb-kept-open svg {
+  width: 100%;
+  height: 100%;
+  max-width: 180px;
+  max-height: 140px;
+}
+
+.bb-card.is-wait {
+  opacity: 0.38;
+}
+
+.bb-card.is-done {
+  box-shadow: 0 6px 0 var(--sage-shade);
+}
+
+.bb-kept {
+  position: relative;
+  min-width: 0;
+  min-height: 84px;
+  display: grid;
+}
+
+.bb-kept-let {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 84px;
+  height: 84px;
+  min-width: 84px;
+  min-height: 84px;
+  border-radius: 20px;
+}
+
+.bb-kept.is-ask .bb-kept-let {
+  background: var(--clay);
+}
+
+.bb-ghost {
+  opacity: 0.85;
+}
+
+@media (orientation: landscape) {
+  .bb-layout {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .bb-pile {
+    flex-direction: column;
+    width: 176px;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .bb-kind {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .bb-chips {
+    max-width: 72px;
+  }
+
+  .bb-cards {
+    grid-template-columns: repeat(6, minmax(84px, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bb.is-home .bb-person .bb-arm {
+    transform-box: fill-box;
+    transform-origin: 10% 80%;
+    animation: bb-wave 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes bb-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-26deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb .home-btn:active,
+  .bb-tool:active,
+  .bb-piece:active,
+  .bb-card:active {
+    transform: none;
+  }
+}
