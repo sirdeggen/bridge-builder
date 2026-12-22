@@ -63,7 +63,7 @@ export function panelSvg(chapter, W, H, sites) {
     for (let y = Math.min(t.ya, t.yb) + 30; y < H; y += 26 + R() * 18) land += `<path d="M${r1(t.xa - 10)} ${r1(y)}q${r1((t.xb - t.xa) * 0.25)} ${r1(R() * 10 - 5)} ${r1((t.xb - t.xa) * 0.5)} ${r1(R() * 8 - 4)}t${r1((t.xb - t.xa) * 0.5 + 20)} ${r1(R() * 8 - 4)}" stroke="${K}" stroke-width="${r1(1.4 + R() * 1.4)}" fill="none" opacity=".4"/>`;
     for (let k = 0; k < 8; k++) land += `<path d="M${r1(t.xa + R() * (t.xb - t.xa))} ${r1(Math.min(t.ya, t.yb) + 40 + R() * (H - t.ya))}l${r1(20 + R() * 40)} ${r1(R() * 14 - 7)}l${r1(R() * 24)} ${r1(8 + R() * 14)}Z" fill="${R() > 0.5 ? PAL.paper : PAL.deep}" opacity="${r1(0.05 + R() * 0.09)}"/>`;
     if (t.faceB) land += `<rect x="${r1(t.xb - 22)}" y="0" width="22" height="${H}" fill="${PAL.deep}" opacity=".28"/>`; if (t.faceA) land += `<rect x="${r1(t.xa)}" y="0" width="26" height="${H}" fill="${PAL.pink}" opacity=".32"/>`;
-    land += `<rect x="${r1(t.xa)}" y="${r1(Math.min(t.ya, t.yb) - 10)}" width="${r1(t.xb - t.xa)}" height="${H}" filter="url(#grainF)" opacity=".3"/></g>`;
+    land += `${D.woodGrain(t.xa, Math.min(t.ya, t.yb) + 14, t.xb - t.xa, H, 31 + i * 7 + chapter, { op: 0.3 })}<rect x="${r1(t.xa)}" y="${r1(Math.min(t.ya, t.yb) - 10)}" width="${r1(t.xb - t.xa)}" height="${H}" filter="url(#grainF)" opacity=".3"/></g>`;
     const capD = `M${r1(pts[0][0])} ${r1(pts[0][1] - 2)}${pts.map(([x, y]) => `L${r1(x)} ${r1(y - 2)}`).join('')}${pts.slice().reverse().map(([x, y], k) => `L${r1(x)} ${r1(y + 16 + ((k * 7) % 9))}`).join('')}Z`;
     land += `<g filter="url(#carve)"><path d="${capD}" fill="${PAL.cel}" stroke="${K}" stroke-width="3"/></g>`;
     // dressing on the stretch

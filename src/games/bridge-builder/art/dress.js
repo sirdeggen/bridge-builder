@@ -98,3 +98,22 @@ export function villageFar(x0, x1, y, seed, lit = true) {
 export function lanternPaper(x, y, r, lit = true) {
   return `<g transform="translate(${r1(x)} ${r1(y)})"><path d="M0 ${r1(-r * 1.6)}V${r1(-r * 1.0)}" stroke="${K}" stroke-width="2"/><ellipse rx="${r1(r * .8)}" ry="${r1(r)}" fill="${lit ? PAL.lantern : PAL.paperShade}" ${sk(2.4)}/><path d="M${r1(-r * .75)} ${r1(-r * .4)}Q0 ${r1(-r * .2)} ${r1(r * .75)} ${r1(-r * .4)}M${r1(-r * .75)} ${r1(r * .4)}Q0 ${r1(r * .6)} ${r1(r * .75)} ${r1(r * .4)}" stroke="${PAL.ver}" stroke-width="2.4" fill="none"/><rect x="${r1(-r * .3)}" y="${r1(-r * 1.15)}" width="${r1(r * .6)}" height="${r1(r * .2)}" fill="${PAL.ver}" ${sk(1.4)}/><rect x="${r1(-r * .3)}" y="${r1(r * .95)}" width="${r1(r * .6)}" height="${r1(r * .2)}" fill="${PAL.ver}" ${sk(1.4)}/></g>`;
 }
+
+/**
+ * Long wavy grain strokes, the way a woodblock prints its own wood: dark and light lines of uneven weight that run across
+ * a face, with a few rings where a knot was. Meant to be drawn inside a clip.
+ */
+export function woodGrain(x, y, w, h, seed, { col = PAL.key, light = PAL.paper, op = 0.3 } = {}) {
+  const R = rng(seed); let s = '';
+  for (let yy = y; yy < y + h; yy += 6 + R() * 9) {
+    const amp = 1.5 + R() * 5.5; const k = 3 + Math.floor(R() * 3); const seg = w / k; let d = `M${r1(x)} ${r1(yy)}`;
+    for (let i = 0; i < k; i++) d += `Q${r1(x + seg * (i + 0.5))} ${r1(yy + (R() - 0.5) * amp * 2)} ${r1(x + seg * (i + 1))} ${r1(yy + (R() - 0.5) * amp)}`;
+    const dark = R() > 0.35;
+    s += `<path d="${d}" fill="none" stroke="${dark ? col : light}" stroke-width="${r1(0.8 + R() * 2.6)}" opacity="${r1(op * (dark ? 0.5 + R() * 0.7 : 0.35 + R() * 0.45))}" stroke-linecap="round"/>`;
+  }
+  for (let i = 0; i < Math.max(2, Math.round(w * h / 70000)); i++) {
+    const cx = x + R() * w; const cy = y + R() * h; const rx = 10 + R() * 22;
+    for (let r = 1; r <= 3; r++) s += `<ellipse cx="${r1(cx)}" cy="${r1(cy)}" rx="${r1(rx * r * 0.55)}" ry="${r1(rx * r * 0.2)}" fill="none" stroke="${col}" stroke-width="1.2" opacity="${r1(op * 0.7)}"/>`;
+  }
+  return s;
+}

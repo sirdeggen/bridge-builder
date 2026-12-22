@@ -1,7 +1,7 @@
 // The six worlds as layered print scenes (docs/DESIGN.md 6.3 to 6.5). `build` returns SVG markup for three baked layers:
 // a (sky, hills, water body), b (land, rocks, set pieces), fg (the frame in front), plus the facts the live layers need.
 import { PAL, rng, r1, clamp, lerp } from './palette.js';
-import { mistBand, seigaiha } from './wave.js';
+import { mistBand, seigaiha, waveRow } from './wave.js';
 import * as D from './dress.js';
 
 const K = PAL.key;
@@ -29,6 +29,12 @@ export function layerA(w, spec, g) {
   const skyStops = spec.storm ? STORM_SKY : w.sky;
   let o = `<linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">${stops(skyStops)}</linearGradient><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
   o += `<g filter="url(#streak)" opacity=".16"><rect width="${W}" height="${r1(horizon * 0.95)}" fill="${PAL.paper}"/></g>`;
+  // stepped bokashi: each band has a hard, slightly wavering top edge where the block ended, and a wiped lower edge
+  { const dk = skyStops[0][1]; const Rb = rng(spec.seed ? spec.seed + 3 : 13);
+    for (let i = 0; i < 3; i++) {
+      const y0 = horizon * (0.1 + i * 0.2); const hh = horizon * (0.3 - i * 0.04); const op = (spec.storm ? 0.3 : 0.32) - i * 0.08; let top = `M-10 ${r1(y0)}`; for (let x = 50; x <= W + 60; x += 60) top += `L${r1(x)} ${r1(y0 + (Rb() - 0.5) * 3.2)}`;
+      o += `<linearGradient id="bk${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(y0)}" x2="0" y2="${r1(y0 + hh)}"><stop offset="0" stop-color="${dk}" stop-opacity="${r1(op)}"/><stop offset=".5" stop-color="${dk}" stop-opacity="${r1(op * 0.45)}"/><stop offset="1" stop-color="${dk}" stop-opacity="0"/></linearGradient><path d="${top}L${W + 60} ${r1(y0 + hh)}L-10 ${r1(y0 + hh)}Z" fill="url(#bk${i})"/><path d="${top}" fill="none" stroke="${dk}" stroke-opacity="${r1(op + 0.14)}" stroke-width="1.5"/>`;
+    } }
   const sr = H * 0.075; const valley = g.noGap ? H : g.waterY != null ? Math.min(g.waterY, horizon + H * 0.09) : H;
   if (!g.noGap && horizon > H * 0.5) { // a low road leaves a big sky: stand a tall, pale range behind it so the picture is never empty
     const up = Math.min(0.32, horizon / H - 0.26); o += `<g opacity=".5">${ridge(W, H, horizon - H * up, H * 0.16, w.far, 7, 61, true, valley)}</g>${mistBand('0', W * 0.05, W * 0.8, horizon - H * up * 0.55, H * 0.03, 2)}<g opacity=".7">${ridge(W, H, horizon - H * up * 0.5, H * 0.12, w.far, 9, 62, true, valley)}</g>`;
@@ -62,7 +68,25 @@ export function layerA(w, spec, g) {
   o += `<g opacity=".92">${pines}</g>${mistBand('3', -60, W * 0.5, horizon + H * 0.012, H * 0.022, 8)}`;
   o += ridge(W, H, horizon + H * 0.035, H * 0.05, w.near, 7, 21, true, valley);
   if (g.waterY != null) o += mistBand('7', -80, W + 80, valley - 6, H * 0.045, 17);
-  if (g.waterY != null && valley < g.waterY) { const top = valley - 4; o += `<linearGradient id="far" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(top)}" x2="0" y2="${r1(g.waterY)}"><stop offset="0" stop-color="${PAL.paper}" stop-opacity=".9"/><stop offset=".35" stop-color="${PAL.pale}"/><stop offset="1" stop-color="${w.water[0]}"/></linearGradient><rect x="-20" y="${r1(top)}" width="${W + 40}" height="${r1(g.waterY - top + 2)}" fill="url(#far)"/>`; for (let i = 0; i < 7; i++) o += `<path d="M${r1(R() * W)} ${r1(top + 8 + R() * (g.waterY - top - 12))}h${r1(40 + R() * 90)}" stroke="${PAL.paper}" stroke-width="2" opacity=".45" stroke-linecap="round"/>`; }
+  if (g.waterY != null && valley < g.waterY) {
+    const top = valley - 4; const nightW = w.name === 'night' || w.name === 'dusk'; const span = g.waterY - top;
+    const fs = nightW ? `<stop offset="0" stop-color="#5A5683" stop-opacity=".95"/><stop offset=".3" stop-color="#2F4F86"/><stop offset="1" stop-color="${w.water[0]}"/>` : `<stop offset="0" stop-color="${PAL.paper}" stop-opacity=".9"/><stop offset=".35" stop-color="${PAL.pale}"/><stop offset="1" stop-color="${w.water[0]}"/>`;
+    o += `<linearGradient id="far" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(top)}" x2="0" y2="${r1(g.waterY)}">${fs}</linearGradient><rect x="-20" y="${r1(top)}" width="${W + 40}" height="${r1(span + 2)}" fill="url(#far)"/>`;
+    // the river seen along its length: foam-claw waves in rows, small and far away at the top, large near the road
+    if (span > H * 0.1) for (let i = 0; i < 7; i++) {
+      const f = (i + 0.5) / 7; const y = top + span * (0.14 + 0.84 * f); const pitch = (66 + f * 150) * Math.max(0.8, H / 768); const amp = (4 + f * 19) * Math.max(0.8, H / 768); const n = Math.ceil(W / pitch) + 2;
+      o += `<g opacity="${r1(0.5 + f * 0.45)}" transform="translate(${r1(-pitch * (0.25 + (i % 3) * 0.3))} 0)">${waveRow(n, y, amp, nightW ? '#27478A' : PAL.blue, pitch, 90 + i)}</g>`;
+    }
+    for (let i = 0; i < 7; i++) o += `<path d="M${r1(R() * W)} ${r1(top + 8 + R() * (span - 12))}h${r1(40 + R() * 90)}" stroke="${PAL.paper}" stroke-width="2" opacity=".45" stroke-linecap="round"/>`;
+    if (nightW) { // the moon and the lantern string lie broken on the water
+      if (w.moon) for (let i = 0; i < 11; i++) { const wd = 70 - i * 3.4; o += `<path d="M${r1(W * w.moon.x - wd / 2)} ${r1(top + 10 + i * span * 0.075)}q${r1(wd / 4)} ${i % 2 ? 5 : -5} ${r1(wd / 2)} 0t${r1(wd / 2)} 0" stroke="${PAL.paper}" stroke-width="${r1(5.4 - i * 0.34)}" fill="none" opacity="${r1(0.66 - i * 0.04)}" stroke-linecap="round"/>`; }
+      if (w.name === 'night') for (let i = 0; i < 8; i++) { const t = (i + 0.5) / 8; const x = W * t; for (let k = 0; k < 3; k++) o += `<path d="M${r1(x - 9 + k * 2)} ${r1(top + 14 + k * 17 + (i % 2) * 8)}q4.5 -4 9 0t9 0" stroke="${PAL.lantern}" stroke-width="${r1(3.4 - k * 0.7)}" fill="none" opacity="${r1(0.65 - k * 0.16)}" stroke-linecap="round"/>`; }
+    }
+    if (w.name === 'night' && spec.place === 'river') { // Yu on the far shore, every window lit
+      const yy = top + 2; o += `<ellipse cx="${r1(W * 0.78)}" cy="${r1(yy - 14)}" rx="${r1(W * 0.3)}" ry="${r1(H * 0.07)}" fill="${PAL.lantern}" opacity=".34" filter="url(#soft)"/><g opacity=".96">${D.villageFar(W * 0.5, W + 10, yy, 21, true)}</g>`;
+      for (let i = 0; i < 12; i++) o += `<circle cx="${r1(W * 0.5 + R() * W * 0.5)}" cy="${r1(yy - 18 - R() * 22)}" r="${r1(1.2 + R() * 1.6)}" fill="${PAL.lantern}" opacity=".85"/>`;
+    }
+  }
   // the gap: a river, or a gully full of cloud
   const gx0 = g.bankL - 40; const gw = g.bankR - g.bankL + 80;
   if (g.noGap) { /* a panel of the scroll cuts its own gaps */ }
@@ -136,7 +160,7 @@ function layerB(w, spec, g) {
     const fd = `M${r1(edge + dir * 0)} ${r1(g.deckY + 22)}${face.map(([x, y]) => `L${r1(x)} ${r1(y)}`).join('')}`;
     if (lit) s += `<path d="${fd}" stroke="${PAL.pink}" stroke-width="26" fill="none" opacity=".38"/><path d="${fd}" stroke="${PAL.paper}" stroke-width="9" fill="none" opacity=".4"/>`;
     else s += `<path d="${fd}" stroke="${PAL.deep}" stroke-width="40" fill="none" opacity=".3"/>`;
-    s += `<rect x="${r1(x0 - 40)}" y="${r1(g.deckY - 20)}" width="${W + 120}" height="${H * 1.2}" filter="url(#grainF)" opacity=".5"/></g>`;
+    s += `<g>${D.woodGrain(Math.min(edge, edge - dir * W * 0.34), g.deckY + 20, W * 0.34 + 20, H - g.deckY + 40, (side === 'L' ? 11 : 23) + (spec.seed || 0), { op: w.name === 'night' || w.name === 'dusk' ? 0.34 : 0.3 })}</g><rect x="${r1(x0 - 40)}" y="${r1(g.deckY - 20)}" width="${W + 120}" height="${H * 1.2}" filter="url(#grainF)" opacity=".5"/></g>`;
     // grass cap along the top of the bank
     const cap = `M${r1(pts[0][0])} ${r1(pts[0][1] - 2)}${pts.map(([x, y]) => `L${r1(x)} ${r1(y - 2)}`).join('')}L${r1(pts[pts.length - 1][0])} ${r1(pts[pts.length - 1][1] + 22)}${pts.slice().reverse().map(([x, y], i) => `L${r1(x)} ${r1(y + 18 + ((i * 7) % 11))}`).join('')}Z`;
     s += `<g filter="url(#carve)"><path d="${cap}" fill="${w.name === 'night' || w.name === 'dusk' ? PAL.celMid : PAL.cel}" stroke="${K}" stroke-width="3"/></g>`;
@@ -173,10 +197,19 @@ export function rocks(w, spec, g, R) {
   for (const p of pz.pegs) {
     if (!p.fix || p.id === 'L' || p.id === 'R') continue; const q = at(p);
     if (pz.id === 'the-lantern-supper' && p.id === 'm') {
-      const wd = u * 1.15;
-      s += `<path d="M${r1(q.x - wd / 2)} ${H + 20}L${r1(q.x - wd / 2 + 4)} ${r1(q.y + 30)}Q${r1(q.x - wd / 2)} ${r1(q.y + 8)} ${r1(q.x - wd * .3)} ${r1(q.y + 2)}L${r1(q.x + wd * .3)} ${r1(q.y + 2)}Q${r1(q.x + wd / 2)} ${r1(q.y + 8)} ${r1(q.x + wd / 2 - 4)} ${r1(q.y + 30)}L${r1(q.x + wd / 2)} ${H + 20}Z" fill="${PAL.stone}" stroke="${K}" stroke-width="3"/>`;
-      for (let i = 0; i < 6; i++) s += `<path d="M${r1(q.x - wd / 2 + 4)} ${r1(q.y + 24 + i * 30)}q${r1(wd / 2)} ${r1(R() * 8 - 4)} ${r1(wd - 8)} ${r1(R() * 6 - 3)}" stroke="${K}" stroke-width="1.8" fill="none" opacity=".45"/>`;
-      s += `<path d="M${r1(q.x - wd * .45)} ${r1(q.y + 6)}H${r1(q.x + wd * .45)}" stroke="${PAL.paper}" stroke-width="3" opacity=".55"/>`;
+      const wd = u * 1.15; const sil = `M${r1(q.x - wd / 2)} ${H + 20}L${r1(q.x - wd / 2 + 4)} ${r1(q.y + 30)}Q${r1(q.x - wd / 2)} ${r1(q.y + 8)} ${r1(q.x - wd * .3)} ${r1(q.y + 2)}L${r1(q.x + wd * .3)} ${r1(q.y + 2)}Q${r1(q.x + wd / 2)} ${r1(q.y + 8)} ${r1(q.x + wd / 2 - 4)} ${r1(q.y + 30)}L${r1(q.x + wd / 2)} ${H + 20}Z`;
+      s += `<clipPath id="pier"><path d="${sil}"/></clipPath><path d="${sil}" fill="${PAL.stone}" stroke="${K}" stroke-width="3.2"/><g clip-path="url(#pier)">`;
+      // courses of cut stone, each block its own tone with a carved keyline, the river-wet foot darker
+      for (let y = q.y + 4, row = 0; y < H + 20; row++) {
+        const hh = u * 0.27 + R() * 7; let x = q.x - wd / 2 - (row % 2 ? wd * 0.22 : R() * 6);
+        while (x < q.x + wd / 2 + 4) { const bw = wd * (0.34 + R() * 0.24); const tone = R(); s += `<path d="M${r1(x + 4)} ${r1(y)}H${r1(x + bw - 4)}Q${r1(x + bw)} ${r1(y)} ${r1(x + bw)} ${r1(y + 4)}V${r1(y + hh - 4)}Q${r1(x + bw)} ${r1(y + hh)} ${r1(x + bw - 4)} ${r1(y + hh)}H${r1(x + 4)}Q${r1(x)} ${r1(y + hh)} ${r1(x)} ${r1(y + hh - 4)}V${r1(y + 4)}Q${r1(x)} ${r1(y)} ${r1(x + 4)} ${r1(y)}Z" fill="${tone > 0.5 ? PAL.paper : PAL.deep}" fill-opacity="${r1(0.04 + tone * 0.16)}" stroke="${K}" stroke-width="${r1(1.8 + R() * 0.9)}"/><path d="M${r1(x + 7)} ${r1(y + 5)}h${r1(bw * 0.4)}" stroke="${PAL.paper}" stroke-width="2.2" stroke-linecap="round" opacity=".28"/>`; if (R() > 0.7) s += `<path d="M${r1(x + 4)} ${r1(y + 1)}q${r1(bw * .25)} -9 ${r1(bw * .5)} -2q${r1(bw * .2)} -6 ${r1(bw * .4)} 3Z" fill="${PAL.pine}" opacity=".7"/>`; x += bw + 1.5; }
+        y += hh + 1.5; }
+      s += `<rect x="${r1(q.x - wd / 2)}" y="${r1(q.y + (H - q.y) * 0.62)}" width="${r1(wd)}" height="${r1(H)}" fill="${PAL.deep}" opacity=".3"/><rect x="${r1(q.x + wd * .18)}" y="${r1(q.y)}" width="${r1(wd * .4)}" height="${r1(H)}" fill="${PAL.deep}" opacity=".18"/><rect x="${r1(q.x - wd / 2)}" y="${r1(q.y)}" width="${r1(wd * .16)}" height="${r1(H)}" fill="${PAL.pink}" opacity=".22"/></g>`;
+      s += `<path d="${sil.replace(/Z$/, '')}" fill="none" stroke="${K}" stroke-width="3.2"/><path d="M${r1(q.x - wd * .45)} ${r1(q.y + 6)}H${r1(q.x + wd * .45)}" stroke="${PAL.paper}" stroke-width="3" opacity=".55"/>`;
+      // a shimenawa rope around the pier with paper streamers, and a small lantern hung from it
+      const ry = q.y + u * 0.78; s += `<path d="M${r1(q.x - wd / 2 - 2)} ${r1(ry)}Q${r1(q.x)} ${r1(ry + 9)} ${r1(q.x + wd / 2 + 2)} ${r1(ry)}" stroke="${K}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${r1(q.x - wd / 2 - 2)} ${r1(ry)}Q${r1(q.x)} ${r1(ry + 9)} ${r1(q.x + wd / 2 + 2)} ${r1(ry)}" stroke="${PAL.straw}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="7 3"/>`;
+      for (const f of [0.22, 0.5, 0.78]) { const sx = q.x - wd / 2 + wd * f; const sy = ry + 4.5 * (1 - Math.abs(f - 0.5) * 2) * 2 + 3; s += `<path d="M${r1(sx)} ${r1(sy)}l-5 8l6 3l-6 8l6 3" fill="${PAL.paper}" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/>`; }
+      s += D.lanternPaper(q.x + wd * 0.34, ry + u * 0.34, u * 0.11, true) + `<circle cx="${r1(q.x + wd * 0.34)}" cy="${r1(ry + u * 0.34)}" r="${r1(u * 0.32)}" fill="${PAL.lantern}" opacity=".22"/>`;
       s += `<path d="M${r1(q.x - u * .3)} ${r1(q.y + 4)}l-2 ${r1(-u * .28)}l6 -6l4 ${r1(u * .26)}Z M${r1(q.x + u * .24)} ${r1(q.y + 4)}l4 ${r1(-u * .22)}l5 3l-2 ${r1(u * .2)}Z" fill="#8a6a46" stroke="${K}" stroke-width="2.4"/>`;
     } else if (pz.id === 'the-vine-road' && /^D[17]$/.test(p.id)) {
       const wd = u * 0.95;
