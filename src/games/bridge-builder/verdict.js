@@ -68,3 +68,46 @@ export function buildModel(pz, members) {
   return { model: assemble(pz, all), all };
 }
 export { dist };
+
+import { deckPath, STEP } from './truss.js';
+/** The road as a polyline of model nodes, with cumulative lengths in ken; null when the planks do not join start to end. */
+export function roadOf(pz, model, all, endId = pz.end) {
+  const steps = deckPath({ ...pz, end: endId }, all); if (!steps) return null;
+  const polyline = [];
+  for (const s of steps) {
+    const piece = model.pieces[s.mi]; const e0 = model.elements[piece.els[0]]; const e1 = model.elements[piece.els[1]];
+    const chain = [e0.i, e0.j, e1.j]; const forward = model.nodes[piece.a].id === s.from; const seq = forward ? chain : chain.slice().reverse();
+    if (!polyline.length) polyline.push(seq[0]);
+    polyline.push(seq[1], seq[2]);
+  }
+  const cum = [0]; for (let i = 1; i < polyline.length; i++) cum.push(cum[i - 1] + dist(model.nodes[polyline[i]], model.nodes[polyline[i - 1]]));
+  return { polyline, cum, total: cum[cum.length - 1], steps };
+}
+
+/** The furthest road peg reachable from the start by planks (for a road that does not get across yet). */
+export function reachableEnd(pz, all) {
+  const adj = new Map(); for (const m of all) if (m.kind === 'plank') { (adj.get(m.a) || adj.set(m.a, []).get(m.a)).push(m.b); (adj.get(m.b) || adj.set(m.b, []).get(m.b)).push(m.a); }
+  const seen = new Set([pz.start]); const q = [pz.start]; let best = pz.start; const peg = new Map(pz.pegs.map((p) => [p.id, p]));
+  while (q.length) { const c = q.shift(); if (peg.get(c).x > peg.get(best).x) best = c; for (const n of adj.get(c) || []) if (!seen.has(n)) { seen.add(n); q.push(n); } }
+  return best;
+}
+
+/** Loads on the model for a train whose front stands `s` ken along the road. */
+export function loadsAt(road, train, s) {
+  const { polyline, cum, total } = road; const loads = [];
+  for (const t of train) {
+    const at = s - t.dx; if (at < 0 || at > total) continue;
+    let seg = 0; while (seg < cum.length - 2 && cum[seg + 1] < at) seg++;
+    const f = (at - cum[seg]) / (cum[seg + 1] - cum[seg]);
+    loads.push({ node: polyline[seg], fy: -t.w * (1 - f) }, { node: polyline[seg + 1], fy: -t.w * f });
+  }
+  return loads;
+}
+/** A point (ken) at arc length `at` along the road polyline, given node coordinates `pos(ni)`. Also the slope angle. */
+export function onRoad(road, pos, at) {
+  const { polyline, cum, total } = road; const a = Math.max(0, Math.min(total, at));
+  let seg = 0; while (seg < cum.length - 2 && cum[seg + 1] < a) seg++;
+  const f = (a - cum[seg]) / ((cum[seg + 1] - cum[seg]) || 1); const p = pos(polyline[seg]); const q = pos(polyline[seg + 1]);
+  return { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f, ang: Math.atan2(q.y - p.y, q.x - p.x) };
+}
+export { STEP };

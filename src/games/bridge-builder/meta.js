@@ -1,26 +1,24 @@
 export const meta = {
   id: 'bridge-builder',
   name: 'Bridge',
-  tone: 'sage',
+  tone: 'indigo',
   icon: `
     <svg viewBox="0 0 160 150" aria-hidden="true">
-      <path d="M8 108 H152 V128 H8 Z" fill="#E6D5B8"/>
-      <circle cx="28" cy="100" r="10" fill="#9DB08F" stroke="#5E4632" stroke-width="3"/>
-      <path d="M46 108 C52 78 108 78 114 108" fill="#93AAB7"/>
-      <path d="M8 96 H50" stroke="#5E4632" stroke-width="3" stroke-linecap="round"/>
-      <path d="M110 96 H152" stroke="#5E4632" stroke-width="3" stroke-linecap="round"/>
-      <path d="M50 96 H110" stroke="#C9A77C" stroke-width="6" stroke-linecap="round"/>
-      <path d="M50 96 L70 74 H90 L110 96" fill="none" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M70 96 V74 M90 96 V74" stroke="#5E4632" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="50" cy="96" r="4" fill="#F5EFE4" stroke="#5E4632" stroke-width="2.5"/>
-      <circle cx="70" cy="96" r="4" fill="#F5EFE4" stroke="#5E4632" stroke-width="2.5"/>
-      <circle cx="90" cy="96" r="4" fill="#F5EFE4" stroke="#5E4632" stroke-width="2.5"/>
-      <circle cx="110" cy="96" r="4" fill="#F5EFE4" stroke="#5E4632" stroke-width="2.5"/>
-      <rect x="118" y="78" width="22" height="16" rx="2" fill="#E6D5B8" stroke="#5E4632" stroke-width="3"/>
-      <path d="M116 78 L129 66 L142 78" fill="#C9A77C" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="62" y="88" width="16" height="10" rx="2" fill="#C9A77C" stroke="#5E4632" stroke-width="2.5"/>
-      <circle cx="66" cy="98" r="3" fill="#5E4632"/>
-      <circle cx="74" cy="98" r="3" fill="#5E4632"/>
+      <defs>
+        <linearGradient id="bbsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2B63"/><stop offset=".55" stop-color="#2D6A9F"/><stop offset="1" stop-color="#F2B8A6"/></linearGradient>
+        <clipPath id="bbclip"><rect x="4" y="4" width="152" height="142" rx="10"/></clipPath>
+      </defs>
+      <rect x="4" y="4" width="152" height="142" rx="10" fill="url(#bbsky)"/>
+      <g clip-path="url(#bbclip)">
+        <circle cx="120" cy="47" r="14" fill="#F2B8A6"/><circle cx="116" cy="43" r="14" fill="#D9432A"/>
+        <path d="M0 106 C34 96 58 98 82 106 S130 114 160 104 V150 H0 Z" fill="#0A2742"/>
+        <path d="M10 122 q3-15 21-11 q-9 1-8 8 q4 1 6 5 q-8-4-19-2 Z M58 130 q3-15 21-11 q-9 1-8 8 q4 1 6 5 q-8-4-19-2 Z M104 122 q3-15 21-11 q-9 1-8 8 q4 1 6 5 q-8-4-19-2 Z" fill="#F4EEDC" stroke="#0B1430" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M22 102 Q80 44 138 102" fill="none" stroke="#0B1430" stroke-width="14" stroke-linecap="round"/>
+        <path d="M22 102 Q80 44 138 102" fill="none" stroke="#D9432A" stroke-width="9" stroke-linecap="round"/>
+        <path d="M46 80 V100 M80 68 V100 M114 80 V100" stroke="#0B1430" stroke-width="4" stroke-linecap="round"/>
+        <rect x="120" y="112" width="26" height="26" rx="3" fill="#D9432A" stroke="#0B1430" stroke-width="2.4"/><path d="M125.5 130 Q133 119 140.5 130" fill="none" stroke="#F4EEDC" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+      <rect x="4" y="4" width="152" height="142" rx="10" fill="none" stroke="#0B1430" stroke-width="3"/>
     </svg>
   `,
 };
