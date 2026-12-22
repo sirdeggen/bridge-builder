@@ -168,7 +168,7 @@ export function mount(root, api) {
     G.persist(); return out;
   };
   function restoreAt() { const back = G.resume || S().at.resume; S().at = back ? { ...back, replay: null } : { ...atFromDone(S().done, true) }; G.resume = null; S().draft = G.parked || null; G.parked = null; }
-  G.leaveReplay = () => { restoreAt(); G.persist(); return G.playStage(); };
+  G.leaveReplay = () => { if (S().at.replay) { restoreAt(); G.persist(); } return G.playStage(); }; // a pass already put her back; leaving afterwards must not move her again
   function afterPassPosition(id) {
     const next = firstUndone(); const ch = chapterOf(id);
     if (!next) setAt({ stage: 'ending', chapter: 6, puzzle: null, replay: null, talk: 0 });
