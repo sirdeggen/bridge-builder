@@ -69,3 +69,14 @@ test('workshop members are cleaned against the lattice', () => {
   const pz = workshopPuzzle({ width: 4 }); assert.deepEqual(cleanMembers(pz, [['b', '0,1', '1,1'], ['b', '9,9', '1,1'], ['p', '0,1', '1,1']]), [['b', '0,1', '1,1']]);
   void hydrate; void puzzleById;
 });
+
+test('"Improve it" after the whole story is done survives a reload, with its draft and the place she came from', () => {
+  const id = 'first-plank'; const draft = { puzzle: id, members: [['p', 'L', 'R']] };
+  const raw = JSON.stringify(good({ done: ORDER.slice(), at: { stage: 'build', chapter: 1, puzzle: id, replay: id, talk: 0, resume: { stage: 'ending', chapter: 6, puzzle: null, replay: null, talk: 1 } }, draft }));
+  const s = parseSave(raw);
+  assert.equal(s.at.stage, 'build'); assert.equal(s.at.replay, id); assert.equal(s.at.puzzle, id);
+  assert.equal(s.at.resume.stage, 'ending'); assert.equal(s.at.resume.talk, 1);
+  assert.equal(s.draft?.puzzle, id);
+  const cheat = parseSave(JSON.stringify(good({ done: ORDER.slice(0, 1), at: { stage: 'build', chapter: 1, puzzle: 'two-legs', replay: 'two-legs', talk: 0 } })));
+  assert.equal(cheat.at.replay, null, 'a puzzle that is not done cannot be replayed');
+});

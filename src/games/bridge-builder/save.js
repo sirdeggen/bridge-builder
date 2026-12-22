@@ -109,25 +109,30 @@ function sanitize(o) {
   }
   // where she is
   const at = isObj(o.at) ? o.at : {};
+  const rp = typeof at.replay === 'string' && s.done.includes(at.replay) && at.stage === 'build' ? at.replay : null; // "Improve it" survives a reload, even after the story is done
   let stage = STAGES.includes(at.stage) ? at.stage : (s.started ? 'build' : 'prologue');
   const next = nextPuzzle(s.done);
   let chapter = int(at.chapter, 1, 6, next ? chapterOf(next) : 6);
   let talk = int(at.talk, 0, 60, 0);
   let puzzle = next;
   const finished = (ch) => PUZZLES.filter((q) => q.chapter === ch).every((q) => s.done.includes(q.id));
-  if (stage === 'prologue' && s.started && s.done.length) stage = 'build';
-  if (stage === 'rest') { if (!finished(chapter) || chapter >= 6) { stage = next ? 'build' : 'ending'; chapter = next ? chapterOf(next) : 6; talk = 0; } }
-  if (stage === 'ending' && s.done.length < ORDER.length) { stage = 'build'; chapter = chapterOf(next); talk = 0; }
-  if (stage === 'open' || stage === 'build') {
-    if (!next) { stage = 'ending'; chapter = 6; talk = 0; puzzle = null; } else {
-      if (chapter !== chapterOf(next)) { chapter = chapterOf(next); if (stage === 'open') talk = 0; }
+  if (rp) { stage = 'build'; chapter = chapterOf(rp); talk = 0; puzzle = rp; } else {
+    if (stage === 'prologue' && s.started && s.done.length) stage = 'build';
+    if (stage === 'rest') { if (!finished(chapter) || chapter >= 6) { stage = next ? 'build' : 'ending'; chapter = next ? chapterOf(next) : 6; talk = 0; } }
+    if (stage === 'ending' && s.done.length < ORDER.length) { stage = 'build'; chapter = chapterOf(next); talk = 0; }
+    if (stage === 'open' || stage === 'build') {
+      if (!next) { stage = 'ending'; chapter = 6; talk = 0; puzzle = null; } else {
+        if (chapter !== chapterOf(next)) { chapter = chapterOf(next); if (stage === 'open') talk = 0; }
+      }
     }
+    if (stage === 'prologue') { puzzle = null; chapter = 1; }
+    if (stage === 'rest' || stage === 'ending') puzzle = null;
   }
-  if (stage === 'prologue') { puzzle = null; chapter = 1; }
-  if (stage === 'rest' || stage === 'ending') puzzle = null;
-  let replay = null;
-  if (typeof at.replay === 'string' && s.done.includes(at.replay) && stage === 'build') replay = at.replay;
+  const replay = rp;
   s.at = { stage, chapter, puzzle: replay ? replay : puzzle, replay, talk };
+  if (replay && isObj(at.resume) && STAGES.includes(at.resume.stage) && at.resume.stage !== 'prologue') {
+    const r = at.resume; s.at.resume = { stage: r.stage, chapter: int(r.chapter, 1, 6, chapter), puzzle: typeof r.puzzle === 'string' && puzzleById(r.puzzle) ? r.puzzle : null, replay: null, talk: int(r.talk, 0, 60, 0) };
+  }
   // draft
   if (isObj(o.draft) && typeof o.draft.puzzle === 'string') {
     const open = replay || (stage === 'build' ? next : null);

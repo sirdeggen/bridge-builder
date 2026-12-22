@@ -162,7 +162,7 @@ export function mount(root, api) {
     } else { restoreAt(); }
     G.persist(); return out;
   };
-  function restoreAt() { S().at = G.resume ? { ...G.resume, replay: null } : { ...atFromDone(S().done, true) }; G.resume = null; S().draft = G.parked || null; G.parked = null; }
+  function restoreAt() { const back = G.resume || S().at.resume; S().at = back ? { ...back, replay: null } : { ...atFromDone(S().done, true) }; G.resume = null; S().draft = G.parked || null; G.parked = null; }
   G.leaveReplay = () => { restoreAt(); G.persist(); return G.playStage(); };
   function afterPassPosition(id) {
     const next = firstUndone(); const ch = chapterOf(id);
@@ -187,7 +187,7 @@ export function mount(root, api) {
     G.show(() => mountTalk(G, { beats, ctx: { scene: 'after', id, stage: 'after', chapter: chapterOf(id) }, done: go, onIndex: () => {} }));
     void s;
   };
-  G.improve = (id) => { G.resume = { ...at() }; G.parked = S().draft && S().draft.puzzle !== id ? S().draft : null; setAt({ stage: 'build', replay: id, puzzle: id, chapter: chapterOf(id) }); S().draft = { puzzle: id, members: S().bridges[id] || [] }; G.persist(); return G.openBoard(id); };
+  G.improve = (id) => { G.resume = { ...at() }; delete G.resume.resume; G.parked = S().draft && S().draft.puzzle !== id ? S().draft : null; setAt({ stage: 'build', replay: id, puzzle: id, chapter: chapterOf(id), resume: { ...G.resume } }); S().draft = { puzzle: id, members: S().bridges[id] || [] }; G.persist(); return G.openBoard(id); };
   G.nextChapter = () => {
     const n = at().chapter; const next = firstUndone();
     G.sitting.chapters++;
