@@ -1,79 +1,45 @@
-import { FINGER } from '../../kit/touch.js';
+// The fit rule, pan mode and board <-> screen transforms (docs/DESIGN.md 3.8).
+export const MIN_K = 64;
+export const BAR = 72;
 
-/** Tap sizes for an iPad, portrait and landscape, including the home-indicator inset. */
+/** Is the screen taller than wide? */
+export const isPortrait = (w, h) => h > w * 1.05;
 
-export const MIN_TAP = Math.max(84, FINGER);
-
-export const IPAD_VIEWS = [
-  [1024, 768, { top: 0, right: 0, bottom: 0, left: 0 }],
-  [768, 1024, { top: 0, right: 0, bottom: 0, left: 0 }],
-  [1024, 768, { top: 24, right: 0, bottom: 21, left: 0 }],
-  [768, 1024, { top: 47, right: 0, bottom: 34, left: 0 }],
-  [744, 1133, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1133, 744, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1366, 1024, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1024, 1366, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1180, 820, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [820, 1180, { top: 47, right: 0, bottom: 34, left: 0 }],
-];
+/** Safe-area insets in px, read from CSS custom properties set by game.css (env() in the root). */
+export function insets(root) {
+  const cs = root ? getComputedStyle(root) : null; const n = (v) => parseFloat(v) || 0;
+  return cs ? { top: n(cs.getPropertyValue('--sat')), right: n(cs.getPropertyValue('--sar')), bottom: n(cs.getPropertyValue('--sab')), left: n(cs.getPropertyValue('--sal')) } : { top: 0, right: 0, bottom: 0, left: 0 };
+}
 
 /**
- * The creek fills the middle. Portrait keeps the beam pile under it.
- * Landscape keeps the pile in a side rail. Traveler pictures, when she
- * is choosing who rides, take their own row and still leave the pegs
- * a comfortable tap apart.
+ * Layout of the board scene for a viewport. Returns the board rectangle, the tray, pixels per ken, the screen position
+ * of ken (0,0) as (ox, oy) and whether the board is wider than the screen (pan mode).
  */
-export function stageBox(width, height, insets = {}, opts = {}) {
-  const cols = opts.cols || 8;
-  const rows = opts.rows || 4;
-  const travelers = opts.travelers ? MIN_TAP : 0;
-  const landscape = width > height;
-  const pad = 8;
-  const gap = 8;
-  const top = insets.top || 0;
-  const bottom = insets.bottom || 0;
-  const left = insets.left || 0;
-  const right = insets.right || 0;
-  const pile = landscape ? MIN_TAP + 84 : MIN_TAP + 36;
-  const innerW = width - left - right - pad * 2 - (landscape ? pile + gap : 0);
-  const innerH = height - top - bottom - pad * 2 - MIN_TAP - gap - travelers - (travelers ? gap : 0) - (landscape ? 0 : pile + gap);
-  const pegX = innerW / Math.max(cols, 1);
-  const pegY = innerH / Math.max(rows + 1.35, 1);
-  return {
-    peg: Math.min(pegX, pegY),
-    pegX,
-    pegY,
-    bar: MIN_TAP,
-    pile,
-    tool: MIN_TAP,
-    travelers: travelers || MIN_TAP,
-    landscape,
-    innerW,
-    innerH,
-  };
+export function boardLayout(pz, W, H, inset = { top: 0, right: 0, bottom: 0, left: 0 }, tray = true) {
+  const portrait = isPortrait(W, H);
+  const barH = BAR + inset.top;
+  const trayH = tray ? (portrait ? 190 : 128) + inset.bottom : 0;
+  const bottom = H - trayH;
+  const bx = inset.left + 8; const bw = W - inset.left - inset.right - 16;
+  const by = barH + 6; const bh = Math.max(120, bottom - by - 6);
+  const xs = pz.pegs.map((p) => p.x); const ys = pz.pegs.map((p) => p.y);
+  const spanX = Math.max(...xs) - Math.min(...xs); const spanY = Math.max(...ys) - Math.min(...ys);
+  let K = Math.min(bw / (spanX + 1.2), bh / (spanY + 1.0));
+  K = Math.min(K, portrait ? 150 : 130);
+  let pan = false;
+  if (K < MIN_K) { K = MIN_K; pan = true; }
+  const midX = (Math.max(...xs) + Math.min(...xs)) / 2; const midY = (Math.max(...ys) + Math.min(...ys)) / 2;
+  // the road sits low in the free space so the sky shows above (the bridge at about 56 percent of the height in landscape)
+  const wantY = portrait ? by + bh * 0.52 : by + bh * 0.5;
+  let oy = wantY + midY * K;
+  const lowest = oy - Math.min(...ys) * K; const highest = oy - Math.max(...ys) * K;
+  const room = (by + bh) - (lowest + K * 0.5);
+  if (room < 0) oy += room; // keep the lowest peg on screen
+  if (highest < by + K * 0.5) oy += (by + K * 0.5) - highest;
+  const ox = bx + bw / 2 - midX * K;
+  return { W, H, portrait, K, ox, oy, pan, board: { x: bx, y: by, w: bw, h: bh }, tray: { y: H - trayH, h: trayH }, barH, midX };
 }
 
-/** Picture cards: five jobs and free build, or the bridges on her shelf. */
-export function cardBox(width, height, insets = {}, count = 6) {
-  const landscape = width > height;
-  const pad = 8;
-  const gap = 12;
-  const top = insets.top || 0;
-  const bottom = insets.bottom || 0;
-  const left = insets.left || 0;
-  const right = insets.right || 0;
-  const innerW = width - left - right - pad * 2;
-  const innerH = height - top - bottom - pad * 2 - MIN_TAP - 8;
-  const cols = landscape ? Math.min(count, 6) : Math.min(count, 3);
-  const rows = Math.max(1, Math.ceil(count / cols));
-  const cardW = (innerW - gap * (cols - 1)) / cols;
-  const cardH = (innerH - gap * (rows - 1)) / rows;
-  return {
-    card: Math.min(cardW, cardH),
-    cardW,
-    cardH,
-    cols,
-    rows,
-    bar: MIN_TAP,
-  };
-}
+/** A peg or point in ken to screen pixels (y is up in ken, down on screen). */
+export const toScreen = (lay, x, y, panX = 0) => ({ x: lay.ox + x * lay.K + panX, y: lay.oy - y * lay.K });
+export const toKen = (lay, sx, sy, panX = 0) => ({ x: (sx - lay.ox - panX) / lay.K, y: (lay.oy - sy) / lay.K });
