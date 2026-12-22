@@ -221,7 +221,9 @@ export async function mountBoard(G, o) {
     return best;
   }
   svg.addEventListener('pointerdown', (e) => {
-    if (busy && !solved && !workshop) return; if (busy && workshop && !solved) return; e.preventDefault(); G.unlockAudio?.(); idle.poke(); const p = local(e);
+    if (busy && !solved && !workshop) return; if (busy && workshop && !solved) return;
+    if ((drag && drag.id !== e.pointerId) || (poke && poke.id !== e.pointerId)) return; // a second finger never takes over a live drag
+    e.preventDefault(); G.unlockAudio?.(); idle.poke(); const p = local(e);
     try { svg.setPointerCapture(e.pointerId); } catch { /* mouse */ }
     if (crossing) return;
     if (solved && !workshop) { const s0 = roadHit(p); if (s0 != null) startPoke(s0, e.pointerId); return; }
@@ -253,11 +255,12 @@ export async function mountBoard(G, o) {
     if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null;
     if (d.piece) d.piece.remove();
     if (d.pan) return;
-    if (d.moved) { const to = d.snap || nearPeg({ x: d.x, y: d.y }); if (to && to !== d.from) { const r = tryLay(pz, members, d.kind, d.from, to); if (r.ok) placeLinks(r.links); else refuse(r.why, d.from, pegPos(to)); } else if (!to) { refuse('reach', d.from, { x: d.x, y: d.y }); } }
+    if (e.type === 'pointercancel') { refreshPegs(); return; }
+    if (d.moved) { const to = d.snap || nearPeg({ x: d.x, y: d.y }); if (to && to !== d.from) { const r = tryLay(pz, members, d.kind, d.from, to); if (r.ok) placeLinks(r.links); else refuse(r.why, d.from, pegPos(to)); } else if (!to) { drag = null; G.sound.cue('tock'); } }
     else tapPeg(d.from);
     refreshPegs();
   };
-  svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+  svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag); svg.addEventListener('lostpointercapture', (e) => { if (drag && drag.id === e.pointerId && !drag.pan) endDrag({ pointerId: e.pointerId, type: 'pointercancel' }); });
   const distSeg = (p, a, b) => { const t = Math.max(0, Math.min(1, projT(p, a, b))); return Math.hypot(p.x - (a.x + (b.x - a.x) * t), p.y - (a.y + (b.y - a.y) * t)); };
   function projT(p, a, b) { const dx = b.x - a.x; const dy = b.y - a.y; const l2 = dx * dx + dy * dy || 1; return ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2; }
 
@@ -474,7 +477,7 @@ export async function mountBoard(G, o) {
 
   const api = {
     el: screen, update, visibility, name: workshop ? 'workshop' : 'board', tryNow: tryCross, hintNow: hint,
-    destroy() { idle.stop(); clearTimeout(sayTimer); clearTimeout(glowTimer); clearTimeout(armedTimer); G.sound.cue('humOff'); stage.destroy(); screen.remove(); },
+    destroy() { if (drag?.piece) drag.piece.remove(); drag = null; poke = null; idle.stop(); clearTimeout(sayTimer); clearTimeout(glowTimer); clearTimeout(armedTimer); G.sound.cue('humOff'); stage.destroy(); screen.remove(); },
     state() { return { puzzleId: pz.id, members: fromM(members), fixed: fromM(pz.fixed), pile: pileLeft(pz, members), selected, busy: (busy && !solved) || (!!crossing && crossing.phase !== 'done'), verdict, solved, hintRung: ladder.rung }; },
     solution() { return fromM(pz.solutions[0] || []); },
     pegPoint(id) { const p = pegs.get(id); if (!p) return null; const r = svg.getBoundingClientRect(); return { x: r.left + sx(p.x), y: r.top + sy(p.y) }; },

@@ -12,7 +12,7 @@ export function reasonFor(pz, res, snap) {
   if (!snap) return res.reason === 'strain' ? 'squeeze' : 'sag';
   const { pieces, slid, sway, slackNear } = snap;
   if (slid > 0.15) return 'slide';
-  if (sway > 0.8) return 'sway';
+  if (sway > 0.8 && pieces.some((p) => p.kind === 'beam' || p.kind === 'rope')) return 'sway'; // only a frame can lean
   const worst = pieces.reduce((w, p) => (p.use > (w?.use ?? -1) ? p : w), null);
   if (worst && worst.use > 1) {
     if (worst.mode === 'squeeze' && (worst.kind === 'beam' || worst.kind === 'rib')) return 'squeeze';

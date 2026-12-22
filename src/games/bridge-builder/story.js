@@ -163,7 +163,7 @@ export const GROWNUPS = {
   credits: 'Pictures and music are drawn and made by code in the style of Japanese woodblock prints. Fonts: Shippori Mincho and Andika (SIL Open Font Licence).',
 };
 
-export const reasonLine = (id, reason) => (P[id]?.reasons?.[reason]) || REASONS[reason] || REASONS.sag;
+export const reasonLine = (id, reason) => (P[id]?.reasons?.[reason]) || (reason === 'sway' && P[id]?.reasons?.sag) || REASONS[reason] || REASONS.sag;
 export const askLine = (id, n = 0) => (P[id]?.ask || '').replace('{n}', String(n));
 
 /** Everything shown before the board of puzzle `id` opens (the chapter opener, choices, the storm), in order. */
