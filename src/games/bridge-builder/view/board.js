@@ -503,10 +503,13 @@ export async function mountBoard(G, o) {
     tryBtn.classList.add('hidden'); if (!workshop) nextBtn.classList.remove('hidden'); hintBtn.classList.add('hidden'); refreshRack();
     stampSeal();
   }
+  // the pass stamp sits at the end of the name plaque, on a clear patch, never over the scenery
+  function stampAt() { const r = titleSlip.getBoundingClientRect(); const o2 = svg.getBoundingClientRect(); if (!r.width || w2()) return { x: stageW - 70 - G.inset.right, y: lay.barH + 118 }; return { x: r.right - o2.left + 40, y: r.top - o2.top + r.height / 2 }; }
+  const w2 = () => titleSlip.classList.contains('hidden') || W < 520;
   function stampSeal() {
-    const g = svgEl('g', { transform: `translate(${stageW - 80 - G.inset.right} ${lay.barH + 118}) rotate(3)` }, gFx);
+    const at = stampAt(); const g = svgEl('g', { transform: `translate(${at.x} ${at.y}) rotate(3) scale(.58)` }, gFx);
     g.innerHTML = `<circle r="44" fill="none" stroke="${PAL.ver}" stroke-width="3" opacity=".35"/><rect x="-30" y="-30" width="60" height="60" fill="${PAL.ver}" stroke="${PAL.key}" stroke-width="2.6"/><path d="M-18 14Q0 -18 18 14" fill="none" stroke="${PAL.paper}" stroke-width="5" stroke-linecap="round"/><path d="M-14 -14h28" stroke="${PAL.paper}" stroke-width="3" opacity=".8"/>`;
-    fx.push({ el: g, t: 0, life: 99999999, stamp: true });
+    fx.push({ el: g, t: 0, life: 99999999, stamp: true, at });
   }
 
   // ---- hints ----
@@ -573,7 +576,7 @@ export async function mountBoard(G, o) {
     stepDemo(now); stepTeach(now); edgePan(dt);
     if (hintHand) { const p = G.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 380); hintHand.setAttribute('transform', `translate(${hintAt.x + 3} ${hintAt.y + 4 + p * 7}) scale(.66) rotate(-8)`); }
     if (now - lastCharDraw > 90 || crossing) { lastCharDraw = now; drawChars(t); if (!crossing && !poke && !relax && !solved) drawWaiting(t / 1000); }
-    for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.stamp) { const s = Math.max(1, 1.15 - f.t / 900); f.el.setAttribute('transform', `translate(${stageW - 80 - G.inset.right} ${lay.barH + 118}) rotate(3) scale(${s})`); continue; } if (f.dx != null) { const p = Math.min(1, f.t / f.life); f.el.setAttribute('cy', String(parseFloat(f.el.getAttribute('cy') || '0') + f.dy * dt / 1000)); f.el.setAttribute('cx', String(parseFloat(f.el.getAttribute('cx')) + f.dx * dt / 1000)); f.el.setAttribute('opacity', String(0.8 * (1 - p))); f.el.setAttribute('r', String(3 + p * 5)); } if (f.fade) f.el.style.opacity = String(0.5 * (1 - f.t / f.life)); if (f.t >= f.life) { f.el.remove(); fx.splice(i, 1); } }
+    for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.stamp) { const s = Math.max(1, 1.5 - f.t / 500) * 0.58; f.el.setAttribute('transform', `translate(${f.at.x} ${f.at.y}) rotate(3) scale(${s})`); continue; } if (f.dx != null) { const p = Math.min(1, f.t / f.life); f.el.setAttribute('cy', String(parseFloat(f.el.getAttribute('cy') || '0') + f.dy * dt / 1000)); f.el.setAttribute('cx', String(parseFloat(f.el.getAttribute('cx')) + f.dx * dt / 1000)); f.el.setAttribute('opacity', String(0.8 * (1 - p))); f.el.setAttribute('r', String(3 + p * 5)); } if (f.fade) f.el.style.opacity = String(0.5 * (1 - f.t / f.life)); if (f.t >= f.life) { f.el.remove(); fx.splice(i, 1); } }
     if (crossing) stepCrossing(dt, t);
     else if (poke) { /* drawn on pointer events */ }
     else if (relax) { const p = Math.min(1, (now - relax.t0) / relax.dur); const m = 1 - ease.smooth(p); if (p >= 1) { relax = null; resetPegs(); drawRest(); drawWaiting(); } else renderPose(relax.snap, m, { travellerAt: relax.snap.s, t: t / 1000 }); }

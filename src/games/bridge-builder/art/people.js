@@ -110,7 +110,7 @@ export function person(id, pose = {}) {
     const lx = lookx * 0.55; const cy = -104;
     const up = thinking && sgn > 0 ? -3.4 : glad ? -2.6 : 0; const out = -sgn * 0; void out;
     const brow = `<path d="M${x - 5.2} ${-113.2 + up}Q${x - 0.4} ${-116.4 + up} ${x + 5.2} ${-113.8 + up}" fill="none" stroke="${K}" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>`;
-    if (blink || (glad && (t * 3) % 1 > 0.55)) return `${line(`M${x - 5} ${cy + 0.6}Q${x} ${cy + 4.2} ${x + 5} ${cy + 0.6}`, 2.4, 1)}${brow}`;
+    if (blink || (glad && (t * 2) % 1 > 0.84)) return `${line(`M${x - 5} ${cy + 0.6}Q${x} ${cy + 4.2} ${x + 5} ${cy + 0.6}`, 2.4, 1)}${brow}`;
     return `<ellipse cx="${x}" cy="${cy}" rx="4.7" ry="4.9" fill="#FBF7EA" stroke="${K}" stroke-width="1.2"/><circle cx="${r1(x + lx)}" cy="${cy + 0.5}" r="3.4" fill="${iris}"/><circle cx="${r1(x + lx)}" cy="${cy + 0.6}" r="1.7" fill="${K}"/><circle cx="${r1(x + lx + 1.3)}" cy="${cy - 1.1}" r="1.1" fill="#FBF7EA"/>${line(`M${x - 5.2} ${cy - 1.6}Q${x} ${cy - 6.8} ${x + 5.2} ${cy - 1.6}`, 1.7, 0.95)}${brow}`;
   };
   const lips = look.adult || id === 'mia' || id === 'olivia' || id === 'bella' || id === 'audrey' || id === 'mommy' ? PAL.ver : PAL.pinkDeep;

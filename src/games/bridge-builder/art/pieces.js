@@ -42,11 +42,12 @@ function outline(pts, w, jit) {
 export function makePiece(kind, key, parent) {
   const g = el('g', { class: `piece ${kind}` }, parent);
   const R = rng(hashStr(key)); const jit = Array.from({ length: 11 }, () => (R() - 0.5) * 1.2);
-  const ghost2 = el('path', { fill: PAL.pale, opacity: '.5' }, g);
-  const ghost = el('path', { fill: PAL.ver, opacity: '.5' }, g);
+  const ghost2 = el('path', { fill: PAL.pale, opacity: '.65' }, g);
+  const ghost = el('path', { fill: PAL.ver, opacity: '.75' }, g);
   const body = el('path', { stroke: PAL.key, 'stroke-width': '3', 'stroke-linejoin': 'round', fill: CEDAR }, g);
   const grain = el('path', { fill: 'none', stroke: PAL.cedarShade, 'stroke-width': '1.1', opacity: '.55', 'stroke-linecap': 'round' }, g);
   const lit = el('path', { fill: 'none', stroke: PAL.cedarLight, 'stroke-width': '2.2', opacity: '.8', 'stroke-linecap': 'round' }, g);
+  const gold = el('path', { fill: 'none', stroke: PAL.lantern, 'stroke-width': '1.7', opacity: '0', 'stroke-linecap': 'round' }, g);
   const deco = el('path', { fill: 'none', stroke: PAL.key, 'stroke-width': '2', 'stroke-linecap': 'round' }, g);
   const wraps = el('path', { fill: 'none', stroke: PAL.straw, 'stroke-width': '4.5', 'stroke-linecap': 'butt' }, g);
   const wrapsK = el('path', { fill: 'none', stroke: PAL.key, 'stroke-width': '7', 'stroke-linecap': 'butt', opacity: '.9' }, g);
@@ -62,7 +63,7 @@ export function makePiece(kind, key, parent) {
     const P = pts.map((p) => ({ x: p.x + sh, y: p.y - lift }));
     const { left, right, full } = outline(P, w, jit);
     const d = `${fmt(full)}Z`;
-    ghost.setAttribute('d', d); ghost.setAttribute('transform', `translate(2.2 2)`); ghost2.setAttribute('d', d); ghost2.setAttribute('transform', `translate(-1.7 -1.4)`); // two colour blocks printed a little off the line
+    ghost.setAttribute('d', d); ghost.setAttribute('transform', `translate(3.2 2.8)`); ghost2.setAttribute('d', d); ghost2.setAttribute('transform', `translate(-2.4 -2)`); // two colour blocks printed a little off the line
     body.setAttribute('d', d); body.setAttribute('stroke-width', String(r1(Math.max(2, (kind === 'rope' ? 3.2 : 3.8) * Math.min(1, K / 90)))));
     let fill = o.fixed ? '#C9AA78' : tint(pose.use || 0, pose.mode, CEDAR);
     if (kind === 'rope') fill = PAL.straw; else if (kind === 'rib') fill = PAL.bamboo;
@@ -75,7 +76,9 @@ export function makePiece(kind, key, parent) {
     if (kind === 'rope') { grain.setAttribute('d', ''); lit.setAttribute('d', ''); }
     else { grain.setAttribute('d', `${line(0.12)}${line(-0.14)}${line(0.3)}`); lit.setAttribute('d', line(0.34)); }
     grain.setAttribute('stroke', o.lacquer && kind !== 'rope' ? PAL.verDeep : PAL.cedarShade);
-    lit.setAttribute('stroke', o.lacquer && kind !== 'rope' ? '#F2A28F' : PAL.cedarLight);
+    // lacquer is not a stress colour: it is a deep gloss with a bright highlight and two gold lines, where stress is an orange-red wash on bare wood
+    lit.setAttribute('stroke', o.lacquer && kind !== 'rope' ? '#FFE9CF' : PAL.cedarLight); lit.setAttribute('stroke-width', o.lacquer && kind !== 'rope' ? '3' : '2.2'); lit.setAttribute('opacity', o.lacquer && kind !== 'rope' ? '.85' : '.8');
+    const lq = o.lacquer && kind !== 'rope' && !o.hint; gold.setAttribute('d', lq ? `${line(0.4)}${line(-0.4)}` : ''); gold.setAttribute('opacity', lq ? '.9' : '0');
     // decoration along the centre line
     const total = P.reduce((s, p, i) => s + (i ? Math.hypot(p.x - P[i - 1].x, p.y - P[i - 1].y) : 0), 0) || 1;
     const at = (f) => { let acc = 0; for (let i = 1; i < P.length; i++) { const seg = Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); if (acc + seg >= f * total || i === P.length - 1) { const t = seg ? (f * total - acc) / seg : 0; const x = P[i - 1].x + (P[i].x - P[i - 1].x) * t; const y = P[i - 1].y + (P[i].y - P[i - 1].y) * t; const tx = P[i].x - P[i - 1].x; const ty = P[i].y - P[i - 1].y; const tl = Math.hypot(tx, ty) || 1; return { x, y, nx: ty / tl, ny: -tx / tl, tx: tx / tl, ty: ty / tl }; } acc += seg; } return { x: P[0].x, y: P[0].y, nx: 0, ny: -1, tx: 1, ty: 0 }; };
