@@ -63,7 +63,7 @@ export async function mountMap(G, o = {}) {
     const bridge = (pz.id === 'the-storm' ? s.bridges['the-storm'] : s.bridges[id]); const members = bridge ? toM(bridge) : (pz.solutions[0] || []);
     const map = (x, y) => ({ x: st.ox + x * st.K, y: st.deckY - y * st.K });
     let bandage = null; if (pz.id === 'the-storm') bandage = new Set(members.map((m) => `${m.kind}:${[m.a, m.b].sort().join('|')}`));
-    const g = svgEl('g', {}, svg); const paint = paintBridge(g, pz, members, map, Math.max(40, st.K), { lacquer: true, bandage });
+    const g = svgEl('g', {}, svg); const paint = paintBridge(g, pz, members, map, Math.max(40, st.K), { lacquer: true, bandage, fixedWeathered: false });
     const all = [...(pz.fixed || []).map((q) => ({ ...q, fixed: true })), ...members]; const model = assemble(pz, all); const road = roadOf(pz, model, all);
     // a lantern on a post, lit (Olivia's at the note bridge burns low until the note is mended)
     const lx = st.x0 - Math.min(26, st.K * 0.35); const low = id === 'meet-in-the-middle' && s.choices.note === 'carried' && !s.choices.mended;
@@ -124,7 +124,7 @@ export async function mountMap(G, o = {}) {
   // word seals along the margin
   const words = h('div', 'words', ui); words.style.cssText = `position:absolute;left:${G.inset.left + 10}px;right:${G.inset.right + 10}px;bottom:${G.inset.bottom + 8}px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none;padding:8px 6px;`;
   function drawWords() {
-    words.innerHTML = ''; if (mode !== 'visit') return;
+    words.innerHTML = ''; if (mode !== 'visit' || o.focus) return;
     for (const id of WORD_ORDER.filter((w) => s.words.includes(w))) { const wd = WORDS[id]; const b = seal({ name: `word:${id}`, aria: `${wd.word}. ${wd.text}`, icon: 'arch', tone: 'ver', size: 64, noLabel: true, art: `<text y="9" text-anchor="middle" font-family="Shippori Mincho" font-weight="700" font-size="21" fill="${PAL.paper}" stroke="${PAL.key}" stroke-width="3" paint-order="stroke">${wd.word.slice(0, 3)}</text>`, onPress: () => { G.sound.cue('chime'); say(wd.text, 'sagi'); } }); b.style.position = 'relative'; b.style.pointerEvents = 'auto'; words.appendChild(b); }
   }
   drawWords();
@@ -156,14 +156,14 @@ export async function mountMap(G, o = {}) {
     const bx = org.x + (st.x0 + st.x1) / 2; const by = org.y + st.deckY; const tx = W / 2 - sc * bx; const ty = H * (portrait ? 0.42 : 0.5) - sc * by;
     const from = { s: 1, tx: axis === 'x' ? -scroll : 0, ty: axis === 'y' ? -scroll : 0 }; const to = { s: sc, tx, ty }; anim = { zoomFrom: from, zoomTo: to, t: 0, ms: 600, z };
     visitRow = h('div', 'seal-row', ui); visitRow.style.cssText = `position:absolute;left:0;right:0;bottom:${G.inset.bottom + 44 + (words.childElementCount ? 84 : 0)}px;gap:40px;pointer-events:none`;
-    const imp = seal({ name: 'improve', label: UI.improve, icon: 'brush', tone: 'ver', size: 84, onPress: () => { G.unlockAudio(); G.improve(z.id); } }); const bk = seal({ name: 'back', label: UI.back, icon: 'back', tone: 'cel', size: 84, onPress: () => { leaveZoom(); } });
+    const imp = seal({ name: 'improve', label: UI.improve, icon: 'brush', tone: 'ver', size: 84, onPress: () => { G.unlockAudio(); G.improve(z.id); } }); const bk = seal({ name: 'back', label: UI.back, icon: 'back', tone: 'cel', size: 84, onPress: () => { if (o.focus) G.openScroll(o.back || {}); else leaveZoom(); } });
     for (const b of [imp, bk]) { b.style.position = 'relative'; b.style.pointerEvents = 'auto'; visitRow.appendChild(b); }
     visiting = z; walkT = 0;
     G.sound.cue('chime');
   }
   let visiting = null; let walkT = -1; let poke0 = null;
   if (mode === 'visit' && o.from === 'board') { /* back to the board with the Home seal and the scroll's own top bar only */ }
-  if (o.from) { const bk = seal({ name: 'close', label: UI.back, icon: 'back', tone: 'cel', size: 72, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.leaveReplay(); else if (o.from === 'scroll') G.openScroll(o.back || {}); else G.openTitle(); } }); bk.style.cssText += `;right:${G.inset.right + 14}px;top:${G.inset.top + 8}px;pointer-events:auto`; if (portrait) bk.style.top = `${G.inset.top + 8}px`; ui.appendChild(bk); }
+  if (o.from && !o.focus) { const bk = seal({ name: 'close', label: UI.back, icon: 'back', tone: 'cel', size: 72, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.leaveReplay(); else if (o.from === 'scroll') G.openScroll(o.back || {}); else G.openTitle(); } }); bk.style.cssText += `;right:${G.inset.right + 14}px;top:${G.inset.top + 8}px;pointer-events:auto`; if (portrait) bk.style.top = `${G.inset.top + 8}px`; ui.appendChild(bk); }
   if (mode === 'ending') { const dn = h('div', 'done-seal', ui); dn.innerHTML = '<svg viewBox="-50 -50 100 100" width="100" height="100" aria-hidden="true"><rect x="-38" y="-38" width="76" height="76" fill="#D9432A" stroke="#0B1430" stroke-width="4" transform="rotate(3)"/><path d="M-26 22Q0 -24 26 22" fill="none" stroke="#F4EEDC" stroke-width="6" stroke-linecap="round" transform="rotate(3)"/><text y="-16" text-anchor="middle" font-family="Shippori Mincho" font-weight="700" font-size="20" fill="#F4EEDC" transform="rotate(3)">done</text></svg>'; dn.style.cssText = `position:absolute;right:${G.inset.right + 18}px;top:${G.inset.top + 18}px;opacity:0;transform:scale(1.5) rotate(3deg);transition:transform 160ms ease-out, opacity 160ms;pointer-events:none`; setTimeout(() => { dn.style.opacity = '.96'; dn.style.transform = 'scale(1) rotate(3deg)'; G.sound.cue('stamp'); }, 1600); }
   if (mode === 'rest' || mode === 'ending') { const lines = mode === 'rest' ? [...(REST[o.chapter] || []), ...(o.chapter === 5 && s.choices.note && s.choices.note !== 'carried' ? MEND.other : [])] : END; if (lines.length) { let i = 0; const run = () => { const l = lines[i]; say(l.text, l.who === 'N' ? 'N' : 'sagi', l.word); i++; if (i < lines.length) setTimeout(run, 3800); }; setTimeout(run, 700); } }
 
