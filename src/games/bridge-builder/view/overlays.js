@@ -10,18 +10,19 @@ const dim = (cls) => { const el = screenEl(`overlay ${cls}`); el.style.cssText +
 
 export function mountGrownups(G, { onAgain }) {
   const el = dim('grownups'); const s = G.session.settings; const portrait = G.H > G.W;
-  const slip = h('div', 'slip banded note', el); slip.style.cssText = `position:absolute;left:50%;top:${G.inset.top + 22}px;transform:translateX(-50%);width:min(${portrait ? 700 : 880}px, ${G.W - 40}px);max-height:${G.H - G.inset.top - G.inset.bottom - 60}px;overflow:hidden;padding:28px 34px 20px;font-size:${portrait ? 21 : 20}px;line-height:1.35`;
-  slip.innerHTML = `<h2 class="display" style="margin:0 0 8px;font-size:30px">For grown-ups</h2>
-<p><b>What this teaches.</b> ${GROWNUPS.teaches}</p><p><b>One question to talk about.</b> ${GROWNUPS.question}</p><p><b>One thing to do away from the screen.</b> ${GROWNUPS.doThis}</p><p style="font-size:17px"><b>Credits.</b> ${GROWNUPS.credits} ${VOICE_CREDIT}</p>`;
+  const phone = G.W < 520; const footer = 118 + G.inset.bottom; // the seals live in a fixed footer; the words scroll above it
+  const slip = h('div', 'slip banded note', el); slip.style.cssText = `position:absolute;left:50%;top:${G.inset.top + 14}px;transform:translateX(-50%);width:min(${portrait ? 700 : 880}px, ${G.W - 24}px);height:${G.H - G.inset.top - footer - 20}px;max-height:${G.H - G.inset.top - footer - 20}px;box-sizing:border-box;overflow:hidden;padding:26px ${phone ? 18 : 34}px 14px;font-size:${phone ? 18 : portrait ? 21 : 20}px;line-height:1.35;display:flex;flex-direction:column`;
+  slip.innerHTML = `<h2 class="display" style="margin:0 0 8px;font-size:${phone ? 26 : 30}px;flex:none">For grown-ups</h2><div class="note-body" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;padding-bottom:8px;touch-action:pan-y">
+<p><b>What this teaches.</b> ${GROWNUPS.teaches}</p><p><b>One question to talk about.</b> ${GROWNUPS.question}</p><p><b>One thing to do away from the screen.</b> ${GROWNUPS.doThis}</p><p style="font-size:${phone ? 15 : 17}px"><b>Credits.</b> ${GROWNUPS.credits} ${VOICE_CREDIT}</p></div>`;
   slip.querySelectorAll('p').forEach((p) => { p.style.margin = '0 0 9px'; });
-  const bar = h('div', 'note-bar', el); bar.style.cssText = `position:absolute;left:0;right:0;bottom:${G.inset.bottom + 18}px;display:flex;gap:26px;justify-content:center;align-items:flex-start`;
+  const bar = h('div', 'note-bar', el); bar.style.cssText = `position:absolute;left:0;right:0;bottom:${G.inset.bottom + 14}px;height:96px;display:flex;gap:${phone ? 12 : 26}px;justify-content:center;align-items:flex-start`;
   const wrap = (b) => { const w = h('div', '', bar); w.style.cssText = 'position:relative;width:72px;height:72px'; b.style.position = 'absolute'; w.appendChild(b); return w; };
   let sound; let voice;
   const rebuild = () => {
     sound?.parentNode.remove(); voice?.parentNode.remove(); againW?.remove(); closeW?.remove();
-    sound = seal({ name: 'sound', label: 'Sound', icon: s.sound === false ? 'mute' : 'speaker', tone: 'cel', size: 72, onPress: () => { G.setSetting('sound', s.sound === false); rebuild(); } }); wrap(sound);
+    sound = seal({ name: 'sound', label: 'Sound', aria: 'Sound', icon: s.sound === false ? 'mute' : 'speaker', tone: 'cel', size: 72, onPress: () => { G.setSetting('sound', s.sound === false); rebuild(); } }); wrap(sound);
     voice = seal({ name: 'voice', label: 'Voice', icon: s.voice === false ? 'mute' : 'speaker', tone: 'cel', size: 72, onPress: () => { G.setSetting('voice', s.voice === false); rebuild(); } }); wrap(voice);
-    againW = wrap(seal({ name: 'again', label: 'Begin again', icon: 'undo', tone: 'indigo', size: 72, onPress: () => onAgain() }));
+    againW = wrap(seal({ name: 'again', label: phone ? 'Again' : 'Begin again', aria: 'Begin again', icon: 'undo', tone: 'indigo', size: 72, onPress: () => onAgain() }));
     closeW = wrap(seal({ name: 'close', label: 'Close', icon: 'next', tone: 'ver', size: 72, aria: 'Close', onPress: () => G.closeOverlay() }));
   };
   let againW; let closeW; rebuild();

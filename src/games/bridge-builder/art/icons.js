@@ -9,7 +9,7 @@ const P = {
   scroll: 'M9 8H31V28Q31 33 26 33H12Q9 33 9 28ZM9 8Q5 8 5 12Q5 15 9 15M14 16H26M14 22H26M14 28H21',
   arch: 'M4 30Q20 6 36 30M12 24V30M20 17V30M28 24V30M3 31H37',
   next: 'M8 20H31M22 11L31 20L22 29',
-  brush: 'M30 6Q34 6 30 12L19 24Q15 22 13 26Q11 31 6 33Q10 28 12 24Q14 20 17 22Z',
+  brush: 'M33 5L21 19M21 19Q14 18 12 25Q11 31 5 34Q15 36 20 30Q24 26 21 19ZM28 10L31 13',
   hand: 'M14 33V19L12 14Q12 11 15 12L17 17V8Q17 5 20 5Q23 5 23 8V15L25 10Q27 8 29 9Q30 11 29 14L27 19V25Q27 33 20 33Z',
   speaker: 'M6 15H12L20 8V32L12 25H6ZM25 14Q29 20 25 26M29 10Q36 20 29 30',
   mute: 'M6 15H12L20 8V32L12 25H6ZM26 15L35 25M35 15L26 25',
@@ -18,9 +18,10 @@ const P = {
   lantern2: 'M12 4V8M7 12Q7 8 12 8Q17 8 17 12V22Q17 26 12 26Q7 26 7 22ZM28 4V8M23 12Q23 8 28 8Q33 8 33 12V22Q33 26 28 26Q23 26 23 22ZM10 32H30',
   ox: 'M6 24Q6 14 16 14H28Q34 14 34 22V28H30V32H26V28H14V32H10V28H6ZM28 14L32 8M16 14L12 8',
   flute: 'M6 30L34 10M10 26l3 3M16 22l3 3M22 18l3 3',
-  stay: 'M8 8H32V28H8ZM13 14H27M13 20H24M20 28V35M13 35H27',
+  stay: 'M4 21Q20 5 36 21Q20 35 4 21ZM20 15A6 6 0 1 0 20.1 15ZM20 19.5V21',
+  back: 'M32 20H9M18 11L9 20L18 29',
   map: 'M5 10L15 7L25 10L35 7V30L25 33L15 30L5 33ZM15 7V30M25 10V33',
-  free: 'M30 6Q34 6 30 12L19 24Q15 22 13 26Q11 31 6 33Q10 28 12 24Q14 20 17 22Z',
+  free: 'M33 5L21 19M21 19Q14 18 12 25Q11 31 5 34Q15 36 20 30Q24 26 21 19ZM28 10L31 13',
   tama: 'M8 33V19L12 8L18 15H22L28 8L32 19V33Z',
   plus: 'M20 8V32M8 20H32', minus: 'M8 20H32',
   gear: 'M20 12A8 8 0 1 0 20.1 12ZM20 4V9M20 31V36M4 20H9M31 20H36M9 9L13 13M27 27L31 31M9 31L13 27M27 13L31 9',
@@ -35,8 +36,8 @@ const P = {
 };
 
 /** An icon in a 40 unit box, centred on (0,0) when scaled by s. */
-export function icon(name, s = 1, fill = null) {
+export function icon(name, s = 1, fill = null, col = null) {
   const d = P[name] || P.arch; const f = fill || 'none';
-  return `<g transform="scale(${s}) translate(-20 -20)"><g transform="translate(1.5 1)" fill="${f === 'none' ? 'none' : PAL.pinkDeep}" stroke="${PAL.pink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"><path d="${d}"/></g><path d="${d}" fill="${f}" stroke="${PAL.paper}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  return `<g transform="scale(${s}) translate(-20 -20)"><g transform="translate(1.5 1)" fill="${f === 'none' ? 'none' : PAL.pinkDeep}" stroke="${PAL.pink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"><path d="${d}"/></g><path d="${d}" fill="${f}" stroke="${col || PAL.paper}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
 export const ICON_NAMES = Object.keys(P);

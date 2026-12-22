@@ -127,22 +127,23 @@ export async function mountMap(G, o = {}) {
 
   // the three equal seals of a resting scene
   function restButtons() {
+    const small = W < 520; const L = (full, short) => (small ? short : full);
     const row = h('div', 'seal-row rest-row', ui); row.style.cssText = `position:absolute;left:0;right:0;bottom:${G.inset.bottom + 40}px;gap:${portrait ? 26 : 56}px;pointer-events:none`;
     const add = (b) => { b.style.position = 'relative'; b.style.pointerEvents = 'auto'; row.appendChild(b); return b; };
     if (mode === 'rest') {
-      add(seal({ name: 'stay', label: UI.restStay, icon: 'stay', tone: 'cel', size: 84, onPress: () => { G.unlockAudio(); stay(); } }));
-      add(seal({ name: 'next-chapter', label: UI.restNext, icon: 'next', tone: 'ver', size: 84, onPress: () => { G.unlockAudio(); G.nextChapter(); } }));
-      add(seal({ name: 'free', label: UI.restFree, icon: 'brush', tone: 'cel', size: 84, onPress: () => { G.unlockAudio(); G.openWorkshop({ kind: 'rest', chapter: o.chapter }); } }));
+      add(seal({ name: 'stay', label: L(UI.restStay, 'Look'), aria: UI.restStay, icon: 'stay', tone: 'indigo', iconCol: PAL.ver, size: 84, onPress: () => { G.unlockAudio(); stay(); } }));
+      add(seal({ name: 'next-chapter', label: L(UI.restNext, 'Next'), aria: UI.restNext, icon: 'next', tone: 'indigo', iconCol: PAL.ver, size: 84, onPress: () => { G.unlockAudio(); G.nextChapter(); } }));
+      add(seal({ name: 'free', label: L(UI.restFree, 'Free'), aria: UI.restFree, icon: 'brush', tone: 'indigo', iconCol: PAL.ver, size: 84, onPress: () => { G.unlockAudio(); G.openWorkshop({ kind: 'rest', chapter: o.chapter }); } }));
     } else if (mode === 'ending') {
-      add(seal({ name: 'stay', label: UI.restStay, icon: 'stay', tone: 'cel', size: 84, onPress: () => stay() }));
-      add(seal({ name: 'free', label: UI.restFree, icon: 'brush', tone: 'cel', size: 84, onPress: () => G.openWorkshop({ kind: 'ending' }) }));
-      add(seal({ name: 'end-home', label: UI.endHome, icon: 'torii', tone: 'cel', size: 84, onPress: () => G.openTitle() }));
+      add(seal({ name: 'stay', label: L(UI.restStay, 'Look'), aria: UI.restStay, icon: 'stay', tone: 'indigo', iconCol: PAL.ver, size: 84, onPress: () => stay() }));
+      add(seal({ name: 'free', label: L(UI.restFree, 'Free'), aria: UI.restFree, icon: 'brush', tone: 'indigo', iconCol: PAL.ver, size: 84, onPress: () => G.openWorkshop({ kind: 'ending' }) }));
+      add(seal({ name: 'end-home', label: UI.endHome, icon: 'torii', tone: 'indigo', iconCol: PAL.ver, size: 84, onPress: () => G.openTitle() }));
     }
     return row;
   }
   let rest = null;
   if (mode === 'rest' || mode === 'ending') rest = restButtons();
-  function stay() { if (!rest) return; rest.classList.add('hidden'); caption.classList.add('hidden'); const back = seal({ name: 'back', label: UI.back, icon: 'next', tone: 'cel', size: 72, onPress: () => { back.remove(); rest.classList.remove('hidden'); } }); back.style.cssText += `;right:${G.inset.right + 14}px;bottom:${G.inset.bottom + 44}px;pointer-events:auto`; ui.appendChild(back); }
+  function stay() { if (!rest) return; rest.classList.add('hidden'); caption.classList.add('hidden'); const back = seal({ name: 'back', label: UI.back, icon: 'back', tone: 'cel', size: 72, onPress: () => { back.remove(); rest.classList.remove('hidden'); } }); back.style.cssText += `;right:${G.inset.right + 14}px;bottom:${G.inset.bottom + 44}px;pointer-events:auto`; ui.appendChild(back); }
   // visit mode buttons
   let visitRow = null;
   function leaveZoom() { if (!zoom) return; zoom = null; if (visiting?.walker) { visiting.walker.remove(); visiting.walker = null; } visiting = null; visitRow?.remove(); visitRow = null; applyView(); }
@@ -151,14 +152,14 @@ export async function mountMap(G, o = {}) {
     const bx = org.x + (st.x0 + st.x1) / 2; const by = org.y + st.deckY; const tx = W / 2 - sc * bx; const ty = H * (portrait ? 0.42 : 0.5) - sc * by;
     const from = { s: 1, tx: axis === 'x' ? -scroll : 0, ty: axis === 'y' ? -scroll : 0 }; const to = { s: sc, tx, ty }; anim = { zoomFrom: from, zoomTo: to, t: 0, ms: 600, z };
     visitRow = h('div', 'seal-row', ui); visitRow.style.cssText = `position:absolute;left:0;right:0;bottom:${G.inset.bottom + 44 + (words.childElementCount ? 84 : 0)}px;gap:40px;pointer-events:none`;
-    const imp = seal({ name: 'improve', label: UI.improve, icon: 'brush', tone: 'ver', size: 84, onPress: () => { G.unlockAudio(); G.improve(z.id); } }); const bk = seal({ name: 'back', label: UI.back, icon: 'next', tone: 'cel', size: 84, onPress: () => { leaveZoom(); } });
+    const imp = seal({ name: 'improve', label: UI.improve, icon: 'brush', tone: 'ver', size: 84, onPress: () => { G.unlockAudio(); G.improve(z.id); } }); const bk = seal({ name: 'back', label: UI.back, icon: 'back', tone: 'cel', size: 84, onPress: () => { leaveZoom(); } });
     for (const b of [imp, bk]) { b.style.position = 'relative'; b.style.pointerEvents = 'auto'; visitRow.appendChild(b); }
     visiting = z; walkT = 0;
     G.sound.cue('chime');
   }
   let visiting = null; let walkT = -1; let poke0 = null;
   if (mode === 'visit' && o.from === 'board') { /* back to the board with the Home seal and the scroll's own top bar only */ }
-  if (o.from) { const bk = seal({ name: 'close', label: UI.back, icon: 'next', tone: 'cel', size: 72, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.leaveReplay(); else G.openTitle(); } }); bk.style.cssText += `;right:${G.inset.right + 14}px;top:${G.inset.top + 8}px;pointer-events:auto`; if (portrait) bk.style.top = `${G.inset.top + 8}px`; ui.appendChild(bk); }
+  if (o.from) { const bk = seal({ name: 'close', label: UI.back, icon: 'back', tone: 'cel', size: 72, onPress: () => { if (o.from === 'board') G.playStage(); else if (o.from === 'replay') G.leaveReplay(); else G.openTitle(); } }); bk.style.cssText += `;right:${G.inset.right + 14}px;top:${G.inset.top + 8}px;pointer-events:auto`; if (portrait) bk.style.top = `${G.inset.top + 8}px`; ui.appendChild(bk); }
   if (mode === 'ending') { const dn = h('div', 'done-seal', ui); dn.innerHTML = '<svg viewBox="-50 -50 100 100" width="100" height="100" aria-hidden="true"><rect x="-38" y="-38" width="76" height="76" fill="#D9432A" stroke="#0B1430" stroke-width="4" transform="rotate(3)"/><path d="M-26 22Q0 -24 26 22" fill="none" stroke="#F4EEDC" stroke-width="6" stroke-linecap="round" transform="rotate(3)"/><text y="-16" text-anchor="middle" font-family="Shippori Mincho" font-weight="700" font-size="20" fill="#F4EEDC" transform="rotate(3)">done</text></svg>'; dn.style.cssText = `position:absolute;right:${G.inset.right + 18}px;top:${G.inset.top + 18}px;opacity:0;transform:scale(1.5) rotate(3deg);transition:transform 160ms ease-out, opacity 160ms;pointer-events:none`; setTimeout(() => { dn.style.opacity = '.96'; dn.style.transform = 'scale(1) rotate(3deg)'; G.sound.cue('stamp'); }, 1600); }
   if (mode === 'rest' || mode === 'ending') { const lines = mode === 'rest' ? [...(REST[o.chapter] || []), ...(o.chapter === 5 && s.choices.note && s.choices.note !== 'carried' ? MEND.other : [])] : END; if (lines.length) { let i = 0; const run = () => { const l = lines[i]; say(l.text, l.who === 'N' ? 'N' : 'sagi', l.word); i++; if (i < lines.length) setTimeout(run, 3800); }; setTimeout(run, 700); } }
 

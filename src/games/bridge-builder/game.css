@@ -73,3 +73,4 @@
 
 .seal-row > .seal { margin: 0 24px; }
 .slip.caption { color: var(--key); }
+.slip.chip { background-image: var(--paper-tex, none); padding: 5px 16px 4px; font-size: 17px; }

@@ -16,7 +16,7 @@ export function seal(o) {
   const b = document.createElement('button'); b.type = 'button'; b.className = `seal s${s}`; if (o.cls) b.classList.add(o.cls);
   b.style.setProperty('--tone', tone[0]); b.style.setProperty('--tone-deep', tone[1]);
   b.setAttribute('aria-label', o.aria || o.label || o.name || 'button'); if (o.name) b.dataset.btn = o.name;
-  const face = o.art ? o.art : icon(o.icon || 'arch', s / 40 * 0.62);
+  const face = o.art ? o.art : icon(o.icon || 'arch', s / 40 * 0.62, null, o.iconCol);
   b.innerHTML = `<svg class="face" viewBox="0 0 ${s + 6} ${s + 6}" width="${s + 6}" height="${s + 6}" aria-hidden="true"><defs><filter id="sc${s}" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
 <path d="${shape(s)}" transform="translate(3 3)" fill="${PAL.key}" opacity=".35"/><g filter="url(#sc${s})"><path class="plate" d="${shape(s)}" fill="${tone[0]}" stroke="${PAL.key}" stroke-width="3" stroke-linejoin="round"/></g>
 <path d="M8 ${s - 14}Q6 ${s / 2} 10 10" stroke="${PAL.paper}" stroke-width="2" fill="none" opacity=".22" stroke-linecap="round"/>

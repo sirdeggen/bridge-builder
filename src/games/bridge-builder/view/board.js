@@ -110,7 +110,7 @@ export async function mountBoard(G, o) {
   const rack = new Map();
   const tryBtn = seal({ name: 'try', label: UI.try, icon: 'lantern', tone: 'ver', size: 84, onPress: () => tryCross() }); tray.appendChild(tryBtn);
   const nextBtn = seal({ name: 'next', label: UI.next, icon: 'arch', tone: 'ver', size: 84, onPress: () => { if (!busy || solved) G.afterWin?.(); } }); nextBtn.classList.add('hidden'); tray.appendChild(nextBtn);
-  kinds.forEach((k) => { const b = seal({ name: `rack:${k}`, label: PIECE_NAME[k], icon: k, tone: 'cedar', size: 72, onPress: () => select(k), aria: `${PIECE_NAME[k]}` }); b.classList.add('rack-block'); const c = h('span', 'count', b); b.dataset.kind = k; tray.appendChild(b); rack.set(k, { b, c }); });
+  kinds.forEach((k) => { const b = seal({ name: `rack:${k}`, label: PIECE_NAME[k], icon: k, tone: 'cedar', size: W < 520 ? 64 : 72, onPress: () => select(k), aria: `${PIECE_NAME[k]}` }); b.classList.add('rack-block'); const c = h('span', 'count', b); b.dataset.kind = k; tray.appendChild(b); rack.set(k, { b, c }); });
   const hintBtn = seal({ name: 'hint', label: UI.hint, icon: 'paw', tone: 'indigo', size: 72, onPress: () => hint() }); const undoBtn = seal({ name: 'undo', label: UI.undo, icon: 'undo', tone: 'indigo', size: 72, repeat: true, onPress: () => undoStep() }); const mapBtn = workshop ? seal({ name: 'back', label: UI.back, icon: 'next', tone: 'cel', size: 72, onPress: () => G.leaveWorkshop() }) : seal({ name: 'scroll', label: UI.map, icon: 'scroll', tone: 'indigo', size: 72, onPress: () => G.openMap({ from: o.replay ? 'replay' : 'board' }) });
   if (workshop) hintBtn.classList.add('hidden');
   bar.append(hintBtn, undoBtn, mapBtn);
@@ -124,10 +124,18 @@ export async function mountBoard(G, o) {
     const barRight = w - ins.right - 10; const sealGap = 14;
     mapBtn.style.left = `${barRight - 72}px`; undoBtn.style.left = `${barRight - 72 * 2 - sealGap}px`; hintBtn.style.left = `${barRight - 72 * 3 - sealGap * 2}px`;
     for (const b of [mapBtn, undoBtn, hintBtn]) b.style.top = `${ins.top + 6}px`;
+    const phone = w < 520;
     const slipLeft = ins.left + 8 + 64 + 14; const slipRight = barRight - 72 * 3 - sealGap * 2 - 14;
-    titleSlip.style.left = `${slipLeft}px`; titleSlip.style.maxWidth = `${Math.max(120, slipRight - slipLeft)}px`; titleSlip.style.fontSize = portrait && slipRight - slipLeft < 360 ? '21px' : '26px'; titleSlip.style.overflow = 'hidden'; titleSlip.style.textOverflow = 'ellipsis';
+    if (phone) { // the name goes on its own single line under the bar, so it never covers the Hint seal
+      titleSlip.className = 'title-slip slip chip display'; titleSlip.style.cssText = `position:absolute;left:50%;transform:translateX(-50%);top:${ins.top + 80}px;max-width:${w - 24}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;padding:4px 14px;pointer-events:none`;
+    } else { titleSlip.style.left = `${slipLeft}px`; titleSlip.style.maxWidth = `${Math.max(120, slipRight - slipLeft)}px`; titleSlip.style.fontSize = portrait && slipRight - slipLeft < 360 ? '21px' : '26px'; titleSlip.style.overflow = 'hidden'; titleSlip.style.textOverflow = 'ellipsis'; }
     const trayH = lay.tray.h - ins.bottom; const n = kinds.length;
-    if (!portrait) {
+    if (phone) { // two rows: the pieces and Try, then the line of words
+      const sz = 64; const gap = Math.min(18, Math.max(8, (w - ins.left - ins.right - 24 - 96 - n * sz) / Math.max(1, n)));
+      kinds.forEach((k, i) => { const b = rack.get(k).b; b.style.left = `${ins.left + 12 + i * (sz + gap)}px`; b.style.top = '8px'; });
+      for (const b of [tryBtn, nextBtn]) { b.style.left = `${w - ins.right - 96}px`; b.style.top = '4px'; }
+      sayBox.style.left = `${ins.left + 10}px`; sayBox.style.top = `${trayH - 76}px`; sayBox.style.width = `${w - ins.left - ins.right - 20}px`; sayBox.style.height = '68px';
+    } else if (!portrait) {
       kinds.forEach((k, i) => { const b = rack.get(k).b; b.style.left = `${ins.left + 28 + i * 100}px`; b.style.top = `${14}px`; });
       const sl = ins.left + 28 + n * 100 + 10; const tr = w - ins.right - 128;
       sayBox.style.left = `${sl}px`; sayBox.style.width = `${Math.max(160, tr - sl - 10)}px`; sayBox.style.top = '12px'; sayBox.style.height = `${trayH - 24}px`;
@@ -137,9 +145,7 @@ export async function mountBoard(G, o) {
       sayBox.style.left = `${ins.left + 16}px`; sayBox.style.top = `${trayH - 74}px`; sayBox.style.width = `${w - ins.left - ins.right - 32 - 112}px`; sayBox.style.height = '66px';
       for (const b of [tryBtn, nextBtn]) { b.style.left = `${w - ins.right - 110}px`; b.style.top = `${trayH - 118}px`; }
     }
-    sayBox.style.fontSize = w < 500 ? '17px' : (portrait || sayBox.clientWidth < 420) ? '21px' : '24px';
-    if (w < 500 && workshop) titleSlip.classList.add('hidden');
-    if (w < 500) { titleSlip.style.whiteSpace = 'normal'; titleSlip.style.fontSize = '17px'; titleSlip.style.lineHeight = '1.1'; titleSlip.style.padding = '16px 18px 4px 10px'; titleSlip.style.maxWidth = `${Math.max(100, slipRight - slipLeft)}px`; }
+    sayBox.style.fontSize = phone ? '17px' : (portrait || sayBox.clientWidth < 420) ? '21px' : '24px';
   }
   place_ui();
 
