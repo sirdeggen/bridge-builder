@@ -231,7 +231,7 @@ function layerFg(w, spec, g) {
   }
   if (spec.fg === 'lanterns') {
     let str = `<path d="M-10 ${H * 0.1}Q${W * 0.5} ${H * 0.2} ${W + 10} ${H * 0.09}" stroke="${K}" stroke-width="3" fill="none"/>`;
-    for (let i = 0; i < 8; i++) { const t = (i + 0.5) / 8; const x = W * t; const y = lerp(H * 0.1, H * 0.09, t) + Math.sin(t * Math.PI) * H * 0.077; str += D.lanternPaper(x, y + 28, 16 + (i % 2) * 2, true); }
+    for (let i = 0; i < 8; i++) { const t = (i + 0.5) / 8; const x = W * t; const y = lerp(H * 0.1, H * 0.09, t) + Math.sin(t * Math.PI) * H * 0.077; const safe = (x < 90 || x > W - 250) ? Math.max(0, 128 - (y + 28)) : 0; str += D.lanternPaper(x, y + 28 + safe, 16 + (i % 2) * 2, true); } // lanterns stay clear of the corner buttons and their words
     o += str; o += `<g filter="url(#carve)">${edgeStalk(W * 0.01 + 10, H * 0.45, 20)}${edgeStalk(W - 34, H * 0.5, 20)}</g>` + D.reeds(100, H + 4, 8, H * 0.13, 3);
   }
   return o;

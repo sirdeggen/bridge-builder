@@ -93,7 +93,7 @@ export async function mountBoard(G, o) {
   const groundY = lay.oy + 5 * sceneScale;
   const fgY = Math.min(lay.tray.y - 6, H - 8); const sagiAt = () => ({ x: Math.max(56, Math.min(land('L') - K * 0.7, W * 0.11)), y: fgY });
   let sagiPose = 'idle'; let tamaPose = 'idle'; let recvPose = 'idle'; let tamaDir = 1; let lastCharDraw = 0;
-  const recvAt = () => ({ x: Math.min(W - 130, stageW - 130, land('R') + K * 1.1), y: groundY });
+  const recvAt = () => ({ x: Math.min(W - 40, stageW - 40, land('R') + K * 1.1), y: groundY });
   function drawChars(t) {
     const sa = sagiAt(); const s1 = Math.min(0.95, 0.78 * sceneScale + 0.1) * (lay.portrait ? 0.9 : 1) * 0.8;
     charLayer.sagi.setAttribute('transform', `translate(${sa.x} ${sa.y}) scale(${s1})`); charLayer.sagi.innerHTML = sagi({ name: sagiPose, t: t / 1000 });
@@ -357,7 +357,7 @@ export async function mountBoard(G, o) {
     const a = pegPos(pz.start); const sc = trav; const tn = trainName();
     const x = a.x - K * (tn === 'ox' || tn === 'cart' || tn === 'wagon' ? 0.55 : 0.4); const y = a.y - thickness('plank', K) / 2 + 1;
     let s = '';
-    if (tn === 'lanterns') { ['luke', 'olivia', 'audrey', 'mia', 'bella'].forEach((w, i) => { s += `<g transform="translate(${a.x - K * (0.5 + i * 0.7)} ${y}) scale(${sc * 0.85})">${person(w, { name: 'idle', t: i + tt, lantern: true })}</g>`; }); }
+    if (tn === 'lanterns') { const gapB = Math.max(16, Math.min(K * 0.7, (a.x - K * 0.4 - 26) / 4)); ['luke', 'olivia', 'audrey', 'mia', 'bella'].forEach((w, i) => { s += `<g transform="translate(${a.x - K * 0.4 - i * gapB} ${y}) scale(${sc * 0.85})">${person(w, { name: 'idle', t: i + tt, lantern: true })}</g>`; }); }
     else if (tn === 'cat') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${tama({ name: 'idle', t: 0 })}</g>`;
     else if (tn === 'light' || tn === 'basket') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${person(mt.who, { name: tn === 'basket' ? 'carry' : fails >= 2 ? 'think' : 'idle', t: tt })}${tn === 'basket' ? `<g transform="translate(0 -56)">${cargo(mt.carries)}</g>` : ''}</g>`;
     else { const bx = a.x - K * 1.1; const span = (train[1]?.dx || 1.2) * K; s = `${tn === 'ox' ? `<g transform="translate(${a.x + K * 0.15} ${y}) scale(${sc * 0.82})">${oxArt(0, false)}</g>` : ''}<g transform="translate(${Math.max(a.x - span / 2 - K * 0.1, 8 + span / 2 + 22 * sc)} ${y}) scale(${sc})">${cartBody(span / sc, tn, mt.carries, 0)}</g><g transform="translate(${a.x + K * (tn === 'ox' ? 0.7 : 0.35)} ${y}) scale(${sc})">${person(mt.who, { name: fails >= 2 ? 'think' : 'idle', t: tt })}</g>`; void bx; void x; }
