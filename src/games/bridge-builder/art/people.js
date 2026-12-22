@@ -7,88 +7,146 @@ const K = PAL.key;
 const st = (w = 2.8) => `stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
 export const LOOK = {
-  audrey: { robe: PAL.indigo, pat: 'cross', patCol: PAL.cel, sash: PAL.ver, band: true, mallet: true },
-  mia: { robe: PAL.cel, pat: 'plain', sash: PAL.ver },
-  luke: { robe: PAL.prus, pat: 'stripes', patCol: PAL.pale, sash: PAL.cel },
-  mommy: { robe: PAL.celMid, pat: 'plain', sash: PAL.paper, apron: PAL.paper, adult: true },
-  olivia: { robe: PAL.pink, pat: 'plain', sash: PAL.indigo, lantern: true },
-  bella: { robe: PAL.paperShade, pat: 'plain', sash: '#9a6a4a', apron: '#9a6a4a' },
-  hugh: { robe: PAL.straw, pat: 'stripes', patCol: '#B58A4E', sash: PAL.cedarShade, hat: 'reed' },
-  tristan: { robe: PAL.indigo, pat: 'dust', patCol: PAL.paper, sash: PAL.paperShade, apron: PAL.paper },
-  daddy: { robe: PAL.indigo, pat: 'plain', sash: PAL.ver, hat: 'straw', cuff: PAL.ver, adult: true },
+  audrey: { robe: PAL.indigo, pat: 'kasuri', patCol: PAL.cel, sash: PAL.ver, band: true, mallet: true, coat: true, h: 1 },
+  mia: { robe: PAL.celMid, pat: 'asanoha', patCol: PAL.paper, sash: PAL.ver, longSleeve: true, ribbon: PAL.ver, h: 0.96 },
+  luke: { robe: PAL.prus, pat: 'stripes', patCol: PAL.pale, sash: PAL.cel, note: true, h: 1.03 },
+  mommy: { robe: PAL.celMid, pat: 'plain', sash: PAL.paper, apron: PAL.paper, adult: true, tasuki: true, h: 1.2 },
+  olivia: { robe: PAL.pink, pat: 'asanoha', patCol: PAL.ver, sash: PAL.indigo, lantern: true, longSleeve: true, h: 0.98 },
+  bella: { robe: PAL.paperShade, pat: 'plain', sash: '#9a6a4a', apron: '#9a6a4a', pot: true, h: 1.0 },
+  hugh: { robe: PAL.straw, pat: 'stripes', patCol: '#B58A4E', sash: PAL.cedarShade, hat: 'reed', bucket: true, h: 1.04 },
+  tristan: { robe: PAL.indigo, pat: 'dust', patCol: PAL.paper, sash: PAL.paperShade, apron: PAL.paper, cloth: true, h: 1.02 },
+  daddy: { robe: PAL.indigo, pat: 'seigaiha', patCol: PAL.pale, sash: PAL.ver, hat: 'straw', cuff: PAL.ver, adult: true, h: 1.24 },
 };
+
+// Woodblock method: every part has a colour block and a carved line. The colour blocks are printed a hair off the lines
+// (misregistration), the silhouette line is heavier than the lines inside it.
+const OUT = 3.5; const IN = 1.5;
+const reg = { x: 1.6, y: 1.2 };
+const part = (d, fill, w = OUT) => ({ f: `<path d="${d}" fill="${fill}"/>`, l: `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>` });
+const join = (...ps) => ({ f: ps.map((p) => p.f).join(''), l: ps.map((p) => p.l).join('') });
+const line = (d, w = IN, o = 1, col = K) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
 
 const pattern = (id, look) => {
-  const c = look.patCol || PAL.paper; const base = look.robe;
-  if (look.pat === 'cross') return `<pattern id="pt-${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="${base}"/><path d="M7 3v8M3 7h8" stroke="${c}" stroke-width="1.8" opacity=".9"/></pattern>`;
-  if (look.pat === 'stripes') return `<pattern id="pt-${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${base}"/><path d="M0 2.5H10" stroke="${c}" stroke-width="2" opacity=".85"/></pattern>`;
-  if (look.pat === 'dust') return `<pattern id="pt-${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${base}"/><circle cx="3" cy="4" r="1.2" fill="${c}"/><circle cx="9" cy="9" r="1" fill="${c}"/><circle cx="8" cy="2" r=".8" fill="${c}"/></pattern>`;
-  return `<pattern id="pt-${id}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="${base}"/></pattern>`;
+  const c = look.patCol || PAL.paper; const base = look.robe; const wrap = (w, body) => `<pattern id="pt-${id}" width="${w}" height="${w}" patternUnits="userSpaceOnUse"><rect width="${w}" height="${w}" fill="${base}"/>${body}</pattern>`;
+  if (look.pat === 'kasuri') return wrap(12, `<path d="M6 2v3M6 8v2M2 6h3M8 6h2" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>`);
+  if (look.pat === 'asanoha') return wrap(14, `<path d="M7 0V14M0 7H14M0 0L14 14M14 0L0 14" stroke="${c}" stroke-width="1" opacity=".75"/><path d="M7 3L11 7L7 11L3 7Z" fill="none" stroke="${c}" stroke-width="1" opacity=".75"/>`);
+  if (look.pat === 'seigaiha') return wrap(14, `<path d="M0 14Q7 4 14 14M-7 14Q0 6 7 14M7 14Q14 6 21 14M0 7Q7 -3 14 7" stroke="${c}" stroke-width="1.2" fill="none" opacity=".7"/>`);
+  if (look.pat === 'stripes') return wrap(10, `<path d="M0 3H10" stroke="${c}" stroke-width="2" opacity=".85"/>`);
+  if (look.pat === 'dust') return wrap(12, `<circle cx="3" cy="4" r="1.2" fill="${c}"/><circle cx="9" cy="9" r="1" fill="${c}"/><circle cx="8" cy="2" r=".8" fill="${c}"/>`);
+  return wrap(4, '');
 };
 
-function hair(c, style, col) {
-  const cap = `M-26 -92Q-27 -124 0 -124Q27 -124 26 -92Q16 -108 0 -106Q-16 -108 -26 -92Z`;
-  const base = `<path d="${cap}" fill="${col}" ${st()}/>`;
-  const strands = (d) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>`;
-  if (style === 'long') return `<path d="M-27 -90Q-30 -66 -24 -58Q-18 -64 -19 -90Z M27 -90Q30 -66 24 -58Q18 -64 19 -90Z" fill="${col}" ${st()}/>${base}${strands('M-8 -118Q-14 -108 -17 -98M6 -119Q12 -108 15 -98')}`;
-  if (style === 'ponytail') return `<path d="M20 -108Q46 -112 44 -80Q42 -66 34 -72Q38 -88 28 -96Z" fill="${col}" ${st()}/><path d="M22 -106l8 4-3 8z" fill="${PAL.ver}" ${st(1.8)}/>${base}${strands('M-8 -118Q-14 -108 -17 -98M8 -119Q12 -109 14 -99')}`;
-  if (style === 'bun') return `<circle cx="0" cy="-130" r="11" fill="${col}" ${st()}/>${base}${strands('M-6 -119Q-12 -110 -16 -100M8 -118Q12 -110 16 -100')}`;
-  if (style === 'swept') return `<path d="M-26 -92Q-30 -126 4 -126Q34 -124 26 -94Q22 -106 6 -104Q-8 -106 -2 -112Q-14 -104 -26 -92Z" fill="${col}" ${st()}/>${strands('M-12 -118Q-4 -114 6 -116M2 -122Q10 -118 16 -112')}`;
-  return `${base}<path d="M-26 -92Q-29 -100 -26 -104M26 -92Q29 -100 26 -104" fill="none" ${st(2.2)}/>${strands('M-8 -118Q-12 -110 -14 -102M8 -118Q12 -110 14 -102')}`;
+function hairOf(style, col, look) {
+  const dark = col; const sheen = (d) => `<path d="${d}" fill="none" stroke="${PAL.paper}" stroke-width="2.4" stroke-linecap="round" opacity=".62"/>`;
+  const cap = 'M-19.5 -105Q-22 -136 0 -136Q22 -136 19.5 -105Q18 -117 10 -121Q0 -112 -9 -121Q-17 -117 -19.5 -105Z';
+  const parts = [];
+  if (style === 'long') {
+    parts.push(part('M-20 -108Q-26 -84 -21 -68Q-14 -72 -15 -100Z M20 -108Q26 -84 21 -68Q14 -72 15 -100Z', dark, OUT), part(cap, dark));
+    return { back: '', parts, sheen: sheen('M-8 -131Q-14 -122 -17 -112M12 -131Q18 -122 19 -112M-21 -98Q-24 -86 -21 -76') };
+  }
+  if (style === 'ponytail') {
+    return { back: '', parts: [part('M16 -120Q44 -122 46 -92Q47 -72 36 -70Q39 -84 33 -96Q26 -106 18 -110Z', dark, OUT), part(cap, dark)], sheen: sheen('M-9 -131Q-15 -122 -17 -112M38 -108Q44 -96 40 -82'), extra: `<path d="M19 -112l11 4-3 10z" fill="${PAL.ver}" stroke="${K}" stroke-width="1.6"/>` };
+  }
+  if (style === 'bun') {
+    return { back: '', parts: [part('M-8 -137Q-10 -150 0 -150Q10 -150 8 -137Z', dark), part(cap, dark)], sheen: sheen('M-9 -131Q-15 -122 -17 -112M-3 -147Q0 -149 4 -146'), extra: `<path d="M12 -146L26 -156" stroke="${PAL.cedarShade}" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="-157" r="3.4" fill="${PAL.ver}" stroke="${K}" stroke-width="1.4"/>` };
+  }
+  if (style === 'swept') {
+    return { back: '', parts: [part('M-20 -106Q-25 -140 2 -139Q30 -138 21 -108Q18 -120 6 -122Q-6 -122 2 -128Q-12 -122 -20 -106Z', dark)], sheen: sheen('M-6 -133Q2 -135 12 -131') };
+  }
+  return { back: '', parts: [part(cap, dark), part('M-19 -108Q-22 -113 -20 -118M19 -108Q22 -113 20 -118', 'none', 2)], sheen: sheen('M-8 -131Q-14 -122 -16 -113M6 -134Q14 -130 17 -122') };
 }
 
-function arm(x, ang, robe, look, hand = true, len = 30) {
-  const a = (ang * Math.PI) / 180; const ex = x + Math.sin(a) * len * (x < 0 ? -1 : 1) * -1; const ey = -64 + Math.cos(a) * len;
-  const dx = ex - x; const dy = ey + 64; const L = Math.hypot(dx, dy) || 1; const nx = (-dy / L) * 7; const ny = (dx / L) * 7;
-  const sleeve = `<path d="M${r1(x - nx * 0.8)} ${r1(-64 - ny * 0.8)}L${r1(ex - nx * 1.15)} ${r1(ey - ny * 1.15)}L${r1(ex + nx * 1.15)} ${r1(ey + ny * 1.15)}L${r1(x + nx * 0.8)} ${r1(-64 + ny * 0.8)}Z" fill="url(#pt-${look.id})" ${st()}/>`;
-  const cuff = look.cuff ? `<path d="M${r1(ex - nx * 1.15)} ${r1(ey - ny * 1.15)}L${r1(ex + nx * 1.15)} ${r1(ey + ny * 1.15)}" stroke="${look.cuff}" stroke-width="6" stroke-linecap="butt"/>` : '';
-  const h = hand ? `<circle cx="${r1(ex + dx / L * 4)}" cy="${r1(ey + dy / L * 4)}" r="6.4" fill="${SKIN}" ${st(2.4)}/><path d="M${r1(ex + dx / L * 6)} ${r1(ey + dy / L * 6 - 3)}q3 -2 5 1" stroke="${K}" stroke-width="1.6" fill="none"/>` : '';
-  return { svg: `${sleeve}${cuff}${h}`, ex, ey };
+/** One arm: two bones from a shoulder, a hanging sleeve over them and a mitten hand (with a thumb). Angles are from straight down, positive outwards. */
+function arm(sx, sgn, a1, a2, look, { hand = 'mitten', u = 22, l = 21 } = {}) {
+  const dir = (deg) => { const r = (deg * Math.PI) / 180; return [Math.sin(r) * sgn, Math.cos(r)]; };
+  const sy = -77; const d1 = dir(a1); const ex = sx + d1[0] * u; const ey = sy + d1[1] * u; const d2 = dir(a2); const wx = ex + d2[0] * l; const wy = ey + d2[1] * l;
+  const sleeveEnd = 0.78; const px = ex + d2[0] * l * sleeveEnd; const py = ey + d2[1] * l * sleeveEnd;
+  const wA = look.adult ? 12.5 : 11; const wF = look.longSleeve ? 21 : look.adult ? 17 : 16; const fill = `url(#pt-${look.id})`;
+  const mx = (ex + px) / 2; const my = (ey + py) / 2;
+  const stroke = (d, w, col, cap = 'round') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+  const upper = `M${r1(sx)} ${sy}L${r1(ex)} ${r1(ey)}L${r1(px)} ${r1(py)}`; const flare = `M${r1(mx)} ${r1(my)}L${r1(px)} ${r1(py)}`;
+  const art = stroke(upper, wA + OUT, K) + stroke(flare, wF + OUT, K, 'butt') + stroke(upper, wA, fill) + stroke(flare, wF, fill, 'butt')
+    + `<path d="M${r1(px + (-d2[1]) * wF / 2)} ${r1(py + d2[0] * wF / 2)}L${r1(px - (-d2[1]) * wF / 2)} ${r1(py - d2[0] * wF / 2)}" stroke="${PAL.paper}" stroke-width="3" stroke-linecap="butt"/>`
+    + line(`M${r1(sx)} ${sy}L${r1(ex)} ${r1(ey)}`, 1.2, 0.35);
+  const lining = '';
+  const cuff = look.cuff ? `<path d="M${r1(px + (-d2[1]) * wF / 2)} ${r1(py + d2[0] * wF / 2)}L${r1(px - (-d2[1]) * wF / 2)} ${r1(py - d2[0] * wF / 2)}" stroke="${look.cuff}" stroke-width="5" stroke-linecap="butt"/>` : '';
+  const ang = Math.atan2(d2[1], d2[0]) * 180 / Math.PI - 90;
+  let hd;
+  if (hand === 'point') hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)})"><path d="M-4 -2Q-5 5 0 6Q5 5 4 -2ZM-1 5L-1 12Q0 14 1 12L1 5" fill="${SKIN}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+  else if (hand === 'chin') hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)})"><path d="M-5 0Q-6 7 0 8Q6 7 5 0Q0 -4 -5 0Z" fill="${SKIN}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+  else hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)})"><path d="M-5.5 -1Q-6.5 7 0 8Q6.5 7 5.5 -1Q0 -4 -5.5 -1Z" fill="${SKIN}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-4 1Q-9.5 2 -7.5 6.5Q-5 7 -3 5" fill="${SKIN}" stroke="${K}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+  return { art, cuff, lining, hd, wx, wy, ex, ey };
 }
 
 /**
- * pose: { name: 'idle'|'glad'|'think'|'walk'|'carry'|'wave', t: seconds, look: -1..1 (eyes), dir: 1|-1 }
- * Returns an SVG fragment standing on (0,0); wrap it in a <g transform>.
+ * pose: { name: 'idle'|'glad'|'cheer'|'think'|'walk'|'carry'|'wave'|'point'|'bow'|'sit', t: seconds, look: -1..1 (eyes), dir: 1|-1 }
+ * Returns an SVG fragment standing on (0,0); wrap it in a <g transform>. Every person is drawn from the same rig but has a
+ * different height, hair, cloth pattern and thing they carry, so no two silhouettes are the same.
  */
 export function person(id, pose = {}) {
-  const c = CAST[id] || CAST.mia; const look = { id, ...(LOOK[id] || LOOK.mia) }; const name = pose.name || 'idle'; const t = pose.t || 0;
-  const s = look.adult ? 1.22 : 1; const bob = name === 'walk' ? Math.abs(Math.sin(t * 6.3)) * -3 : name === 'glad' ? -Math.abs(Math.sin(t * 7)) * 6 : Math.sin(t * 2.1) * -1;
-  const swing = name === 'walk' ? Math.sin(t * 6.3) : 0; const dir = pose.dir || 1;
-  const lookx = (pose.look || 0) * 3.5;
-  let armL; let armR; let mouth = `<path d="M-5 -78q5 4 10 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`; let tilt = 0;
-  const rob = look.robe;
-  if (name === 'glad') { armL = arm(-17, 158 + Math.sin(t * 7) * 6, rob, look); armR = arm(17, 158 - Math.sin(t * 7) * 6, rob, look); mouth = `<path d="M-6 -80Q0 -70 6 -80Z" fill="${PAL.ver}" ${st(2)}/>`; }
-  else if (name === 'think') { armL = arm(-17, 8, rob, look); armR = arm(17, 150, rob, look, true, 24); tilt = 8; mouth = `<path d="M-4 -76h8" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`; }
-  else if (name === 'wave') { armL = arm(-17, 8, rob, look); armR = arm(17, 128 + Math.sin(t * 12.5) * 25, rob, look); mouth = `<path d="M-6 -80Q0 -71 6 -80Z" fill="${PAL.ver}" ${st(2)}/>`; }
-  else if (name === 'carry') { armL = arm(-17, 62, rob, look, true, 28); armR = arm(17, 62, rob, look, true, 28); }
-  else if (name === 'walk') { armL = arm(-17, 8 + swing * 24, rob, look); armR = arm(17, 8 - swing * 24, rob, look); }
-  else { armL = arm(-17, 8 + Math.sin(t * 2.1) * 2, rob, look); armR = arm(17, 8 - Math.sin(t * 2.1) * 2, rob, look); }
-  const blink = (t % 4) > 3.88;
-  const eye = (x) => (blink ? `<path d="M${x - 3} -90h6" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>` : `<ellipse cx="${r1(x + lookx)}" cy="-90" rx="2.6" ry="3.1" fill="${K}"/>`);
-  const leg = (x, sw) => `<path d="M${x} -18L${r1(x + sw * 5)} -6" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M${x} -18L${r1(x + sw * 5)} -6" stroke="${SKIN}" stroke-width="5" stroke-linecap="round"/><ellipse cx="${r1(x + sw * 5 + 1)}" cy="-3" rx="9" ry="4" fill="${PAL.cedarShade}" ${st(2)}/>`;
-  const hairSvg = look.hat ? '' : hair(c, c.style, c.hair);
+  const c = CAST[id] || CAST.mia; const look = { id, ...(LOOK[id] || LOOK.mia) }; let name = pose.name || 'idle'; if (name === 'cheer') name = 'glad'; const t = pose.t || 0;
+  const s = look.h || 1; const dir = pose.dir || 1; const lookx = (pose.look || 0) * 2.4;
+  const sit = name === 'sit'; const bow = name === 'bow';
+  const bob = name === 'walk' ? Math.abs(Math.sin(t * 6.3)) * -3 : name === 'glad' ? -Math.abs(Math.sin(t * 7)) * 7 : Math.sin(t * 2.1) * -0.9;
+  const swing = name === 'walk' ? Math.sin(t * 6.3) : 0; const sway = name === 'idle' || name === 'think' ? Math.sin(t * 1.3) * 1.2 : 0;
+  const rob = `url(#pt-${id})`;
+  let aL; let aR; let mouth = 'neutral'; let tilt = 0; let lean = 0; let handR = 'mitten'; let handL = 'mitten';
+  const br = Math.sin(t * 2.1) * 2;
+  if (name === 'glad') { aL = arm(-16, -1, 150 + Math.sin(t * 7) * 8, 168, look); aR = arm(16, 1, 150 - Math.sin(t * 7) * 8, 168, look); mouth = 'open'; }
+  else if (name === 'think') { aL = arm(-16, -1, 6, 4, look); aR = arm(16, 1, 40, 219, look, { u: 21, l: 25 }); handR = 'chin'; tilt = 7; mouth = 'hm'; }
+  else if (name === 'wave') { aL = arm(-16, -1, 7, 4, look); aR = arm(16, 1, 118, 160 + Math.sin(t * 12) * 22, look); mouth = 'smile'; }
+  else if (name === 'point') { aL = arm(-16, -1, 8, 4, look); aR = arm(16, 1, 84, 92, look, { hand: 'point', u: 22, l: 24 }); mouth = 'smile'; lean = 3; }
+  else if (name === 'carry') { aL = arm(-16, -1, 42, 228, look, { u: 20, l: 18 }); aR = arm(16, 1, 42, 228, look, { u: 20, l: 18 }); }
+  else if (name === 'bow') { aL = arm(-16, -1, 20, 12, look); aR = arm(16, 1, 20, 12, look); lean = 30; mouth = 'neutral'; }
+  else if (name === 'sit') { aL = arm(-16, -1, 26, 40, look); aR = arm(16, 1, 26, 40, look); mouth = 'smile'; }
+  else if (name === 'walk') { aL = arm(-16, -1, 8 + swing * 28, 4 + swing * 10, look); aR = arm(16, 1, 8 - swing * 28, 4 - swing * 10, look); mouth = 'smile'; }
+  else { aL = arm(-16, -1, 6 + br, 4, look); aR = arm(16, 1, 6 - br, 4, look); mouth = look.adult ? 'smile' : 'neutral'; }
+  const blink = (t % 4.2) > 4.06;
+  const eye = (x, sgn) => { const ex = x; return blink ? line(`M${ex - 4.4} -104Q${ex} -102.6 ${ex + 4.4} -104`, 2.2, 1) : `${line(`M${ex - 4.8} -104Q${ex - 0.4} -108.4 ${ex + 4.8} -104.6`, 2.5, 1)}<ellipse cx="${r1(ex + lookx * 0.5)}" cy="-104" rx="1.7" ry="1.4" fill="${K}"/>${line(`M${ex - 5} -111.4Q${ex} ${-113.4 + (sgn > 0 ? 0 : 0)} ${ex + 5} -111.4`, 1.1, 0.7)}`; };
+  const lips = look.adult || id === 'mia' || id === 'olivia' || id === 'bella' || id === 'audrey' || id === 'mommy' ? PAL.ver : PAL.pinkDeep;
+  const mouthSvg = mouth === 'open' ? `<path d="M-4.5 -93.6Q0 -88 4.5 -93.6Z" fill="${PAL.ver}" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>` : mouth === 'smile' ? `<path d="M-3.6 -93.4Q0 -91 3.6 -93.4" fill="none" stroke="${lips}" stroke-width="2.2" stroke-linecap="round"/>` : mouth === 'hm' ? `<path d="M-2.6 -92.6H2.6" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>` : `<path d="M-2.8 -93H2.8" stroke="${lips}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const face = `${eye(-8, -1)}${eye(8, 1)}${line('M0 -102.5Q2.4 -98.6 -0.8 -97.6', 1.5, 0.8)}${mouthSvg}`;
+  const hairSet = look.hat ? hairOf('short', c.hair, look) : hairOf(c.style, c.hair, look);
+  const headFace = part('M-17.5 -106Q-18 -84 0 -84Q18 -84 17.5 -106Q17 -124 0 -124Q-17 -124 -17.5 -106Z', SKIN, OUT - 0.3);
+  const neck = part('M-5.5 -86L-5.5 -78H5.5L5.5 -86', SKIN, 2.4);
+  // legs: bare shins, white tabi, a flat sandal with its thong; hem covers the knees
+  const leg = (x, sw) => { const fx = x + sw * 5; return part(`M${x - 3.4} -14L${fx - 3} -5Q${fx - 6} -1 ${fx - 4} 0H${fx + 6}Q${fx + 7} -3 ${fx + 3} -5L${x + 3.4} -14Z`, PAL.paper, 2.4); };
+  const sandal = (x, sw) => { const fx = x + sw * 5; return `<path d="M${fx - 6} 1.4H${fx + 8}" stroke="${K}" stroke-width="3.2" stroke-linecap="round"/><path d="M${fx - 1} -2V-5" stroke="${PAL.ver}" stroke-width="1.6"/>`; };
+  const bodyD = 'M-15 -80Q-18.5 -66 -15 -52Q-20 -32 -25 -12Q0 -6 25 -12Q20 -32 15 -52Q18.5 -66 15 -80Q0 -76 -15 -80Z';
+  const body = part(bodyD, rob, OUT);
+  const coat = look.coat ? `${line('M0 -76V-20', 1.4, 0.7)}<path d="M-25 -12Q0 -6 25 -12" fill="none" stroke="${PAL.ver}" stroke-width="3"/>` : '';
+  const collar = `<path d="M-7 -82L0 -66L7 -82Z" fill="${SKIN}"/><path d="M-8 -82L0 -64L8 -82" fill="none" stroke="${PAL.paper}" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/>${line('M-8.6 -82L0 -63.5L8.6 -82', 1.5, 0.9)}${line('M-5 -83L7 -57', 1.6, 0.8)}`;
+  const apron = look.apron ? part('M-14 -58L14 -58L19 -14L-19 -14Z', look.apron, 2.6) : null;
+  const obi = part('M-17 -58H17V-46H-17Z', look.sash, 2.6);
+  const knot = `<path d="M13 -52Q22 -62 24 -52Q22 -42 13 -52ZM13 -52Q20 -44 14 -38M13 -52Q18 -38 22 -40" fill="${look.sash}" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  const tasuki = look.tasuki ? `<path d="M-8 -79Q-18 -72 -23 -64M8 -79Q18 -72 23 -64" stroke="${PAL.ver}" stroke-width="2.6" fill="none"/>` : '';
+  const mallet = look.mallet ? `<g transform="translate(17 -48) rotate(-26)"><rect x="-2.6" y="-4" width="5.2" height="27" rx="1.5" fill="#B58A4E" stroke="${K}" stroke-width="2"/><rect x="-9.5" y="-15" width="19" height="13" rx="2" fill="${PAL.cedar}" stroke="${K}" stroke-width="2.4"/><path d="M-9.5 -11H9.5" stroke="${K}" stroke-width="1" opacity=".6"/></g>` : '';
+  const note = look.note ? `<g transform="translate(-14 -50) rotate(10)"><rect x="-5" y="-6" width="10" height="13" fill="${PAL.paper}" stroke="${K}" stroke-width="1.8"/><path d="M-3 -2H3M-3 1H3" stroke="${K}" stroke-width="1"/></g>` : '';
+  const pot = look.pot && name !== 'wave' ? `<g transform="translate(${r1(aL.wx - 1)} ${r1(aL.wy + 9)})"><path d="M-8 0Q-12 -8 -6 -13H6Q12 -8 8 0Q0 4 -8 0Z" fill="${PAL.celMid}" stroke="${K}" stroke-width="2.2"/><path d="M-6 -13Q0 -17 6 -13" fill="none" stroke="${K}" stroke-width="2"/><path d="M-9 -6H9" stroke="${PAL.paper}" stroke-width="1.6" opacity=".8"/></g>` : '';
+  const lantern = look.lantern && name !== 'wave' && name !== 'glad' ? `<g transform="translate(${r1(aR.wx + 1)} ${r1(aR.wy + 4)})"><path d="M0 -3V3" stroke="${K}" stroke-width="2"/><ellipse cy="14" rx="9.5" ry="12" fill="${PAL.lantern}" stroke="${K}" stroke-width="2.4"/><path d="M-8.5 9q8.5 4 17 0M-8.5 19q8.5 4 17 0" stroke="${PAL.ver}" stroke-width="2" fill="none"/><path d="M-4 2h8" stroke="${K}" stroke-width="3"/></g>` : '';
+  const bucket = look.bucket && name !== 'wave' ? `<g transform="translate(${r1(aL.wx)} ${r1(aL.wy + 10)})"><path d="M-9 -12Q0 -26 9 -12" fill="none" stroke="${K}" stroke-width="2"/><path d="M-10 -12H10L8 4Q0 7 -8 4Z" fill="${PAL.cedar}" stroke="${K}" stroke-width="2.4"/><path d="M-9 -5H9M-8.5 0H8.5" stroke="${PAL.cedarShade}" stroke-width="1.4"/></g>` : '';
+  const poleOld = look.pole ? `<g transform="translate(-30 -134) rotate(-10 30 60)"><path d="M0 0L${(name === 'walk') ? 68 : 62} 4" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M0 0L${(name === 'walk') ? 68 : 62} 4" stroke="${PAL.bamboo}" stroke-width="3" stroke-linecap="round"/><path d="M10 2V28M52 3V30" stroke="${K}" stroke-width="1.6"/><path d="M2 28H18L16 40H4ZM44 30H60L58 42H46Z" fill="${PAL.cedar}" stroke="${K}" stroke-width="2"/></g>` : '';
   let hat = '';
-  if (look.hat === 'reed') hat = `<path d="M-38 -104Q0 -138 38 -104Q0 -112 -38 -104Z" fill="${PAL.straw}" ${st()}/><path d="M-26 -106Q0 -128 26 -106" stroke="${PAL.cedarShade}" stroke-width="1.6" fill="none"/>`;
-  if (look.hat === 'straw') hat = `<path d="M-40 -104Q0 -120 40 -104Q0 -98 -40 -104Z" fill="${PAL.straw}" ${st()}/><path d="M-22 -105Q-20 -128 0 -128Q20 -128 22 -105Z" fill="${PAL.straw}" ${st()}/><path d="M-22 -111H22" stroke="${PAL.ver}" stroke-width="4"/>`;
-  const front = look.hat ? `<path d="M-26 -92Q-27 -100 -22 -104Q-10 -98 0 -99Q10 -98 22 -104Q27 -100 26 -92" fill="${c.hair}" ${st(2.2)}/>` : '';
-  const band = look.band ? `<path d="M-25 -100Q0 -110 25 -100" stroke="${K}" stroke-width="10" fill="none"/><path d="M-25 -100Q0 -110 25 -100" stroke="${PAL.ver}" stroke-width="6.4" fill="none"/><path d="M24 -102l12 -3l-3 10z" fill="${PAL.ver}" ${st(1.8)}/>` : '';
-  const apron = look.apron ? `<path d="M-15 -60L15 -60L19 -16L-19 -16Z" fill="${look.apron}" ${st(2.4)}/>${look.id === 'bella' ? '' : `<path d="M-15 -52h30" stroke="${K}" stroke-width="1.4" opacity=".4"/>`}` : '';
-  const tasuki = look.id === 'mommy' ? `<path d="M-14 -66L12 -44M14 -66L-12 -44" stroke="${PAL.ver}" stroke-width="3.4"/>` : '';
-  const mallet = look.mallet ? `<g transform="translate(15 -46) rotate(-24)"><rect x="-2.5" y="-4" width="5" height="26" fill="#B58A4E" ${st(2)}/><rect x="-9" y="-14" width="18" height="12" rx="2" fill="${PAL.cedar}" ${st(2.2)}/></g>` : '';
-  const cord = look.mallet ? `<path d="M-19 -44Q-10 -30 0 -40" stroke="${PAL.straw}" stroke-width="2.6" fill="none"/>` : '';
-  const lantern = look.lantern && name !== 'wave' ? `<g transform="translate(${r1(armR.ex + 5)} ${r1(armR.ey + 6)})"><path d="M0 -12V-2" stroke="${K}" stroke-width="2"/><ellipse cy="10" rx="9" ry="11" fill="${PAL.lantern}" ${st(2.2)}/><path d="M-8 6q8 3 16 0M-8 14q8 3 16 0" stroke="${PAL.ver}" stroke-width="2" fill="none"/></g>` : '';
-  return `<defs>${pattern(id, look)}</defs><g transform="scale(${r1(s * dir)} ${s})"><g transform="translate(0 ${r1(bob)})">
-<ellipse cx="0" cy="0" rx="26" ry="5.5" fill="${K}" opacity=".2" transform="translate(0 ${r1(-bob)})"/>
-${leg(-9, swing)}${leg(9, -swing)}
-<path d="M-17 -66Q-23 -40 -25 -14Q0 -8 25 -14Q23 -40 17 -66Q0 -60 -17 -66Z" fill="url(#pt-${id})" ${st()}/>
-${apron}${tasuki}
-<path d="M-10 -68L0 -52L10 -68" fill="${PAL.paper}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="-20" y="-46" width="40" height="11" fill="${look.sash}" ${st(2.4)}/>${cord}${mallet}
-${armL.svg}${armR.svg}${lantern}
-<g transform="rotate(${tilt} 0 -70)"><rect x="-6" y="-72" width="12" height="9" fill="${SKIN}" ${st(2)}/>
-<circle cx="0" cy="-92" r="25" fill="${SKIN}" ${st()}/>${hairSvg}${front}${hat}${band}
-${eye(-9)}${eye(9)}<ellipse cx="-16" cy="-83" rx="4.4" ry="3" fill="${PAL.pinkDeep}" opacity=".5"/><ellipse cx="16" cy="-83" rx="4.4" ry="3" fill="${PAL.pinkDeep}" opacity=".5"/>
-${mouth}</g></g></g>`;
+  if (look.hat === 'reed') hat = `<path d="M-36 -116Q0 -146 36 -116Q0 -122 -36 -116Z" fill="${PAL.straw}" stroke="${K}" stroke-width="3"/><path d="M-26 -118Q0 -138 26 -118M-16 -123Q0 -135 16 -123" stroke="${PAL.cedarShade}" stroke-width="1.4" fill="none"/><path d="M-17 -118L-20 -102M17 -118L20 -102" stroke="${PAL.ver}" stroke-width="1.6"/>`;
+  if (look.hat === 'straw') hat = `<path d="M-40 -116Q0 -128 40 -116Q0 -108 -40 -116Z" fill="${PAL.straw}" stroke="${K}" stroke-width="3"/><path d="M-21 -118Q-19 -141 0 -141Q19 -141 21 -118Z" fill="${PAL.straw}" stroke="${K}" stroke-width="3"/><path d="M-21 -124H21" stroke="${PAL.ver}" stroke-width="4"/><path d="M-30 -117.5Q0 -111.6 30 -117.5" stroke="${PAL.cedarShade}" stroke-width="1.2" fill="none"/>`;
+  const band = look.band ? `<path d="M-18.6 -112Q0 -121 18.6 -112" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="butt"/><path d="M-18.6 -112Q0 -121 18.6 -112" fill="none" stroke="${PAL.ver}" stroke-width="5.6" stroke-linecap="butt"/><path d="M17 -113.6l15 -3l-3 12z" fill="${PAL.ver}" stroke="${K}" stroke-width="1.8"/>` : '';
+  const cloth = look.cloth ? `<path d="M-18.5 -112Q0 -122 18.5 -112" fill="none" stroke="${K}" stroke-width="9"/><path d="M-18.5 -112Q0 -122 18.5 -112" fill="none" stroke="${PAL.paper}" stroke-width="5.6"/>` : '';
+  const ribbon = look.ribbon ? `<path d="M-16 -122l-9 -5l1 11zM-16 -122l9 -6l0 11z" fill="${look.ribbon}" stroke="${K}" stroke-width="1.6"/>` : '';
+  const pin = look.pin ? `<path d="M-14 -138L-30 -132" stroke="${PAL.cedarShade}" stroke-width="2.4"/><circle cx="-31" cy="-132" r="3" fill="${PAL.ver}" stroke="${K}" stroke-width="1.4"/>` : '';
+  const headRot = tilt;
+  const legsF = []; const legsL = []; const pl = (p) => { legsF.push(p.f); legsL.push(p.l); };
+  pl(leg(-9, -swing)); pl(leg(9, swing));
+  const fills = []; const lines = []; const push = (p) => { fills.push(p.f); lines.push(p.l); };
+  push(body); if (apron) push(apron); push(obi);
+  const hp = hairSet.parts; const rot = `rotate(${r1(headRot)} 0 -80)`;
+  const torso = `<g transform="translate(${reg.x} ${reg.y})">${fills.join('')}${neck.f}<g transform="${rot}">${headFace.f}${hp.map((p) => p.f).join('')}</g></g>`
+    + `${lines.join('')}${neck.l}${coat}${collar}${tasuki}${aR.art}${aL.art}${look.cuff ? aR.cuff + aL.cuff : ''}${knot}${note}${aL.hd}${aR.hd}${pot}${bucket}${mallet}${lantern}`
+    + `<g transform="${rot}">${headFace.l}${hp.map((p) => p.l).join('')}${hairSet.sheen}${hairSet.extra || ''}${face}${band}${cloth}${ribbon}${hat}</g>`;
+  const tf = bow ? `rotate(${lean} 0 -30)` : sit ? 'translate(0 14)' : '';
+  const legs = sit ? `<g transform="translate(${reg.x} ${reg.y})"><path d="M-31 2Q-36 -9 -21 -17H21Q36 -9 31 2Z" fill="url(#pt-${id})"/></g><path d="M-31 2Q-36 -9 -21 -17H21Q36 -9 31 2Z" fill="none" stroke="${K}" stroke-width="${OUT}" stroke-linejoin="round"/><path d="M-20 -8Q0 -3 20 -8" fill="none" stroke="${K}" stroke-width="1.4" opacity=".5"/><path d="M-12 2H-4M6 2H14" stroke="${PAL.paper}" stroke-width="5" stroke-linecap="round"/>` : `<g transform="translate(${reg.x} ${reg.y})">${legsF.join('')}</g>${legsL.join('')}${sandal(-9, -swing)}${sandal(9, swing)}`;
+  const seat = '';
+  return `<defs>${pattern(id, look)}</defs><g transform="scale(${r1(s * dir)} ${s})"><g transform="translate(${r1(sway)} ${r1(bob)})">`
+    + `<ellipse cx="0" cy="0" rx="27" ry="5.5" fill="${K}" opacity=".18" transform="translate(0 ${r1(-bob)})"/><g transform="${seat}">${legs}<g transform="${tf}">${torso}</g></g></g></g>`;
 }
 
 /** Old Sagi, the grey heron who makes bridges. states: idle, speaking, pointing, glad, thinking. Faces right; (0,0) is between the feet. */
