@@ -17,6 +17,7 @@ const faceArt = (who) => {
   if (who === 'cat') return `${clip}<g clip-path="url(#fc-${who})"><g transform="translate(0 22) scale(.95)">${tama({ name: 'idle', t: 0 })}</g></g>`;
   return `${clip}<g clip-path="url(#fc-${who})"><g transform="translate(0 56) scale(.64)">${person(who === 'daddy' ? 'daddy' : who, { name: 'idle', t: 0 })}</g></g>`;
 };
+const SHORT = { audrey: 'Audrey', mia: 'Mia', luke: 'Luke', mommy: 'Mommy', daddy: 'Daddy', lanterns: 'Lanterns', cat: 'Tama' };
 const NAME = { audrey: 'Audrey', mia: 'Mia', luke: 'Luke', mommy: 'Mommy', daddy: 'Daddy and the ox', lanterns: 'Five lanterns', cat: 'Tama the cat' };
 
 export async function mountWorkshop(G) {
@@ -35,7 +36,7 @@ export async function mountWorkshop(G) {
   const mk = (o) => { const e = seal(o); e.style.pointerEvents = 'auto'; return e; };
   const restart = () => { G.persist(); G.openWorkshop(); };
   // width and creek
-  const col = h('div', 'ws-controls', ui); col.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;top:${G.inset.top + 92}px;display:flex;gap:18px;align-items:flex-start;justify-content:center` : `position:absolute;left:${G.inset.left + 8}px;top:${G.inset.top + 122}px;display:flex;flex-direction:column;gap:30px;align-items:center;width:72px`;
+  const col = h('div', 'ws-controls', ui); col.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;top:${G.inset.top + 92}px;display:flex;gap:18px;align-items:flex-start;justify-content:center` : `position:absolute;left:${G.inset.left + 18}px;top:${G.inset.top + 118}px;display:flex;flex-direction:column;gap:30px;align-items:center;width:72px`; col.classList.add('ws-small-labels');
   const wrap = (el) => { const w = h('div', '', col); w.style.cssText = 'position:relative;width:64px;height:64px;pointer-events:none'; el.style.position = 'absolute'; el.style.left = '0'; el.style.top = '0'; w.appendChild(el); return w; };
   wrap(mk({ name: 'narrower', label: UI.narrower, icon: 'minus', tone: 'cel', size: 64, onPress: () => { if (f.width > 4) { f.width--; restart(); } } }));
   const stones = h('div', 'stones', col); stones.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;width:64px;justify-content:center;margin:-8px 0;pointer-events:none'; stones.setAttribute('aria-label', `${f.width} ken wide`);
@@ -45,11 +46,11 @@ export async function mountWorkshop(G) {
   wrap(mk({ name: 'gorge', label: UI.gorge, icon: 'arch', tone: f.creek === 'gorge' ? 'ver' : 'cel', size: 64, onPress: () => { f.creek = 'gorge'; restart(); } })); void cb;
   // the travellers
   const tr = h('div', 'ws-trav', ui); tr.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;bottom:${190 + G.inset.bottom + 12 + 74}px;display:flex;gap:10px;justify-content:center` : `position:absolute;right:${G.inset.right + 8}px;top:${G.inset.top + 126}px;display:flex;flex-direction:column;gap:10px;align-items:center;width:72px`;
-  for (const who of WHO_LIST) { const e = mk({ name: `who:${who}`, aria: NAME[who], icon: FACE[who] || 'arch', art: faceArt(who) || undefined, tone: f.who === who ? 'ver' : 'cel', size: 64, noLabel: true, onPress: () => { f.who = who; restart(); } }); e.style.position = 'relative'; tr.appendChild(e); }
+  for (const who of WHO_LIST) { const e = mk({ name: `who:${who}`, aria: NAME[who], label: f.who === who ? SHORT[who] : '', icon: FACE[who] || 'arch', art: faceArt(who) || undefined, tone: f.who === who ? 'ver' : 'cel', size: 64, noLabel: f.who !== who, onPress: () => { f.who = who; restart(); } }); e.style.position = 'relative'; tr.appendChild(e); }
   // keep, and the shelf
   const keep = mk({ name: 'keep', label: UI.keep, icon: 'scroll', tone: 'indigo', size: 72, onPress: () => keepIt() });
   const barRight = W - G.inset.right - 10; keep.style.left = `${barRight - 72 * 3 - 14 * 2}px`; keep.style.top = `${G.inset.top + 6}px`; ui.appendChild(keep);
-  const shelf = h('div', 'shelf', ui); const sw = 70; shelf.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;bottom:${190 + G.inset.bottom + 14}px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;pointer-events:none` : `position:absolute;left:${G.inset.left + 100}px;right:${G.inset.right + 100}px;bottom:${128 + G.inset.bottom + 8}px;display:flex;gap:6px;justify-content:center;pointer-events:none`;
+  const shelf = h('div', 'shelf', ui); const sw = 58; shelf.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;bottom:${190 + G.inset.bottom + 14}px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;pointer-events:none` : `position:absolute;left:${G.inset.left + 100}px;right:${G.inset.right + 100}px;bottom:${128 + G.inset.bottom + 8}px;display:flex;gap:6px;justify-content:center;pointer-events:none`;
   function print(item, i) {
     const btn = h('button', 'print', shelf, { type: 'button', 'aria-label': `Kept bridge ${i + 1}${item.passed ? ', it held' : ''}` }); btn.dataset.btn = `print:${i + 1}`;
     btn.style.cssText = `position:relative;width:${sw}px;height:64px;background:${PAL.paper};border:2.6px solid ${PAL.key};pointer-events:auto;padding:0;box-shadow:2px 2px 0 rgba(11,20,48,.35)`;

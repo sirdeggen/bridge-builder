@@ -117,6 +117,7 @@ export function makePeg(peg, parent) {
     select(on) { sel.setAttribute('opacity', on ? '1' : '0'); sel.setAttribute('r', on ? '15.5' : '14'); g.classList.toggle('breath', !!on); },
     glow(on) { glow.setAttribute('opacity', on ? '0.9' : '0'); glow.setAttribute('r', on ? '19' : '0'); },
     hide(on) { g.style.display = on ? 'none' : ''; },
+    dim(o, k = 1) { g.style.opacity = String(o); g.style.transform = ''; disc.setAttribute('r', String(9 * k)); },
   };
 }
 export { el as svgEl };

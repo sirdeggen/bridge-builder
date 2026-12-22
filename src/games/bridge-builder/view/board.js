@@ -129,7 +129,7 @@ export async function mountBoard(G, o) {
     if (phone) { // the name goes on its own single line under the bar, so it never covers the Hint seal
       titleSlip.className = 'title-slip slip chip display'; titleSlip.style.cssText = `position:absolute;left:50%;transform:translateX(-50%);top:${ins.top + 106}px;max-width:${w - 24}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;padding:4px 14px;pointer-events:none`;
     } else { titleSlip.style.left = `${slipLeft}px`; titleSlip.style.maxWidth = `${Math.max(120, slipRight - slipLeft)}px`; titleSlip.style.fontSize = portrait && slipRight - slipLeft < 360 ? '21px' : '26px'; titleSlip.style.overflow = 'hidden'; titleSlip.style.textOverflow = 'ellipsis'; }
-    const trayH = lay.tray.h - ins.bottom; const n = kinds.length;
+    const trayH = (parseFloat(tray.style.height) || lay.tray.h) - ins.bottom; const n = kinds.length;
     if (phone) { // two rows: the pieces and Try, then the line of words
       const sz = 64; const gap = Math.min(18, Math.max(8, (w - ins.left - ins.right - 24 - 96 - n * sz) / Math.max(1, n)));
       kinds.forEach((k, i) => { const b = rack.get(k).b; b.style.left = `${ins.left + 12 + i * (sz + gap)}px`; b.style.top = '8px'; });
@@ -156,7 +156,7 @@ export async function mountBoard(G, o) {
     sagiPose = 'speaking'; setTimeout(() => { if (sagiPose === 'speaking') sagiPose = 'idle'; }, Math.min(4000, 600 + text.length * 55));
   }
   let sayTimer = 0;
-  const askText = () => (workshop ? 'Build any bridge you like, then press Try.' : askLine(pz.id, pz.pile ? Object.values(pz.pile).reduce((a, b) => a + b, 0) : 0));
+  const askText = () => (workshop ? 'Build a bridge. Then press Try.' : askLine(pz.id, pz.pile ? Object.values(pz.pile).reduce((a, b) => a + b, 0) : 0));
   const setAsk = () => { sayText.textContent = askText(); sayBox.dataset.line = askText(); };
 
   function refreshRack() {
@@ -167,8 +167,19 @@ export async function mountBoard(G, o) {
   }
   function select(k) { selected = k; armed = null; G.sound.cue('peg'); refreshRack(); refreshPegs(); }
 
+  // in the Workshop the lattice is quiet: small pale dots that wake near a finger, a chosen peg or a piece, and none in the empty sky
+  let hover = null;
+  function dimPegs() {
+    if (!workshop) return; const used = new Set(members.flatMap((m) => [m.a, m.b])); const reach = K * 1.7;
+    for (const p of pz.pegs) {
+      const v = pegView.get(p.id); if (!v) continue; const at = pegPos(p.id); const near = hover && Math.hypot(at.x - hover.x, at.y - hover.y) < reach; const live = armed === p.id || drag?.from === p.id || drag?.snap === p.id || used.has(p.id) || p.deck || p.id === pz.start || p.id === pz.end;
+      const sky = p.y > 0.6; const o = live ? 1 : near ? (sky ? 0.9 : 1) : sky ? (armed || drag ? 0.5 : 0) : 0.5;
+      v.dim(o, live || near ? 1 : 0.7);
+    }
+  }
   function refreshPegs() {
     for (const [id, v] of pegView) { v.select(armed === id); v.swell(drag?.snap === id || drag?.from === id); }
+    dimPegs();
   }
 
   function onChange(opts = {}) {
@@ -246,6 +257,7 @@ export async function mountBoard(G, o) {
   });
   function positionLift(x, y) { const ins = 40; liftSeal.style.left = `${Math.max(8, Math.min(stageW - 72, x - 32))}px`; liftSeal.style.top = `${Math.max(76, y - ins - 70)}px`; }
   svg.addEventListener('pointermove', (e) => {
+    if (workshop) { const pp = local(e); if (!hover || Math.hypot(pp.x - hover.x, pp.y - hover.y) > 14) { hover = pp; dimPegs(); } }
     if (poke && poke.id === e.pointerId) { const s = roadHit(local(e)); if (s != null) pokeAt(s); return; }
     if (!drag || drag.id !== e.pointerId) return;
     if (drag.pan) { panX = Math.max(W - stageW, Math.min(0, drag.panX + e.clientX - drag.x)); applyPan(); return; }
