@@ -198,7 +198,7 @@ Format: `[speaker] line`. `[N]` is the narrator caption (Sagi's storyteller voic
 - `c6.open` [N] Upstream, the river squeezes into a gorge. Vines hang from the trees.
 - P14 `the-vine-road`: [mia] I will cross slowly. Vine bridges sway. Ask: [narrator] Hang a road from the vine with hangers. Look: [narrator] The vine goes tower to tower. Hangers go down. Sag (a joint with no hanger): [narrator] A joint has no hanger. Add one. Win: [N] It sways, but it holds. Cross slowly. Word: [narrator] A suspension bridge hangs from a cable. (seal **suspension**) Arrive: [bella] A hanging road!
 - `c6.supper.1` [N] Now the great river, and the lantern supper. `c6.supper.2` [narrator] The old pier rock is still standing.
-- P15 `the-lantern-supper`: Ask: [narrator] Build one last bridge. Everyone crosses together. Look: [narrator] Use the rock in the river. Squeeze: [narrator] Long beams bow. Short ones stay strong. Sag: [narrator] One joint is hanging. Hold it up. Win: [N] All the lanterns crossed together. Word: [narrator] A pier is a post or rock that holds a bridge up in the river.
+- P15 `the-lantern-supper`: Ask: [narrator] Build one last bridge. Everyone crosses together. Look: [narrator] Use the rock in the river. Squeeze: [narrator] Long beams bow. Short ones stay strong. Sag: [narrator] One joint is hanging. Hold it up. Win: [N] All the lanterns crossed together. Word: [narrator] A pier is a rock or post that holds a bridge up.
 - C3 prompt: [narrator] Whose lantern goes first? [narrator] There is no wrong lantern. Results: Luke's: [luke] Olivia, come and hang it with me. [olivia] Together, then. Olivia's: [olivia] Luke, hold the ladder? [luke] Gladly. Both: [N] They carried it side by side. 
 - `c6.end.1` [N] The two villages ate under the lanterns, on the new bridge. `c6.end.2` [N] Nobody remembered who hung the lantern first. `c6.end.3` [N] Everybody remembered the supper.
 
@@ -217,7 +217,7 @@ Every hard word is introduced the first time she can already feel it, then expla
 | arch | An arch is a curve that holds by pushing. | P12 |
 | thrust | Thrust is the sideways push of an arch. | P13 |
 | suspension | A suspension bridge hangs from a cable. | P14 |
-| pier | A pier is a post or rock that holds a bridge up in the river. | P15 |
+| pier | A pier is a rock or post that holds a bridge up. | P15 |
 | lacquer | Lacquer is a shiny paint that keeps wood safe. | first lacquering, P1 |
 | buckle | To buckle is to bow out under a squeeze. | P4 |
 
