@@ -35,15 +35,27 @@ export async function mountWorkshop(G) {
   const ui = h('div', 'ws-ui', b.el); ui.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:14';
   const mk = (o) => { const e = seal(o); e.style.pointerEvents = 'auto'; return e; };
   const restart = () => { G.persist(); G.openWorkshop(); };
+  // a new river keeps the pieces that still fit; if some would be dropped the whole bridge is put on the shelf first
+  function change(patch) {
+    const ms = fromM(b.members()); const kept = cleanMembers(workshopPuzzle({ width: patch.width ?? f.width, creek: patch.creek ?? f.creek, who: f.who }), ms);
+    if (kept.length < ms.length) rescue();
+    Object.assign(f, patch); f.draft = kept;
+  }
+  // nothing she built is thrown away: before the river changes or a kept print replaces the draft, an unkept bridge goes on the shelf (or is held for Bring back)
+  const sameOnShelf = (ms) => f.shelf.some((it) => it.width === f.width && it.creek === f.creek && keyOf(toM(it.members)) === keyOf(ms));
+  function rescue() {
+    const ms = b.members(); if (!ms.length || sameOnShelf(ms)) return;
+    if (f.shelf.length < 12) { f.shelf.push(newItem()); G.wsNote = 'Your bridge is on the shelf.'; } else { f.lastDraft = { width: f.width, creek: f.creek, who: f.who, members: fromM(ms) }; G.wsNote = 'Your bridge is put aside. Tap Bring back.'; }
+  }
   // width and creek
   const col = h('div', 'ws-controls', ui); col.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;top:${G.inset.top + (W < 520 ? 124 : 96)}px;display:flex;gap:${W < 520 ? 10 : 18}px;align-items:flex-start;justify-content:center` : `position:absolute;left:${G.inset.left + 18}px;top:${G.inset.top + 118}px;display:flex;flex-direction:column;gap:30px;align-items:center;width:72px`; col.classList.add('ws-small-labels');
   const wrap = (el) => { const w = h('div', '', col); w.style.cssText = 'position:relative;width:64px;height:64px;pointer-events:none'; el.style.position = 'absolute'; el.style.left = '0'; el.style.top = '0'; w.appendChild(el); return w; };
-  wrap(mk({ name: 'narrower', label: UI.narrower, icon: 'minus', tone: 'cel', size: 64, onPress: () => { if (f.width > 4) { f.width--; restart(); } } }));
+  wrap(mk({ name: 'narrower', label: UI.narrower, icon: 'minus', tone: 'cel', size: 64, onPress: () => { if (f.width > 4) { change({ width: f.width - 1 }); restart(); } } }));
   const stones = h('div', 'stones', col); stones.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;width:64px;justify-content:center;margin:-8px 0;pointer-events:none'; stones.setAttribute('aria-label', `${f.width} ken wide`);
   for (let i = 0; i < f.width; i++) { const st = h('span', '', stones); st.style.cssText = `width:12px;height:10px;border-radius:5px 5px 2px 2px;background:${PAL.stone};border:2px solid ${PAL.key}`; }
-  wrap(mk({ name: 'wider', label: UI.wider, icon: 'plus', tone: 'cel', size: 64, onPress: () => { if (f.width < 8) { f.width++; restart(); } } }));
-  const cb = wrap(mk({ name: 'shallow', label: UI.shallow, icon: 'rib', tone: f.creek === 'shallow' ? 'ver' : 'cel', size: 64, onPress: () => { f.creek = 'shallow'; restart(); } }));
-  wrap(mk({ name: 'gorge', label: UI.gorge, icon: 'arch', tone: f.creek === 'gorge' ? 'ver' : 'cel', size: 64, onPress: () => { f.creek = 'gorge'; restart(); } })); void cb;
+  wrap(mk({ name: 'wider', label: UI.wider, icon: 'plus', tone: 'cel', size: 64, onPress: () => { if (f.width < 8) { change({ width: f.width + 1 }); restart(); } } }));
+  const cb = wrap(mk({ name: 'shallow', label: UI.shallow, icon: 'rib', tone: f.creek === 'shallow' ? 'ver' : 'cel', size: 64, onPress: () => { change({ creek: 'shallow' }); restart(); } }));
+  wrap(mk({ name: 'gorge', label: UI.gorge, icon: 'arch', tone: f.creek === 'gorge' ? 'ver' : 'cel', size: 64, onPress: () => { change({ creek: 'gorge' }); restart(); } })); void cb;
   // the travellers
   const tr = h('div', 'ws-trav', ui); tr.style.cssText = portrait ? `position:absolute;left:${G.inset.left + 8}px;right:${G.inset.right + 8}px;bottom:${190 + G.inset.bottom + 12 + 74}px;display:flex;gap:${W < 520 ? 8 : 10}px;justify-content:center;flex-wrap:wrap` : `position:absolute;right:${G.inset.right + 8}px;top:${G.inset.top + 126}px;display:flex;flex-direction:column;gap:10px;align-items:center;width:72px`;
   for (const who of WHO_LIST) { const e = mk({ name: `who:${who}`, aria: NAME[who], label: f.who === who ? SHORT[who] : '', icon: FACE[who] || 'arch', art: faceArt(who) || undefined, tone: f.who === who ? 'ver' : 'cel', size: 64, noLabel: f.who !== who, onPress: () => { f.who = who; restart(); } }); e.style.position = 'relative'; tr.appendChild(e); }
@@ -59,7 +71,7 @@ export async function mountWorkshop(G) {
     paintBridge(svgEl('g', {}, vb), ipz, toM(cleanMembers(ipz, item.members)), (x, y) => ({ x: x * sc9, y: -y * sc9 }), 8, { lacquer: !!item.passed, thin: 0.2 });
     svgEl('path', { d: `M${-0.6 * sc9} 0H${(item.width + 0.6) * sc9}`, stroke: PAL.cedarShade, 'stroke-width': 1.4 }, vb); svgEl('path', { d: `M${-0.6 * sc9} ${0.5 * sc9}H${(item.width + 0.6) * sc9}`, stroke: PAL.pale, 'stroke-width': 1.4, opacity: 0.6 }, vb);
     if (item.passed) { const m = h('span', '', btn); m.style.cssText = `position:absolute;right:2px;bottom:2px;width:14px;height:14px;background:${PAL.ver};border:1.6px solid ${PAL.key}`; }
-    btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (replaceMode) { replaceMode = false; const ni = newItem(); ni.id = item.id; f.shelf[i] = ni; G.persist(); restart(); return; } f.width = item.width; f.creek = item.creek; f.who = item.who || f.who; f.draft = item.members.slice(); restart(); });
+    btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (replaceMode) { replaceMode = false; const ni = newItem(); ni.id = item.id; f.shelf[i] = ni; G.persist(); restart(); return; } rescue(); f.width = item.width; f.creek = item.creek; f.who = item.who || f.who; f.draft = item.members.slice(); restart(); });
   }
   function newItem() { const ms = b.members(); return { id: `k${f.next++}`, width: f.width, creek: f.creek, who: f.who, members: fromM(ms), passed: !!passedKey && passedKey === keyOf(ms) }; }
   function drawShelf() { shelf.innerHTML = ''; f.shelf.forEach((it, i) => print(it, i)); }
@@ -68,6 +80,11 @@ export async function mountWorkshop(G) {
     if (f.shelf.length >= 12) { replaceMode = true; b.say('The shelf is full. Tap a print to take it down.', 'sagi', { hold: 8000 }); return; }
     f.shelf.push(newItem()); G.persist(); G.sound.cue('stamp'); drawShelf(); b.say('Kept on the shelf.', 'sagi', { hold: 3000 });
   }
+  if (f.lastDraft) { // Bring back: the bridge put aside because the shelf was full
+    const bb = mk({ name: 'bring-back', label: 'Bring back', icon: 'undo', tone: 'cel', size: 64, onPress: () => { const d = f.lastDraft; f.lastDraft = null; f.width = d.width; f.creek = d.creek; f.who = d.who; f.draft = d.members.slice(); restart(); } });
+    bb.style.left = `${W / 2 - 32}px`; bb.style.top = `${G.inset.top + (W < 520 ? 124 : 8)}px`; ui.appendChild(bb);
+  }
+  if (G.wsNote) { const note = G.wsNote; G.wsNote = null; setTimeout(() => b.say(note, 'sagi', { hold: 6000, speak: false }), 300); }
   drawShelf(); G.sound.bed('river');
   return { ...b, name: 'workshop', rebuild() { G.show(() => mountWorkshop(G), { wipe: false }); }, destroy() { b.destroy(); G.sound.stopBed(); }, state: () => ({ ...b.state(), puzzleId: 'workshop' }) };
 }

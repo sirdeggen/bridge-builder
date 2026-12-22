@@ -11,8 +11,8 @@ const NOTES = ['carried', 'kind', 'hello'];
 export function fresh() {
   return {
     v: VERSION, started: false, at: { stage: 'prologue', chapter: 1, puzzle: null, replay: null, talk: 0 },
-    done: [], bridges: {}, draft: null, storm: null, choices: { first: null, note: null, mended: false, lantern: null }, words: [], seen: { squeeze: false, poke: false },
-    free: { width: 6, creek: 'shallow', who: 'audrey', draft: [], shelf: [], next: 1 }, settings: { voice: true, sound: true }, welcome: false,
+    done: [], bridges: {}, draft: null, parked: null, storm: null, choices: { first: null, note: null, mended: false, lantern: null }, words: [], seen: { squeeze: false, poke: false },
+    free: { width: 6, creek: 'shallow', who: 'audrey', draft: [], shelf: [], lastDraft: null, next: 1 }, settings: { voice: true, sound: true }, welcome: false,
   };
 }
 
@@ -64,6 +64,11 @@ function cleanFree(raw, memberPz) {
     if (!isObj(s) || !id12(s.id)) continue;
     const width = int(s.width, 4, 8, 6); const creek = s.creek === 'gorge' ? 'gorge' : 'shallow';
     out.shelf.push({ id: s.id, width, creek, who: WHO_LIST.includes(s.who) ? s.who : 'audrey', members: cleanMembers(lattice(width, creek), s.members), passed: !!s.passed });
+  }
+  out.lastDraft = null; // the bridge she was building when she changed the river or took up a kept one, with a full shelf: it can be brought back
+  if (isObj(raw.lastDraft)) {
+    const d = raw.lastDraft; const width = int(d.width, 4, 8, 6); const creek = d.creek === 'gorge' ? 'gorge' : 'shallow'; const members = cleanMembers(lattice(width, creek), d.members);
+    if (members.length) out.lastDraft = { width, creek, who: WHO_LIST.includes(d.who) ? d.who : 'audrey', members };
   }
   return out;
 }
@@ -141,6 +146,11 @@ function sanitize(o) {
       const pz = puzzleFor(open, s.storm, s.bridges);
       if (pz) s.draft = { puzzle: open, members: cleanMembers(pz, o.draft.members) };
     }
+  }
+  // the story draft set aside while she improves an old bridge (kept, so a reload inside Improve does not lose it)
+  if (replay && isObj(o.parked) && typeof o.parked.puzzle === 'string' && o.parked.puzzle !== replay && o.parked.puzzle === next) {
+    const pz = puzzleFor(next, s.storm, s.bridges); const m = pz ? cleanMembers(pz, o.parked.members) : [];
+    if (m.length) s.parked = { puzzle: next, members: m };
   }
   return s;
 }

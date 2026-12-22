@@ -57,9 +57,11 @@ export async function mountTitle(G, { afterReset = false } = {}) {
   const gu = seal({ name: 'grownups', label: '', aria: "Grown-ups' note", icon: 'lantern', tone: 'indigo', size: 64, noLabel: true, onPress: () => openNote() });
   if (phone) { gu.style.right = `${G.inset.right + 84}px`; gu.style.top = `${G.inset.top + 8}px`; } else { gu.style.right = `${G.inset.right + 10}px`; gu.style.bottom = `${G.inset.bottom + 10}px`; }
   gu.style.pointerEvents = 'auto'; ui.appendChild(gu); longPress(gu, () => openNote());
-  const note = () => G.showOverlay(() => mountGrownups(G, { onAgain: () => { G.closeOverlay(); askNew(true); } }));
+  // while a question or the note is open the tray and its labels are put away, so nothing shows through the dimmed picture
+  const over = async (make) => { tray.style.visibility = 'hidden'; const o = await G.showOverlay(make); const d = o.destroy; o.destroy = () => { tray.style.visibility = ''; d.call(o); }; return o; };
+  const note = () => over(() => mountGrownups(G, { onAgain: () => { G.closeOverlay(); askNew(true); } }));
   function openNote() { note(); }
-  function askNew(force) { G.showOverlay(() => mountConfirm(G, { onYes: () => { G.closeOverlay(); G.newGame(); }, onNo: () => G.closeOverlay(), force })); }
+  function askNew(force) { over(() => mountConfirm(G, { onYes: () => { G.closeOverlay(); G.newGame(); }, onNo: () => G.closeOverlay(), force })); }
   if (s.welcome) { // a small speech scroll from Sagi, set beside him so his face stays clear
     s.welcome = false; G.persist(); setTimeout(() => { live.textContent = UI.welcome; G.speak(UI.welcome, 'narrator'); }, 500);
     const w = h('div', 'welcome slip banded', ui); w.textContent = UI.welcome;

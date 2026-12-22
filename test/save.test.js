@@ -95,3 +95,12 @@ test('a saved bridge that rests on pegs a puzzle no longer has is dropped whole,
   assert.equal(old.bridges['short-and-sturdy'], undefined);
   assert.equal(old.bridges['first-plank'].length, 2);
 });
+
+test('a story draft parked while she improves an old bridge survives a reload, and is cleaned against its own puzzle', () => {
+  const at = { stage: 'build', chapter: 1, puzzle: 'first-plank', replay: 'first-plank', talk: 0, resume: { stage: 'build', chapter: 1, puzzle: 'stones-in-the-stream', replay: null, talk: 0 } };
+  const s = good({ done: ['first-plank'], at, draft: { puzzle: 'first-plank', members: [['p', 'L', 'S']] }, parked: { puzzle: 'stones-in-the-stream', members: [['p', 'L', 'A'], ['p', 'L', 'A'], ['b', 'zz', 'qq']] } });
+  const back = parseSave(JSON.stringify(s)); assert.deepEqual(back.parked, { puzzle: 'stones-in-the-stream', members: [['p', 'L', 'A']] });
+  assert.equal(parseSave(JSON.stringify({ ...s, parked: { puzzle: 'two-legs', members: [['p', 'L', 'A']] } })).parked, null, 'a parked draft of a puzzle that is not next is dropped');
+  assert.equal(parseSave(JSON.stringify({ ...s, at: { ...at, replay: null, resume: undefined } })).parked, null, 'and so is one outside Improve');
+  assert.equal(fresh().parked, null);
+});

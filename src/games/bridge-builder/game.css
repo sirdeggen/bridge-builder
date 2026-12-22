@@ -85,3 +85,12 @@
 .piece.hintghost { opacity: .85; filter: drop-shadow(0 0 5px rgba(217, 67, 42, .75)); animation: hintbreath 1.5s ease-in-out infinite; }
 @keyframes hintbreath { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .piece.hintghost { animation: none; opacity: .9; } }
+
+/* ema plaques for the grown-ups' note and the new-game question */
+.plaque { background: linear-gradient(#E8C98F, #CFA865); border: 3.4px solid var(--key); padding: 26px 14px 14px; clip-path: polygon(0 34px, 50% 0, 100% 34px, 100% 100%, 0 100%); filter: drop-shadow(0 6px 0 rgba(11, 20, 48, .45)); display: flex; flex-direction: column; }
+.plaque::before { content: ''; position: absolute; left: 50%; top: 10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--key); box-shadow: 0 0 0 3px var(--ver); }
+.plaque-face { position: relative; background-color: var(--paper); background-image: var(--paper-tex, none); border: 2.6px solid var(--key); padding: 16px 22px 14px; color: var(--key); line-height: 1.32; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; flex: 1 1 auto; margin-top: 6px; }
+.plaque-face h2 { margin: 0 0 8px; font-size: 30px; }
+.plaque-face p { margin: 0 0 10px; }
+.plaque .hanko { position: absolute; right: 10px; bottom: -6px; transform: rotate(5deg); pointer-events: none; }
+.plaque.confirm-plaque .plaque-face { padding-bottom: 22px; overflow: visible; }

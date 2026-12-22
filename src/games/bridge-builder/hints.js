@@ -39,6 +39,8 @@ export function createLadder() {
     sync(placed) { const k = keyOf(placed); if (k !== key) { key = k; rung = 0; } },
     /** Move to the next rung (1 look, 2 ghost, 3 show me) and return it. After 3 it stays at 3 until the board changes. */
     press(placed) { this.sync(placed); rung = Math.min(3, rung + 1); return rung; },
+    /** Put a saved rung back after the board was rebuilt (a turned screen); the structure must be synced first. */
+    restore(r) { rung = Math.max(0, Math.min(3, r | 0)); },
     reset() { rung = 0; key = ''; },
   };
 }

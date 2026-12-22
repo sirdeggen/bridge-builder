@@ -42,11 +42,12 @@ export async function mountBoard(G, o) {
   const kinds = KINDS.filter((k) => (pz.pile[k] || 0) > 0);
 
   // ---- state ----
-  let members = (o.members || []).map((m) => ({ ...m })); const undo = []; let selected = kinds.includes('plank') && !workshop ? 'plank' : (kinds[0] || null);
+  const carry = G.carry && G.carry.id === pz.id ? G.carry : null; G.carry = null; // a turned or resized screen rebuilds the board but keeps Undo and the hint rung
+  let members = (o.members || []).map((m) => ({ ...m })); const undo = carry ? carry.undo.map((u) => JSON.parse(JSON.stringify(u))) : []; let selected = kinds.includes('plank') && !workshop ? 'plank' : (kinds[0] || null);
   if (pz.id === 'first-plank') selected = 'plank';
   let armed = null; let armedTimer = 0; let lifted = null; let busy = false; let solved = false; let verdict = null; const spoken = new Set(); let fails = 0; let firstKind = new Set();
   let ghost = null; let glowTimer = 0; let drag = null; let poke = null; let crossing = null; let relax = null; let wiggle = 0; let lookAt = null;
-  const ladder = createLadder(); const sayLog = [];
+  const ladder = createLadder(); const sayLog = []; if (carry) { ladder.sync(members.map((m) => ({ ...m }))); ladder.restore(carry.rung); fails = carry.fails; }
   const nodeOf = (id) => pegs.get(id);
 
   // ---- pegs and accessible buttons ----
@@ -551,7 +552,7 @@ export async function mountBoard(G, o) {
     members: () => members, passedNow: () => passed && solved, setMembers(ms) { members = ms.map((m) => ({ ...m })); onChange({ fresh: true }); },
     pz, lay, say, selectKind: select, solved: () => solved, afterPassed: () => nextBtn,
     showNext(on) { nextBtn.classList.toggle('hidden', !on); tryBtn.classList.toggle('hidden', on); },
-    rebuild() { if (solved && !workshop) return G.show(() => mountBoard(G, { ...o, members: members.map((m) => ({ ...m })), solved: true, quiet: true }), { wipe: false }); o.onChange?.(members.map((m) => ({ ...m })), {}); if (workshop) G.openWorkshop(); else G.openBoard(pz.id); },
+    rebuild() { G.carry = { id: pz.id, undo: undo.map((u) => JSON.parse(JSON.stringify(u))), rung: ladder.rung, fails }; if (solved && !workshop) return G.show(() => mountBoard(G, { ...o, members: members.map((m) => ({ ...m })), solved: true, quiet: true }), { wipe: false }); o.onChange?.(members.map((m) => ({ ...m })), {}); if (workshop) G.openWorkshop(); else G.openBoard(pz.id); },
     get replaying() { return !!o.replay; },
   };
   return api;

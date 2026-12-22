@@ -144,7 +144,7 @@ export function mount(root, api) {
   // ---- the board ----
   G.openBoard = async (id, { storm = false } = {}) => {
     const rep = at().replay; const pz = G.puzzleNow(id); if (!pz) return G.openTitle();
-    const key = id === 'the-storm' ? G.stormSnapshot() : null; void key;
+    if (id === 'the-storm') G.stormSnapshot();
     const draft = S().draft && S().draft.puzzle === id ? toM(S().draft.members) : [];
     G.sound.bed(id === 'the-storm' ? 'rain' : 'river');
     G.prepare([...(P[id]?.reasons ? Object.values(P[id].reasons) : []), P[id]?.look, P[id]?.win]);
@@ -167,7 +167,7 @@ export function mount(root, api) {
     } else { restoreAt(); }
     G.persist(); return out;
   };
-  function restoreAt() { const back = G.resume || S().at.resume; S().at = back ? { ...back, replay: null } : { ...atFromDone(S().done, true) }; G.resume = null; S().draft = G.parked || null; G.parked = null; }
+  function restoreAt() { const back = G.resume || S().at.resume; S().at = back ? { ...back, replay: null } : { ...atFromDone(S().done, true) }; G.resume = null; S().draft = S().parked || null; S().parked = null; }
   G.leaveReplay = () => { if (S().at.replay) { restoreAt(); G.persist(); } return G.playStage(); }; // a pass already put her back; leaving afterwards must not move her again
   function afterPassPosition(id) {
     const next = firstUndone(); const ch = chapterOf(id);
@@ -184,22 +184,20 @@ export function mount(root, api) {
   };
   G.afterWin = () => {
     const id = G.cur?.pz?.id; if (!id || id === 'workshop') return;
-    const s = S(); G.sound.stopBed();
+    const replaying = !!G.cur?.replaying; G.sound.stopBed(); // read now: the board is gone once the talk is shown
+    if (replaying) return G.openMap({ from: 'replay' }); // an improved bridge goes back to the scroll; its arrival lines were heard the first time
     const beats = G.afterBeats(id).map((b) => ({ ...b, scene: 'after' }));
-    const go = () => { if (G.cur?.replaying) return G.openMap({ from: 'replay' }); G.playStage(); };
-    if (at().stage === 'build' || at().replay) { /* a replayed or improved bridge */ }
-    if (!beats.length) return go();
-    G.show(() => mountTalk(G, { beats, ctx: { scene: 'after', id, stage: 'after', chapter: chapterOf(id) }, done: go, onIndex: () => {} }));
-    void s;
+    if (!beats.length) return G.playStage();
+    G.show(() => mountTalk(G, { beats, ctx: { scene: 'after', id, stage: 'after', chapter: chapterOf(id) }, done: () => G.playStage(), onIndex: () => {} }));
   };
-  G.improve = (id) => { G.resume = { ...at() }; delete G.resume.resume; G.parked = S().draft && S().draft.puzzle !== id ? S().draft : null; setAt({ stage: 'build', replay: id, puzzle: id, chapter: chapterOf(id), resume: { ...G.resume } }); S().draft = { puzzle: id, members: S().bridges[id] || [] }; G.persist(); return G.openBoard(id); };
+  G.improve = (id) => { G.resume = { ...at() }; delete G.resume.resume; S().parked = S().draft && S().draft.puzzle !== id ? S().draft : null; setAt({ stage: 'build', replay: id, puzzle: id, chapter: chapterOf(id), resume: { ...G.resume } }); S().draft = { puzzle: id, members: S().bridges[id] || [] }; G.persist(); return G.openBoard(id); };
   G.nextChapter = () => {
-    const n = at().chapter; const next = firstUndone();
+    const next = firstUndone();
     G.sitting.chapters++;
     if (!next) { setAt({ stage: 'ending', chapter: 6, puzzle: null, talk: 0 }); return G.playStage(); }
     setAt({ stage: 'open', chapter: chapterOf(next), puzzle: next, replay: null, talk: 0 });
     if (G.sitting.chapters >= 3 && !G.sitting.paused) { G.sitting.paused = true; return G.openPause(); }
-    return G.playStage(); void n;
+    return G.playStage();
   };
 
   // ---- the title and its choices ----
