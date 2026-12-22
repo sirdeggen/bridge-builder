@@ -28,8 +28,11 @@ const archPegs = (foot) => [['L', 0, 0, 'pin', 1], ['R', 6, 0, 'pin', 1], ['F1',
 const cableY = (x) => +(1.6 + 1.4 * ((x - 4) / 3) ** 2).toFixed(2);
 const vinePegs = () => { const rows = [['L', 0, 0, 'pin', 1], ['R', 8, 0, 'pin', 1], ['P1', 1, 3, 'pin'], ['P2', 7, 3, 'pin'], ['D1', 1, 0, 'pin', 1], ['D7', 7, 0, 'pin', 1]];
   for (let i = 2; i <= 6; i++) { rows.push([`D${i}`, i, 0, null, 1]); rows.push([`C${i}`, i, cableY(i)]); } return rows; };
-const supperPegs = () => { const rows = [['L', 0, 0, 'pin', 1], ['R', 8, 0, 'pin', 1], ['m', 4, -2.2, 'pin'], ['lL', 0, -1.8, 'pin'], ['lR', 8, -1.8, 'pin'], ['aL', 0, 3.5, 'pin'], ['aR', 8, 3.5, 'pin']];
-  for (let i = 1; i <= 7; i++) rows.push([`D${i}`, i, 0, null, 1]); return rows; };
+const halfA = (e, p1, p2, p3, t1, t2, t3, mid) => [b(p1, t1), b(p2, t1), b(p2, t3), b(p3, t3), b(e, t1), b(mid, t3), b(t1, t2), b(t2, t3)]; // an A-frame truss from a bank to the pier joint
+const halfK = (e, p1, p2, p3, t1, t2, t3, mid) => [b(p1, t1), b(p2, t3), b(p3, t1), b(e, t1), b(mid, t3), b(t1, t2), b(t2, t3)]; // a lighter Warren-like truss
+const supperPegs = () => { const rows = [['L', 0, 0, 'pin', 1], ['R', 8, 0, 'pin', 1], ['m', 4, -1.2, 'pin']];
+  for (let i = 1; i <= 7; i++) rows.push([`D${i}`, i, 0, null, 1]);
+  for (const i of [1, 2, 3, 5, 6, 7]) rows.push([`T${i}`, i, 1]); return rows; };
 
 // terrain: banks = x where land ends on each side; water = surface y (null = dry gully); floor = lowest y that is drawn.
 export const PUZZLES = [
@@ -86,13 +89,18 @@ export const PUZZLES = [
     start: 'L', end: 'R', pile: { plank: 5, beam: 0, rope: 5, rib: 0 },
     solutions: [[...road(deckIds(5)), r('D2', 'T1'), r('D2', 'T3'), r('D3', 'T2'), r('D3', 'T4')], [...road(deckIds(5)), r('D1', 'T2'), r('D2', 'T1'), r('D2', 'T3'), r('D3', 'T2'), r('D3', 'T4')]],
     traps: [{ name: 'every rope leaning the same way', members: [...road(deckIds(5)), r('D1', 'T2'), r('D2', 'T3'), r('D3', 'T4')] }] },
-  { id: 'meet-in-the-middle', chapter: 4, difficulty: 7, train: 'wagon', banks: [0, 6], water: null, floor: -3.5,
+  { id: 'meet-in-the-middle', chapter: 4, difficulty: 6, train: 'wagon', banks: [0, 6], water: null, floor: -3.5,
     pegs: pg([['L', 0, 0, 'pin', 1], ['R', 6, 0, 'pin', 1], ['lL', 0, -1.5, 'pin'], ['lR', 6, -1.5, 'pin'], ['aL', 0, 2.5, 'pin'], ['aR', 6, 2.5, 'pin'],
       ['D1', 1, 0, null, 1], ['D2', 2, 0, null, 1], ['M', 3, 0, null, 1], ['E2', 4, 0, null, 1], ['E1', 5, 0, null, 1]]),
     start: 'L', end: 'R', pile: { plank: 6, beam: 3, rope: 3, rib: 0 },
     solutions: [[...road(['L', 'D1', 'D2', 'M', 'E2', 'E1', 'R']), b('lL', 'D1'), b('lL', 'D2'), b('lR', 'E1'), r('aL', 'D2'), r('aR', 'E2'), r('aL', 'M')],
       [...road(['L', 'D1', 'D2', 'M', 'E2', 'E1', 'R']), b('lL', 'D1'), b('lR', 'E1'), b('lR', 'E2'), r('aL', 'D2'), r('aR', 'E2'), r('aR', 'M')]],
-    traps: [{ name: 'four struts', members: [...road(['L', 'D1', 'D2', 'M', 'E2', 'E1', 'R']), b('lL', 'D1'), b('lL', 'D2'), b('lR', 'E1'), b('lR', 'E2')] }] },
+    traps: [{ name: 'three struts and no ropes', members: [...road(['L', 'D1', 'D2', 'M', 'E2', 'E1', 'R']), b('lL', 'D1'), b('lL', 'D2'), b('lR', 'E1')] }] },
+  { id: 'the-vine-road', chapter: 4, difficulty: 7, train: 'light', sagLimit: 0.5, reach: { rope: 3.4 }, banks: [0, 8], water: null, floor: -3.5,
+    pegs: pg(vinePegs()),
+    start: 'L', end: 'R', pile: { plank: 8, beam: 0, rope: 11, rib: 0 },
+    solutions: [[...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), r('P1', 'C2'), r('C2', 'C3'), r('C3', 'C4'), r('C4', 'C5'), r('C5', 'C6'), r('C6', 'P2'), r('C2', 'D2'), r('C3', 'D3'), r('C4', 'D4'), r('C5', 'D5'), r('C6', 'D6')]],
+    traps: [{ name: 'hangers under every second cable peg', members: [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), r('P1', 'C2'), r('C2', 'C3'), r('C3', 'C4'), r('C4', 'C5'), r('C5', 'C6'), r('C6', 'P2'), r('C2', 'D2'), r('C4', 'D4'), r('C6', 'D6')] }] },
   { id: 'the-rainbow', chapter: 5, difficulty: 7, train: 'cart', sagLimit: 0.2, banks: [0, 6], water: -2.7, floor: -3.4,
     pegs: pg(archPegs('pin')),
     start: 'L', end: 'R', pile: { plank: 4, beam: 3, rope: 0, rib: 4 },
@@ -105,17 +113,13 @@ export const PUZZLES = [
     start: 'L', end: 'R', pile: { plank: 4, beam: 3, rope: 2, rib: 4 },
     solutions: [[...road(['L', 'D1', 'D2', 'D3', 'R']), rb('F1', 'A1'), rb('A1', 'A2'), rb('A2', 'A3'), rb('A3', 'F2'), b('A1', 'D1'), b('A2', 'D2'), b('A3', 'D3'), r('F1', 'T'), r('T', 'F2')]],
     traps: [{ name: 'the bow with no tie', members: [...road(['L', 'D1', 'D2', 'D3', 'R']), rb('F1', 'A1'), rb('A1', 'A2'), rb('A2', 'A3'), rb('A3', 'F2'), b('A1', 'D1'), b('A2', 'D2'), b('A3', 'D3')] }] },
-  { id: 'the-vine-road', chapter: 6, difficulty: 8, train: 'light', sagLimit: 0.5, reach: { rope: 3.4 }, banks: [0, 8], water: null, floor: -3.5,
-    pegs: pg(vinePegs()),
-    start: 'L', end: 'R', pile: { plank: 8, beam: 0, rope: 11, rib: 0 },
-    solutions: [[...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), r('P1', 'C2'), r('C2', 'C3'), r('C3', 'C4'), r('C4', 'C5'), r('C5', 'C6'), r('C6', 'P2'), r('C2', 'D2'), r('C3', 'D3'), r('C4', 'D4'), r('C5', 'D5'), r('C6', 'D6')]],
-    traps: [{ name: 'hangers under every second cable peg', members: [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), r('P1', 'C2'), r('C2', 'C3'), r('C3', 'C4'), r('C4', 'C5'), r('C5', 'C6'), r('C6', 'P2'), r('C2', 'D2'), r('C4', 'D4'), r('C6', 'D6')] }] },
-  { id: 'the-lantern-supper', chapter: 6, difficulty: 10, train: 'lanterns', sagLimit: 0.2, banks: [0, 8], water: -2.9, floor: -3.6,
+  { id: 'the-lantern-supper', chapter: 6, difficulty: 10, train: 'lanterns', sagLimit: 0.2, banks: [0, 8], water: -2.4, floor: -3.4,
     pegs: pg(supperPegs()),
-    start: 'L', end: 'R', pile: { plank: 8, beam: 5, rope: 4, rib: 0 },
-    solutions: [[...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D3'), b('m', 'D4'), b('m', 'D5'), r('aL', 'D1'), r('aL', 'D2'), r('aR', 'D6'), r('aR', 'D7')],
-      [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D3'), b('m', 'D4'), b('m', 'D5'), b('lL', 'D1'), r('aL', 'D2'), r('aR', 'D6'), r('aR', 'D7')],
-      [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D3'), b('m', 'D4'), b('m', 'D5'), b('lL', 'D1'), b('lR', 'D7'), r('aL', 'D2'), r('aR', 'D6')]],
-    traps: [{ name: 'a rope to every peg from the nearest cliff', members: [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), r('aL', 'D1'), r('aL', 'D2'), r('aL', 'D3'), r('aR', 'D5'), r('aR', 'D6'), r('aR', 'D7')] },
-      { name: 'a pier, and ropes on one side only', members: [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D3'), b('m', 'D4'), b('m', 'D5'), r('aL', 'D1'), r('aL', 'D2')] }] },
+    start: 'L', end: 'R', pile: { plank: 8, beam: 18, rope: 0, rib: 0 },
+    solutions: [
+      [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D4'), ...halfA('L', 'D1', 'D2', 'D3', 'T1', 'T2', 'T3', 'D4'), ...halfA('R', 'D7', 'D6', 'D5', 'T7', 'T6', 'T5', 'D4')],
+      [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D4'), ...halfK('L', 'D1', 'D2', 'D3', 'T1', 'T2', 'T3', 'D4'), ...halfK('R', 'D7', 'D6', 'D5', 'T7', 'T6', 'T5', 'D4')],
+      [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D4'), ...halfA('L', 'D1', 'D2', 'D3', 'T1', 'T2', 'T3', 'D4'), ...halfK('R', 'D7', 'D6', 'D5', 'T7', 'T6', 'T5', 'D4')]],
+    traps: [{ name: 'a pier and nothing else', members: [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), b('m', 'D4')] },
+      { name: 'two half trusses and no pier', members: [...road(['L', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'R']), ...halfA('L', 'D1', 'D2', 'D3', 'T1', 'T2', 'T3', 'D4'), ...halfA('R', 'D7', 'D6', 'D5', 'T7', 'T6', 'T5', 'D4')] }] },
 ];

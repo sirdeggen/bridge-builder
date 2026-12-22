@@ -20,9 +20,25 @@ for (const raw of PUZZLES) {
     const lim = pz.sagLimit || 0.12; const band = res.sag <= 0.9 * lim && res.worstUse <= 0.9;
     say(res.ok && inPile(pz, ms) && legalAll && dup && band, `${tag} solution ${i + 1}: ${res.ok ? 'passes' : 'FAILS ' + res.reason} sag ${res.sag?.toFixed(3)}/${(pz.sagLimit || 0.12)} use ${res.worstUse?.toFixed(2)} pile ${inPile(pz, ms)} legal ${legalAll}${band ? '' : ' (OUTSIDE BAND)'}`);
   });
-  (pz.traps || []).forEach((t) => { const res = cross(pz, t.members, {}, 0.25); const lim2 = pz.sagLimit || 0.12; const tband = !res.ok && (res.sag >= 1.25 * lim2 || res.worstUse >= 1.25 || res.reason === 'gap'); say(tband, `${tag} trap "${t.name}": ${res.ok ? 'PASSES' : res.reason} sag ${res.sag?.toFixed(2)} use ${res.worstUse?.toFixed(2)}`); });
+  (pz.traps || []).forEach((t) => { if (!raw.mend && !inPile(pz, t.members)) say(false, `${tag} trap "${t.name}" is outside the pile`); const res = cross(pz, t.members, {}, 0.25); const lim2 = pz.sagLimit || 0.12; const tband = !res.ok && (res.sag >= 1.25 * lim2 || res.worstUse >= 1.25 || res.reason === 'gap'); say(tband, `${tag} trap "${t.name}": ${res.ok ? 'PASSES' : res.reason} sag ${res.sag?.toFixed(2)} use ${res.worstUse?.toFixed(2)}`); });
   if (pz.solutions.length < 2 && !raw.mend && raw.difficulty > 1) console.log(`     note: only ${pz.solutions.length} stored solution`);
 }
+
+// For difficulty 7 and up: no choice of exactly one piece from every free road peg to a rock (or anchor), inside the pile, may pass.
+// That is the pattern of the first puzzles; the late puzzles must need more than that.
+function assignmentCheck(raw) {
+  const pz = hydrate(raw); const peg = new Map(pz.pegs.map((q) => [q.id, q])); const road = pz.solutions[0].filter((m) => m.kind === 'plank');
+  const taken = new Set([...road, ...(pz.fixed || [])].map(pairOf)); const free = pz.pegs.filter((q) => q.deck && !q.fix);
+  const options = free.map((q) => candidates(pz).filter((m) => m.kind !== 'plank' && !taken.has(pairOf(m)) && (m.a === q.id || m.b === q.id) && (peg.get(m.a).fix || peg.get(m.b).fix) && !(peg.get(m.a).fix && peg.get(m.b).fix)));
+  const total = options.reduce((n, o) => n * Math.max(o.length, 0), 1);
+  if (options.some((o) => !o.length)) return { tested: 0, passing: 0, note: 'a free road peg has no rock to lean on' };
+  if (total > 3e6) return { tested: 0, passing: 0, note: `too many (${total})` };
+  let passing = 0, tested = 0; const idx = options.map(() => 0);
+  for (let n = 0; n < total; n++) { let k = n; const ms = [...road]; for (let i = 0; i < options.length; i++) { ms.push(options[i][k % options[i].length]); k = Math.floor(k / options[i].length); }
+    const uniq = [...new Map(ms.map((m) => [pairOf(m) + m.kind, m])).values()]; if (!inPile(pz, uniq)) continue; tested++; if (cross(pz, uniq, {}, 0.5).ok) passing++; }
+  return { tested, passing };
+}
+for (const raw of PUZZLES) { if (raw.difficulty < 7 || raw.mend) continue; const r = assignmentCheck(raw); say(r.passing === 0, `${raw.id.padEnd(24)} one-piece-per-peg-to-a-rock: ${r.passing} of ${r.tested} pass${r.note ? ' (' + r.note + ')' : ''}`); }
 // the storm: damaged bridge must fail, and enumerate other repairs
 {
   const base = hydrate(PUZZLES.find((q) => q.id === 'a-truss-for-the-cart'));
@@ -49,9 +65,6 @@ if (doCount) {
     console.log(`count ${id}: beams ${bs.length} choose ${kb}, ropes ${rs.length} choose ${kr}: tested ${n}, passing ${ok}`); };
   const near = (m, ids) => ids.some((v) => m.a === v || m.b === v);
   countSplit('meet-in-the-middle', (m) => near(m, ['lL', 'lR']) , (m) => near(m, ['aL', 'aR']), 3, 3);
-  const pier = (m) => near(m, ['m']);
-  countSplit('the-lantern-supper', pier, (m) => near(m, ['aL', 'aR']), 3, 4);
-  countSplit('the-lantern-supper', (m) => near(m, ['m', 'lL', 'lR']), (m) => near(m, ['aL', 'aR']), 4, 3);
 }
 console.log(bad ? `${bad} PROBLEM(S)` : 'all puzzles verified');
 process.exit(bad ? 1 : 0);

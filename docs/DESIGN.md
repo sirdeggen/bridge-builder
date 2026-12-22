@@ -70,13 +70,13 @@ People come from `src/cast.js` only. Invented names are for places and animals o
 | Mia | child of Asa | `mia` |
 | Luke | child of Asa; one half of the quarrel | `luke` |
 | Mommy | rice-cake maker in Asa | `mommy` |
-| Olivia | child of Yu; the other half of the quarrel | `olivia` |
-| Bella | child of Yu, potter's daughter | `bella` |
+| Olivia | child of Yu; the other half of the quarrel. The flood caught her visiting her aunt at the Orchard, and she has not been able to get home since | `olivia` |
+| Bella | child of Reed Hamlet, the potter's daughter | `bella` |
 | Hugh | child of Reed Hamlet | `hugh` |
 | Tristan | the miller's child | `tristan` |
-| Daddy | the carter with the ox cart; travels between all the places | `daddy` |
+| Daddy | the carter with the ox cart; lives at the Mill and travels between all the places | `daddy` |
 
-Places (invented, so allowed): **Asa** (the morning village, east bank, high up), **Reed Hamlet**, **the Mill**, **the Orchard**, **the Cliffs**, **Moon Crossing**, **the Vine Gorge**, **the Great River**, **Yu** (the evening village, west bank).
+Places (invented, so allowed): **Asa** (the morning village, east bank, high up), **Reed Hamlet**, **the Mill**, **the Orchard**, **the Cliffs** (with the Vine Gorge at their end), **Moon Crossing**, **the Great River**, **Yu** (the evening village, west bank).
 
 ### 2.2 The quarrel, and how the virtue shows in play
 
@@ -90,7 +90,7 @@ Each autumn Luke and Olivia hung one paper lantern on the old bridge together, a
 
 **Reconciliation** is three safe, real choices (2.4), all mendable:
 1. Whom to wave on first (courtesy; no wrong answer).
-2. What Luke's note to Olivia says (carry it as it is, ask for a kind line, or say hello instead). A note carried as it is makes Olivia's lantern burn low until Audrey helps write a better one. Mending is itself the good act.
+2. What Luke's note to Olivia says (carry it as it is, ask for a kind line, or say hello instead). A note carried as it is makes Olivia's lantern (the one hung at the P11 bridge) burn low until Audrey helps write a better one in chapter 5. Mending is itself the good act.
 3. Whose lantern goes first at the supper (Luke's, Olivia's, or both carried together).
 
 ### 2.3 Chapters at a glance
@@ -100,9 +100,11 @@ Each autumn Luke and Olivia hung one paper lantern on the old bridge together, a
 | 1 | The Brook | Asa to Reed Hamlet | span and support (a plank bends; a post holds) | P1 first-plank, P2 stones-in-the-stream, P3 two-legs |
 | 2 | The Mill Stream | Reed Hamlet to the Mill | compression (short posts stay strong, long ones bow) | P4 short-and-sturdy, P5 the-long-lean |
 | 3 | The Gully | the Mill to the Orchard | triangles and the truss; mending | P6 the-square-that-leans, P7 a-truss-for-the-cart, P8 the-storm |
-| 4 | The Cliffs | the Orchard to the high road | tension (a rope pulls, never pushes); cantilever | P9 the-hanging-road, P10 ropes-cannot-push, P11 meet-in-the-middle |
-| 5 | Moon Crossing | the high road, at dusk | the arch, its sideways thrust, the tie | P12 the-rainbow, P13 soft-ground |
-| 6 | The Great River | the Vine Gorge, then Yu | suspension; everything together | P14 the-vine-road, P15 the-lantern-supper |
+| 4 | The Cliffs | the Orchard to the high road | tension (a rope pulls, never pushes); cantilever; suspension | P9 the-hanging-road, P10 ropes-cannot-push, P11 meet-in-the-middle, P12 the-vine-road |
+| 5 | Moon Crossing | the high road, at dusk | the arch, its sideways thrust, the tie | P13 the-rainbow, P14 soft-ground |
+| 6 | The Great River | the river, then Yu | a pier halves the span; everything together | P15 the-lantern-supper |
+
+Chapter 6 is one big puzzle on purpose: it is the supper, and it is the longest build in the game. The story around it (the opener, the choice, the ending) is what fills the chapter.
 
 Each chapter ends at a quiet resting scene (2.7). The story never starts the next chapter by itself.
 
@@ -110,7 +112,7 @@ Each chapter ends at a quiet resting scene (2.7). The story never starts the nex
 
 **C1, Chapter 2 (before P4): "Whom do you wave on first?"** Two friends wait at the stream: Daddy with the ox cart, and Bella with a bamboo flute. Two large portrait buttons. Whoever she picks crosses first after the bridge passes its test; the other says "I can wait." After both are over, the first says "Thank you for waiting." The bridge test itself is always the heavy ox cart. Nothing is gained or lost either way.
 
-**C2, Chapter 4 (before P11): Luke's note.** Luke gives her a folded paper note for Olivia ("I hung the lantern first. Luke."). Three picture buttons of equal size:
+**C2, Chapter 4 (before P11; the answer comes after P11): Luke's note.** Luke gives her a folded paper note for Olivia ("I hung the lantern first. Luke."). Three picture buttons of equal size:
 - **Carry it as it is** (a folded note). Olivia reads it and says "Hm." Her lantern on the scroll burns low (pale, small flame). Chapter 5 offers the mending scene.
 - **Ask for a kind line** (a brush and a heart). Luke adds "I miss the supper." Olivia says "He misses it too!" Her lantern burns bright.
 - **Say hello instead** (a waving hand). She carries "Luke says hello." Olivia says "Hello back!" Her lantern burns bright.
@@ -170,7 +172,7 @@ Format: `[speaker] line`. `[N]` is the narrator caption (Sagi's storyteller voic
 **Chapter 3, The Gully**
 
 - `c3.open` [N] Past the mill, a deep gully. No stones to stand on.
-- P6 `the-square-that-leans`: [bella] The neighbours built this frame. It leans. Ask: [narrator] Make the frame stop leaning. Look: [narrator] What shape cannot lean? Sway: [narrator] A square can lean. A triangle cannot. Win: [N] The triangle held. The frame stands still. Word: [narrator] A triangle's three sides cannot change shape. (seal **triangle**) Arrive: [olivia] A teapot! Yu will love this.
+- P6 `the-square-that-leans`: [bella] The neighbours built this frame. It leans. Ask: [narrator] Make the frame stop leaning. Look: [narrator] What shape cannot lean? Sway: [narrator] A square can lean. A triangle cannot. Win: [N] The triangle held. The frame stands still. Word: [narrator] A triangle cannot change its shape. (seal **triangle**) Arrive: [olivia] A teapot! Yu will love this.
 - P7 `a-truss-for-the-cart`: [daddy] Apples for both villages, if the cart can cross. Ask: [narrator] Build a road of triangles for the cart. Look: [narrator] Find the squares. Cut each with a beam. Sway: [narrator] It dips. Which square is still a square? Win: [narrator] A bridge of triangles is called a truss. (seal **truss**) Arrive: [daddy] Not a creak. Well done.
 - `c3.storm.1` [N] That night, rain came down hard on the gully. `c3.storm.2` [N] In the morning, the road was hurt. `c3.storm.3` [narrator] Bridges get hurt. Good makers mend them. `c3.storm.4` [audrey] I will mend it.
 - P8 `the-storm`: [daddy] The apples will spoil. Can you help? Ask: [narrator] Mend your bridge. {n} pieces are missing. Look: [narrator] Find the gaps in the road. Sway: [narrator] A truss needs every triangle. Win: [N] The road is open again. Arrive: [daddy] You came back. Thank you.
@@ -181,26 +183,49 @@ Format: `[speaker] line`. `[N]` is the narrator caption (Sagi's storyteller voic
 - `c4.open` [N] Beyond the orchard the cliffs begin, and the maple leaves turn red.
 - P9 `the-hanging-road`: [mommy] I must get this cart over the cliffs. Ask: [narrator] Hang the road from the cliff with ropes. First rope placed: [narrator] A rope can pull, but it can never push. Look: [narrator] Each joint needs one rope. Squeeze/pull: [narrator] Ropes from far away pull sideways. Try the closer cliff. Win: [N] The ropes pulled, and the road hung steady. Word: [narrator] Tension means being pulled. (seal **tension**) Arrive: [olivia] Ropes! How clever.
 - P10 `ropes-cannot-push`: [tristan] My cart wobbles on this frame. Ask: [narrator] Add ropes to the squares. Ropes only pull. Look: [narrator] Where would a rope pull the frame straight? Slack: [narrator] That rope hangs loose. Ropes only pull. Sway: [narrator] The load pushes both ways. Cross two ropes. Win: [N] Crossed ropes hold in both directions. Arrive: [tristan] Steady as a rock!
-- C2 prompt: [luke] Take this to Olivia. It says I hung the lantern first. Buttons as in 2.4. Results: Carry: [olivia] Hm. Kind line: [luke] I miss the supper. [olivia] He misses it too! Hello: [olivia] Hello back!
-- P11 `meet-in-the-middle`: [daddy] Bamboo for the lantern frames. Ask: [narrator] Reach out from both cliffs, and meet in the middle. Look: [narrator] The middle joint needs a rope from above. Squeeze: [narrator] Long beams bow. Use short beams at the ends. Win: [N] Both cliffs reached. The middle held. Word: [narrator] A cantilever is a beam held at one end. (seal **cantilever**)
-- `c4.rest` [narrator] Two arms reached out and met. Bridges can do that.
+- C2 prompt: [luke] Take this to Olivia. It says I hung the lantern first. Buttons as in 2.4. The answer comes when the note arrives (after P11, below).
+- P11 `meet-in-the-middle`: [daddy] Bamboo for the lantern frames. Ask: [narrator] Reach out from both cliffs, and meet in the middle. Look: [narrator] The middle joint needs a rope from above. Squeeze: [narrator] Long beams bow. Use short beams at the ends. Win: [N] Both cliffs reached. The middle held. Word: [narrator] A cantilever is a beam held at one end. (seal **cantilever**) Arrive (the note reaches Olivia, who is at the Orchard side, and the lantern hung at this bridge is hers): Carry: [olivia] Hm. (the lantern is lit low) Kind line: [luke] I miss the supper. [olivia] He misses it too! (bright) Hello: [olivia] Hello back! (bright)
+- `c4.vine` [N] At the end of the cliffs, vines hung over a gorge.
+- P12 `the-vine-road`: [mia] I will cross slowly. Vine bridges sway. Ask: [narrator] Hang a road from the vine with hangers. Look: [narrator] The vine goes tower to tower. Hangers go down. Sag (a joint with no hanger): [narrator] A joint has no hanger. Add one. Win: [N] It sways, but it holds. Cross slowly. Word: [narrator] A suspension bridge hangs from a cable. (seal **suspension**) Arrive: [bella] A hanging road!
+- `c4.rest` [narrator] Beams push and ropes pull. A bridge can use both.
 
 **Chapter 5, Moon Crossing**
 
 - `c5.open` [N] At dusk the road came to a gorge. The moon rose over it.
-- P12 `the-rainbow`: [mia] The moon is rising. It is so pretty. Ask: [narrator] Bend a bow from rock to rock, then stand posts on it. First rib: [narrator] This bamboo bow bends and springs back. Look: [narrator] Start at the foot of the cliff. Sag: [narrator] The posts must stand on the bow. Win: [N] The bow held the road like a rainbow. Word: [narrator] An arch is a curve that holds by pushing. (seal **arch**)
-- P13 `soft-ground`: [hugh] The bank here is soft mud. Ask: [narrator] Build the bow. The mud is soft. Look: [narrator] Look at the feet of the bow. Slide (feet moved apart): [narrator] The feet slid apart. What could hold them together? Rung 2 text: [narrator] A rope can tie the two feet together. Win: [N] The rope held the feet. The bow stood. Word: [narrator] Thrust is the sideways push of an arch. (seal **thrust**) Arrive: [olivia] Moon dumplings!
+- P13 `the-rainbow`: [mia] The moon is rising. It is so pretty. Ask: [narrator] Bend a bow from rock to rock, then stand posts on it. First rib: [narrator] This bamboo bow bends and springs back. Look: [narrator] Start at the foot of the cliff. Sag: [narrator] The posts must stand on the bow. Win: [N] The bow held the road like a rainbow. Word: [narrator] An arch is a curve that holds by pushing. (seal **arch**)
+- P14 `soft-ground`: [hugh] The bank here is soft mud. Ask: [narrator] Build the bow. The mud is soft. Look: [narrator] Look at the feet of the bow. Slide (feet moved apart): [narrator] The feet slid apart. What could hold them together? Rung 2 text: [narrator] A rope can tie the two feet together. Win: [N] The rope held the feet. The bow stood. Word: [narrator] Thrust is the sideways push of an arch. (seal **thrust**) Arrive: [olivia] Moon dumplings!
 - **The note scene** (only if she carried the note as it is): [N] Olivia's lantern was burning low. [narrator] A note can be mended. Three word cards on a slip of paper (she taps one or more): "Sorry." / "I miss the supper." / "Shall we hang it together?" Whatever she picks is written on a fresh note. [N] Audrey carried the new note over the bow. [olivia] Tell Luke I miss it too. [N] Olivia's lantern burned bright. If she chose another path at C2: [N] Olivia sent a lantern back across the bow. [N] It burned bright.
 - `c5.rest` [narrator] You mended more than a bridge.
 
 **Chapter 6, The Great River**
 
-- `c6.open` [N] Upstream, the river squeezes into a gorge. Vines hang from the trees.
-- P14 `the-vine-road`: [mia] I will cross slowly. Vine bridges sway. Ask: [narrator] Hang a road from the vine with hangers. Look: [narrator] The vine goes tower to tower. Hangers go down. Sag (a joint with no hanger): [narrator] A joint has no hanger. Add one. Win: [N] It sways, but it holds. Cross slowly. Word: [narrator] A suspension bridge hangs from a cable. (seal **suspension**) Arrive: [bella] A hanging road!
+- `c6.open` [N] At last, the great river. Yu shines on the far bank.
 - `c6.supper.1` [N] Now the great river, and the lantern supper. `c6.supper.2` [narrator] The old pier rock is still standing.
-- P15 `the-lantern-supper`: Ask: [narrator] Build one last bridge. Everyone crosses together. Look: [narrator] Use the rock in the river. Squeeze: [narrator] Long beams bow. Short ones stay strong. Sag: [narrator] One joint is hanging. Hold it up. Win: [N] All the lanterns crossed together. Word: [narrator] A pier is a rock or post that holds a bridge up.
+- P15 `the-lantern-supper`: Intro: [olivia] Home! I can see Yu. [luke] Everyone is coming. Ask: [narrator] Build one last bridge. Everyone crosses together. Look: [narrator] The pier rock can hold the middle. Sway: [narrator] The whole frame leans. Where is a square? Squeeze: [narrator] Long beams bow. Keep the beam from the rock short. Sag: [narrator] One half is still a square. Make triangles. Win: [N] All the lanterns crossed together. Word: [narrator] A pier is a rock or post that holds a bridge up. (seal **pier**)
 - C3 prompt: [narrator] Whose lantern goes first? [narrator] There is no wrong lantern. Results: Luke's: [luke] Olivia, come and hang it with me. [olivia] Together, then. Olivia's: [olivia] Luke, hold the ladder? [luke] Gladly. Both: [N] They carried it side by side. 
 - `c6.end.1` [N] The two villages ate under the lanterns, on the new bridge. `c6.end.2` [N] Nobody remembered who hung the lantern first. `c6.end.3` [N] Everybody remembered the supper.
+
+### 2.5b Who crosses, with what, and who receives it
+
+| Puzzle | Who crosses | Vehicle (train) | Carries | From to | Receives |
+|---|---|---|---|---|---|
+| P1 | Mia of Asa | on foot (`light`) | a bowl of warm rice | Asa to Reed Hamlet | Hugh |
+| P2 | Luke of Asa | on foot (`light`) | a kite | Asa to Reed Hamlet | Hugh |
+| P3 | Mommy of Asa | on foot with a basket (`basket`) | rice cakes | Asa to Reed Hamlet | Bella |
+| P4 | Daddy and the ox (or Bella, first, by choice) | ox cart (`ox`) | sacks of rice | Reed Hamlet to the Mill | Tristan |
+| P5 | Tristan of the Mill | a flour cart (`ox`) | flour | the Mill to Reed Hamlet | Bella |
+| P6 | Bella of Reed Hamlet | on foot (`light`) | a clay teapot | Reed Hamlet to the Orchard | Olivia |
+| P7 | Daddy | cart (`cart`) | apples | the Orchard onward | Daddy himself, at the far end |
+| P8 | Daddy | cart (`cart`) | the same apples | the Orchard onward | Daddy |
+| P9 | Mommy | cart (`cart`) | paper lanterns | the high road | Olivia |
+| P10 | Tristan | cart (`cart`) | a wheel of cheese | the high road | Tristan's aunt (unseen) |
+| P11 | Daddy | wagon (`wagon`) | bamboo for lantern frames; Luke's note | the high road to the Orchard side | Olivia (the note) |
+| P12 | Mia | on foot (`light`) | a cup of tea | the Vine Gorge | Bella |
+| P13 | Mia and Bella | a handcart (`cart`) | moon dumplings | Moon Crossing | the lantern keepers |
+| P14 | Hugh | a handcart (`cart`) | moon dumplings (a second basket) | Moon Crossing | Olivia |
+| P15 | everyone | five lantern bearers (`lanterns`) | the lanterns of both villages | Asa to Yu | all |
+
+Where people are met: Asa (Mia, Luke, Mommy), Reed Hamlet (Hugh, Bella), the Mill (Tristan, Daddy), the Orchard (Olivia, visiting her aunt), then everyone travels with the road. Each solved puzzle hangs one lantern; the one hung at the P11 bridge is Olivia's, and its brightness follows the note choice. The note reaches Olivia right after P11.
 
 ### 2.6 Word seals ("Words I know")
 
@@ -210,13 +235,13 @@ Every hard word is introduced the first time she can already feel it, then expla
 |---|---|---|
 | span | A span is how far a bridge reaches. | end of C1 |
 | compression | Compression is a piece being squeezed. | end of C2 |
-| triangle | A triangle's three sides cannot change shape. | P6 |
+| triangle | A triangle cannot change its shape. | P6 |
 | truss | A truss is a bridge made of triangles. | P7 |
 | tension | Tension is a piece being pulled. | P9 |
 | cantilever | A cantilever is a beam held at one end. | P11 |
-| arch | An arch is a curve that holds by pushing. | P12 |
-| thrust | Thrust is the sideways push of an arch. | P13 |
-| suspension | A suspension bridge hangs from a cable. | P14 |
+| arch | An arch is a curve that holds by pushing. | P13 |
+| thrust | Thrust is the sideways push of an arch. | P14 |
+| suspension | A suspension bridge hangs from a cable. | P12 |
 | pier | A pier is a rock or post that holds a bridge up. | P15 |
 | lacquer | Lacquer is a shiny paint that keeps wood safe. | first lacquering, P1 |
 | buckle | To buckle is to bow out under a squeeze. | P4 |
@@ -254,7 +279,7 @@ After the supper bridge passes, the whole procession crosses in the evening (the
 
 `worstUse` is the largest use of any piece at any step. **Sag** is the largest downward move of any road joint at any step. The bridge **passes** iff `worstUse ≤ 1` and `sag ≤ sagLimit`. Reasons when it does not, in priority order: `gap` (no road), `steep` (a plank steeper than the grade), `strain` (worstUse above 1), `sag`. The feedback layer refines these (3.4).
 
-**Constants (dumped from `truss.mjs`; the doc and the code cannot drift because this block is generated):**
+**Constants (dumped from `truss.mjs` when this file was written; `truss.mjs` is the authority, so if a constant changes, re-run `docs/proto/verify.mjs` and update this block and section 4):**
 
 ```js
 export const MATERIAL = {
@@ -330,11 +355,12 @@ All input is pointer events. Targets are at least 64 px (main actions 84). The h
 1. **Pick a material.** Tap a block in the rack, or just start dragging from a peg. The selected material is raised and lit; it stays selected. The first puzzle selects planks automatically. The rack block shows a stack of its remaining pieces (up to six drawn, then a count).
 2. **Drag from peg to peg.** Press a peg (it swells, a ring of light grows round it). A live piece of the selected material stretches from that peg to the finger. As the finger comes within the peg radius of a legal second peg, the piece **snaps** to it (it leaps the last few pixels with a soft ease) and that peg swells too. Releasing there nails it: two short mallet taps (sound 7.2), a tiny dust puff, the piece settles with a 120 ms ease.
 3. **Tap, tap.** Tap peg A: it stays pulsing (a quiet breathing ring, for up to 8 s or until the next action). Tap peg B: the piece appears between them exactly as if dragged. Tap A again, or tap a blank place, to cancel. This is the accessible path (no drag needed) and the one the grown-up beside her will use.
-4. **Illegal drops refuse politely.** The live piece grows pale and slides back to peg A with a soft wooden "tock" and no red. Sagi speaks one short line, only the first time per reason per puzzle: reach ("That reaches too far."), pegs ("Planks go on the road pegs."), grade ("That plank is too steep to walk."), pair ("A piece is already there."), pile ("No more of those. Lift one first."). Each line is also written in the speech slip.
-5. **Lift.** Tap a piece: it rises 6 px, and a lift seal (84 px, a hand lifting) appears above its middle. Tap the seal and the piece goes back to the rack. Or drag a piece off the board to the rack. Pieces that came with the puzzle (`fixed`) wobble once and show a small lacquer lock; they cannot be lifted.
-6. **Undo.** Large seal in the top bar, repeats while held. Multi-step, covers placements and lifts, survives nothing across a reload (the structure itself is saved, the undo stack is not).
-7. **Poke** (3.5) is a separate gesture on the road.
-8. **Pan** only exists in pan mode (3.8): drag on empty sky or water.
+4. **Dragging through a peg lays the chain.** If the straight line from peg A to peg B passes within 0.12 ken of other pegs, the game lays one piece between each pair of neighbouring pegs along the line (in P1, dragging from `L` to `R` over the stone `S` lays two planks; in P14 dragging from `F1` to `F2` over `T` lays two ropes). Every link must be legal and the pile must hold all of them, otherwise nothing is laid and the refusal below applies. One undo step covers the whole chain. The reference helper is `chain(puzzle, kind, a, b)` in `rules.js`.
+5. **Illegal drops refuse politely.** The live piece grows pale and slides back to peg A with a soft wooden "tock" and no red. Sagi speaks one short line, only the first time per reason per puzzle: reach ("That reaches too far."), pegs ("Planks go on the road pegs."), grade ("That plank is too steep to walk."), pair ("A piece is already there."), pile ("No more of those. Lift one first."). Each line is also written in the speech slip.
+6. **Lift.** Tap a piece: it rises 6 px, and a lift seal (84 px, a hand lifting) appears above its middle. Tap the seal and the piece goes back to the rack. Or drag a piece off the board to the rack. Pieces that came with the puzzle (`fixed`) wobble once and show a small lacquer lock; they cannot be lifted.
+7. **Undo.** Large seal in the top bar, repeats while held. Multi-step, covers placements and lifts, survives nothing across a reload (the structure itself is saved, the undo stack is not).
+8. **Poke** (3.5) is a separate gesture on the road.
+9. **Pan** only exists in pan mode (3.8): drag on empty sky or water.
 
 Priority when a finger lands: peg, then lift seal, then piece, then road (poke), then background (pan).
 
@@ -382,7 +408,7 @@ A cat-paw **Hint** seal (84 px, labelled) sits in the top bar. It never costs an
 2. **A partial step.** A pale ghost of the next piece appears (a drawn-in-ink outline) between its two pegs and stays until she acts. Sagi says the puzzle's rung-2 line when it has one, otherwise "Like this."
 3. **Show me.** The piece is nailed for her (sound and puff as usual) as if by Sagi's beak. It goes onto the undo stack, so she can undo it.
 
-"Next piece" is chosen from the first stored solution: the first of its pieces that is not already on the board, in the order given in section 4 (road first, then supports left to right). If she built another valid-looking structure that contains pieces the stored solution lacks, nothing she placed is touched; if the pile of the needed kind is empty, Sagi says "Lift one first" and the piece she should lift (one that is not in the stored solution, preferring the least stressed) lifts a little. After a successful pass the Hint seal is hidden.
+"Next piece" is chosen from the stored solution that **shares the most pieces with her board** (ties go to the lowest number), so a hint never fights a second valid approach she has begun: the first of that solution's pieces that is not already on the board, in the order given in section 4 (road first, then the rest as listed). If she built another valid-looking structure that contains pieces the stored solution lacks, nothing she placed is touched; if the pile of the needed kind is empty, Sagi says "Lift one first" and the piece she should lift (one that is not in the stored solution, preferring the least stressed) lifts a little. After a successful pass the Hint seal is hidden.
 
 ### 3.7 The helper, quiet time, stuck lines
 
@@ -428,28 +454,28 @@ The 8-ken puzzles never need pan mode on an iPad.
 
 All data below is generated from `docs/proto/puzzles.mjs` (the source of truth). Promote that file to `src/games/bridge-builder/puzzles.js` unchanged and add the story keys of section 2 to each entry (`who`, `carries`, `lines`). `docs/proto/verify.mjs` runs every stored solution and trap through the reference solver; run it in CI as a test (9.3).
 
-What the verifier asserts for **every** puzzle: each stored solution passes (sag at most 90% of the limit, every piece at most 90%), is inside the pile, every piece is legal (reach, road pegs, grade, no peg in the line, one piece per pair); each trap fails by at least 125% (or has no road); the storm repairs (4.3) pass on all three P7 solutions and the damaged bridge has no road.
+What the verifier asserts for **every** puzzle: each stored solution passes (sag at most 90% of the limit, every piece at most 90%), is inside the pile, every piece is legal (reach, road pegs, grade, no peg in the line, one piece per pair); each trap is inside the pile and fails by at least 125% (or has no road); for difficulty 7 and up, **no choice of exactly one piece from every free road peg to a rock or anchor passes within the pile** (the pattern of the first puzzles must not solve the late ones: this is asserted, and for P12 to P15 it holds because the free road pegs have no rock in reach, or the pile is too small); the storm repairs (4.3) pass on all three P7 solutions and the damaged bridge has no road.
 
 Alternative solutions (counts below are exactly what was printed by `verify.mjs --count` and the search scripts; "of N" is the number of combinations tested):
 
 | Puzzle | Alternatives found |
 |---|---|
-| P1 | 1 (two planks); the single long plank is not allowed because it would pass through the stone |
+| P1 | 1 (two planks; a drag from `L` to `R` lays both, 3.3) |
 | P2 | 4 of the 11 combinations of up to 2 supporting beams over the 4 candidates: each joint held from either stone |
 | P3 | 4 of 70 sets of 4 beams over 8 candidates |
 | P4 | 9 of 28 pairs of beams over 8 candidates (the tall stream-bed posts are among those that fail) |
 | P5 | 12 of 210 sets of 4 beams over 10 candidates |
-| P7 | with 19 candidate beams (none between two road pegs): 3 of the 7-beam sets and 69 of the 8-beam sets pass at evaluation step 0.5; the three stored ones were re-checked at step 0.25 |
+| P7 | with 19 candidate beams (none between two road pegs): 3 of the 7-beam sets and 69 of the 8-beam sets pass at evaluation step 0.5 (the three stored ones were re-checked at step 0.25) |
 | P8 | determined by P7 (4.3) |
 | P9 | 8 of 252 sets of 5 ropes over 10 candidates |
-| P10 | exactly 1 set of 4 ropes passes (D2-T1, D2-T3, D3-T2, D3-T4); the 5-rope sets add one more piece |
+| P10 | 18 legal rope candidates: 4 of 816 sets of 3 ropes, 96 of 3060 sets of 4 and 695 of 8568 sets of 5 pass at evaluation step 0.5. The 3-rope answers all use long crossing ropes from the two middle road pegs (re-checked at step 0.25: sag 0.098 to 0.116 of 0.12, so not stored) |
 | P11 | 4 of 480 (3 of 4 ledge struts, 3 of 10 anchor ropes) |
-| P12 | 3 of the 3-post sets pass |
-| P13 | 1: the three posts are forced, and the tie must run through the peg T, so it is two ropes |
-| P14 | 1 stored; the family is forced by the reach limit (see its note) |
-| P15 | in the family "three pier legs plus four anchor ropes": 4 of 4950 pass, one with margin; two mixed solutions with ledge struts are stored and verified directly |
+| P12 | 1 stored (cable and hangers are forced by the reach limit) |
+| P13 | 3 of 220 sets of 3 posts (12 candidates) pass |
+| P14 | 1 of 455 sets of 3 posts (15 candidates): the posts are forced, and the tie must run through the peg T, so it is two ropes |
+| P15 | three stored (A-frame halves, lighter halves, one of each), 15 to 17 beams; a pier with nothing else, and two half trusses with no pier, both fail |
 
-Not every puzzle has many solutions: P1 is a first touch, P13 is a discovery with one right shape on purpose.
+Not every puzzle has many solutions: P1 is a first touch, P12 is a build whose form is the lesson, P14 is a discovery with one right shape on purpose.
 
 ### 4.2 Conventions
 
@@ -461,7 +487,7 @@ Not every puzzle has many solutions: P1 is a first touch, P13 is a discovery wit
 
 ### 4.3 The storm (puzzle 8, built from her own bridge)
 
-At the start of the storm scene, the game takes the bridge she built in P7 (her saved `bridges['a-truss-for-the-cart']`; if none exists, because the save was sanitised or the story was entered from a replayed state, use stored solution 1 of P7, which is `D1-T1 D2-T1 D2-T3 D3-T3 L-T1 R-T3 T1-T2 T2-T3` plus its road) and removes four pieces by one rule:
+At the start of the storm scene, the game takes the bridge she built in P7 (her saved `bridges['a-truss-for-the-cart']`; if none exists, because the save was sanitised, use stored solution 1 of P7, which is `D1-T1 D2-T1 D2-T3 D3-T3 L-T1 R-T3 T1-T2 T2-T3` plus its road), removes four pieces by one rule, and **snapshots the result into the save** (`storm`, 8.1). The snapshot is what the puzzle uses from then on, so improving P7 later never changes it. The rule:
 
 1. Let `cx` be the middle of the road pegs' x range and `cy = 0`. For every piece take the distance from its midpoint to `(cx, cy)`.
 2. Remove the two **planks** with the smallest distance, and the two **other** pieces with the smallest distance (ties by their order in the list).
@@ -484,11 +510,11 @@ Each puzzle names its **one new idea**. Difficulty is 1 to 10.
 | P8 | the-storm | mending: the repair is your own earlier bridge | 5 |
 | P9 | the-hanging-road | ropes hold the road from above; nearer cliffs pull straighter | 5 |
 | P10 | ropes-cannot-push | a rope only pulls: cross them | 6 |
-| P11 | meet-in-the-middle | a cantilever: two arms reach and the middle hangs between | 7 |
-| P12 | the-rainbow | the arch: a bow and posts, pushing against the rock | 7 |
-| P13 | soft-ground | an arch pushes sideways; on soft ground a rope ties its feet | 8 |
-| P14 | the-vine-road | suspension: a cable and hangers; the dip is information | 8 |
-| P15 | the-lantern-supper | everything: a pier, ropes, short struts, five lanterns at once | 10 |
+| P11 | meet-in-the-middle | a cantilever: two arms reach and the middle hangs between | 6 |
+| P12 | the-vine-road | suspension: a cable and hangers; the dip is information | 7 |
+| P13 | the-rainbow | the arch: a bow and posts, pushing against the rock | 7 |
+| P14 | soft-ground | an arch pushes sideways; on soft ground a rope ties its feet | 8 |
+| P15 | the-lantern-supper | a pier halves the span; two half trusses; five lanterns at once | 10 |
 
 Notes the engineer needs:
 - **P3** the hint order is the stored solution's first. Of the four solutions, the cross-legged one (s1 to A and C, s2 to B and D) is the one a bright child will discover.
@@ -496,11 +522,11 @@ Notes the engineer needs:
 - **P6** the neighbours' frame (three fixed pieces) is drawn already lashed with old rope and a hand-lettered "mend me" tag.
 - **P7** the traps: a ladder of squares. Display the three families with names in the scroll later ("A-frame", "fans", "Warren") as hung labels, not in the game flow.
 - **P9** the trap (all five ropes from the left cliff) fails; the closer-cliff pattern passes.
-- **P10** the frame is fixed (nine beams, drawn as a bamboo scaffold). Pile 5 ropes. Four ropes are the minimum; the trap of one rope leaning the same way in each square fails by strain because the cart pushes the other way.
+- **P10** the frame is fixed (nine beams, drawn as a bamboo scaffold). Pile 5 ropes. The same-lean trap (three ropes all leaning toward the right) fails by strain because the cart pushes the other way. Many answers pass (4.1); the story line "cross two ropes" is the idea, not the only way.
 - **P11** the stored solutions differ in which side gets the long ledge strut; the middle peg is always roped from above.
-- **P12, P13** the bow is the new piece. P13's feet are soft (`R`), the banks are rock. The slide is shown: the feet visibly creep outward during a failed crossing, then relax.
-- **P14** `reach.rope = 3.4` makes a straight fan of ropes from the tower tops impossible (the early puzzle P9 already taught that), so the cable and its hangers are the only form. The limit is 0.5 and the light walker is the train: the displayed dip is large on purpose (vine bridges sway) and Sagi says so. This is a concept puzzle with a large build (11 ropes and 8 planks), not a deep one. The deep puzzles are P13 and P15.
-- **P15** the pile is 8 planks, 5 beams, 4 ropes. A rope from the nearest cliff to every road peg needs 7 ropes: the pile forbids it, and with 6 it fails (a trap). The pier rock `m` is the story's old pier. Short struts at the ends (to D1, D7) work; the long ones (to D2, D6) buckle.
+- **P12** `reach.rope = 3.4` makes a straight fan of ropes from the tower tops impossible (P9 already taught that), so the cable and its hangers are the only form. The limit is 0.5 and the light walker is the train: the displayed dip is large on purpose (vine bridges sway) and Sagi says so. This is a concept puzzle with a large build (11 ropes and 8 planks), not a deep one. Its place is chapter 4 because it is a tension structure.
+- **P13, P14** the bow is the new piece. P14's feet are soft (`R`), the banks are rock. The slide is shown: the feet visibly creep outward during a failed crossing, then relax.
+- **P15** the pile is 8 planks and 18 beams, no ropes and no anchors: there is no rock near most of the road, so nothing can be hung or leaned on; the only help is the old pier `m` in the middle of the river (1.2 ken below the road). The idea she must find: the pier makes two spans of four, and each half is the truss of P7 with its far end on the pier. The A-frame halves (8 beams each) and the lighter halves (7 each) both work, and one pier beam holds the middle (a second, as a V, also works with A-frames). Every route needs free pegs above the road (the `T` pegs), which is why this is not the pattern of the early puzzles. The build is long (25 pieces); the hints offer the next piece of a half-truss at a time.
 
 ### 4.5 The data
 
@@ -593,16 +619,24 @@ Notes the engineer needs:
 - Stored solution 2: road L-D1-D2-D3-D4-R; rope D1-T2 D2-T1 D2-T3 D3-T2 D3-T4. (sag 0.06 of 0.12, hardest piece 55% of its limit)
 - Trap "every rope leaning the same way": road L-D1-D2-D3-D4-R; rope D1-T2 D2-T3 D3-T4 -> strain (sag 0.62, hardest 147%).
 
-#### P11 `meet-in-the-middle` (chapter 4, difficulty 7)
+#### P11 `meet-in-the-middle` (chapter 4, difficulty 6)
 
 - Train: `wagon`. Start `L`, end `R`. Land ends at x=0 (left) and x=6 (right); water at none (dry gully); lowest drawn y=-3.5.
 - Pegs: L(0,0,P,d) R(6,0,P,d) lL(0,-1.5,P) lR(6,-1.5,P) aL(0,2.5,P) aR(6,2.5,P) D1(1,0,d) D2(2,0,d) M(3,0,d) E2(4,0,d) E1(5,0,d)
 - Pile: 6 planks, 3 beams, 3 ropes.
 - Stored solution 1: road L-D1-D2-M-E2-E1-R; beam lL-D1 lL-D2 lR-E1; rope aL-D2 aR-E2 aL-M. (sag 0.09 of 0.12, hardest piece 87% of its limit)
 - Stored solution 2: road L-D1-D2-M-E2-E1-R; beam lL-D1 lR-E1 lR-E2; rope aL-D2 aR-E2 aR-M. (sag 0.09 of 0.12, hardest piece 87% of its limit)
-- Trap "four struts": road L-D1-D2-M-E2-E1-R; beam lL-D1 lL-D2 lR-E1 lR-E2 -> strain (sag 0.22, hardest 187%).
+- Trap "three struts and no ropes": road L-D1-D2-M-E2-E1-R; beam lL-D1 lL-D2 lR-E1 -> strain (sag 0.76, hardest 266%).
 
-#### P12 `the-rainbow` (chapter 5, difficulty 7)
+#### P12 `the-vine-road` (chapter 4, difficulty 7)
+
+- Train: `light`; sag limit 0.5; reach {rope:3.4}. Start `L`, end `R`. Land ends at x=0 (left) and x=8 (right); water at none (dry gully); lowest drawn y=-3.5.
+- Pegs: L(0,0,P,d) R(8,0,P,d) P1(1,3,P) P2(7,3,P) D1(1,0,P,d) D7(7,0,P,d) D2(2,0,d) C2(2,2.22) D3(3,0,d) C3(3,1.76) D4(4,0,d) C4(4,1.6) D5(5,0,d) C5(5,1.76) D6(6,0,d) C6(6,2.22)
+- Pile: 8 planks, 11 ropes.
+- Stored solution 1: road L-D1-D2-D3-D4-D5-D6-D7-R; rope P1-C2 C2-C3 C3-C4 C4-C5 C5-C6 C6-P2 C2-D2 C3-D3 C4-D4 C5-D5 C6-D6. (sag 0.39 of 0.5, hardest piece 90% of its limit)
+- Trap "hangers under every second cable peg": road L-D1-D2-D3-D4-D5-D6-D7-R; rope P1-C2 C2-C3 C3-C4 C4-C5 C5-C6 C6-P2 C2-D2 C4-D4 C6-D6 -> strain (sag 2.92, hardest 183%).
+
+#### P13 `the-rainbow` (chapter 5, difficulty 7)
 
 - Train: `cart`; sag limit 0.2. Start `L`, end `R`. Land ends at x=0 (left) and x=6 (right); water at y=-2.7; lowest drawn y=-3.4.
 - Pegs: L(0,0,P,d) R(6,0,P,d) F1(0,-3,P) F2(6,-3,P) D1(1.5,0,d) D2(3,0,d) D3(4.5,0,d) A1(1.5,-1.2) A2(3,-0.6) A3(4.5,-1.2)
@@ -612,7 +646,7 @@ Notes the engineer needs:
 - Stored solution 3: road L-D1-D2-D3-R; rib F1-A1 A1-A2 A2-A3 A3-F2; beam A1-D1 A3-D2 A3-D3. (sag 0.15 of 0.2, hardest piece 83% of its limit)
 - Trap "a bow with only two posts": road L-D1-D2-D3-R; rib F1-A1 A1-A2 A2-A3 A3-F2; beam A1-D1 A3-D3 -> strain (sag 0.71, hardest 120%).
 
-#### P13 `soft-ground` (chapter 5, difficulty 8)
+#### P14 `soft-ground` (chapter 5, difficulty 8)
 
 - Train: `cart`; sag limit 0.2. Start `L`, end `R`. Land ends at x=0 (left) and x=6 (right); water at y=-2.7; lowest drawn y=-3.4.
 - Pegs: L(0,0,P,d) R(6,0,P,d) F1(0,-3,R) F2(6,-3,R) D1(1.5,0,d) D2(3,0,d) D3(4.5,0,d) A1(1.5,-1.2) A2(3,-0.6) A3(4.5,-1.2) T(3,-3)
@@ -620,24 +654,16 @@ Notes the engineer needs:
 - Stored solution 1: road L-D1-D2-D3-R; rib F1-A1 A1-A2 A2-A3 A3-F2; beam A1-D1 A2-D2 A3-D3; rope F1-T T-F2. (sag 0.14 of 0.2, hardest piece 79% of its limit)
 - Trap "the bow with no tie": road L-D1-D2-D3-R; rib F1-A1 A1-A2 A2-A3 A3-F2; beam A1-D1 A2-D2 A3-D3 -> strain (sag 1.12, hardest 247%).
 
-#### P14 `the-vine-road` (chapter 6, difficulty 8)
-
-- Train: `light`; sag limit 0.5; reach {rope:3.4}. Start `L`, end `R`. Land ends at x=0 (left) and x=8 (right); water at none (dry gully); lowest drawn y=-3.5.
-- Pegs: L(0,0,P,d) R(8,0,P,d) P1(1,3,P) P2(7,3,P) D1(1,0,P,d) D7(7,0,P,d) D2(2,0,d) C2(2,2.22) D3(3,0,d) C3(3,1.76) D4(4,0,d) C4(4,1.6) D5(5,0,d) C5(5,1.76) D6(6,0,d) C6(6,2.22)
-- Pile: 8 planks, 11 ropes.
-- Stored solution 1: road L-D1-D2-D3-D4-D5-D6-D7-R; rope P1-C2 C2-C3 C3-C4 C4-C5 C5-C6 C6-P2 C2-D2 C3-D3 C4-D4 C5-D5 C6-D6. (sag 0.39 of 0.5, hardest piece 90% of its limit)
-- Trap "hangers under every second cable peg": road L-D1-D2-D3-D4-D5-D6-D7-R; rope P1-C2 C2-C3 C3-C4 C4-C5 C5-C6 C6-P2 C2-D2 C4-D4 C6-D6 -> strain (sag 2.92, hardest 183%).
-
 #### P15 `the-lantern-supper` (chapter 6, difficulty 10)
 
-- Train: `lanterns`; sag limit 0.2. Start `L`, end `R`. Land ends at x=0 (left) and x=8 (right); water at y=-2.9; lowest drawn y=-3.6.
-- Pegs: L(0,0,P,d) R(8,0,P,d) m(4,-2.2,P) lL(0,-1.8,P) lR(8,-1.8,P) aL(0,3.5,P) aR(8,3.5,P) D1(1,0,d) D2(2,0,d) D3(3,0,d) D4(4,0,d) D5(5,0,d) D6(6,0,d) D7(7,0,d)
-- Pile: 8 planks, 5 beams, 4 ropes.
-- Stored solution 1: road L-D1-D2-D3-D4-D5-D6-D7-R; beam m-D3 m-D4 m-D5; rope aL-D1 aL-D2 aR-D6 aR-D7. (sag 0.06 of 0.2, hardest piece 77% of its limit)
-- Stored solution 2: road L-D1-D2-D3-D4-D5-D6-D7-R; beam m-D3 m-D4 m-D5 lL-D1; rope aL-D2 aR-D6 aR-D7. (sag 0.06 of 0.2, hardest piece 79% of its limit)
-- Stored solution 3: road L-D1-D2-D3-D4-D5-D6-D7-R; beam m-D3 m-D4 m-D5 lL-D1 lR-D7; rope aL-D2 aR-D6. (sag 0.04 of 0.2, hardest piece 79% of its limit)
-- Trap "a rope to every peg from the nearest cliff": road L-D1-D2-D3-D4-D5-D6-D7-R; rope aL-D1 aL-D2 aL-D3 aR-D5 aR-D6 aR-D7 -> strain (sag 0.32, hardest 106%).
-- Trap "a pier, and ropes on one side only": road L-D1-D2-D3-D4-D5-D6-D7-R; beam m-D3 m-D4 m-D5; rope aL-D1 aL-D2 -> strain (sag 1.18, hardest 219%).
+- Train: `lanterns`; sag limit 0.2. Start `L`, end `R`. Land ends at x=0 (left) and x=8 (right); water at y=-2.4; lowest drawn y=-3.4.
+- Pegs: L(0,0,P,d) R(8,0,P,d) m(4,-1.2,P) D1(1,0,d) D2(2,0,d) D3(3,0,d) D4(4,0,d) D5(5,0,d) D6(6,0,d) D7(7,0,d) T1(1,1) T2(2,1) T3(3,1) T5(5,1) T6(6,1) T7(7,1)
+- Pile: 8 planks, 18 beams.
+- Stored solution 1: road L-D1-D2-D3-D4-D5-D6-D7-R; beam m-D4 D1-T1 D2-T1 D2-T3 D3-T3 L-T1 D4-T3 T1-T2 T2-T3 D7-T7 D6-T7 D6-T5 D5-T5 R-T7 D4-T5 T7-T6 T6-T5. (sag 0.05 of 0.2, hardest piece 57% of its limit)
+- Stored solution 2: road L-D1-D2-D3-D4-D5-D6-D7-R; beam m-D4 D1-T1 D2-T3 D3-T1 L-T1 D4-T3 T1-T2 T2-T3 D7-T7 D6-T5 D5-T7 R-T7 D4-T5 T7-T6 T6-T5. (sag 0.09 of 0.2, hardest piece 69% of its limit)
+- Stored solution 3: road L-D1-D2-D3-D4-D5-D6-D7-R; beam m-D4 D1-T1 D2-T1 D2-T3 D3-T3 L-T1 D4-T3 T1-T2 T2-T3 D7-T7 D6-T5 D5-T7 R-T7 D4-T5 T7-T6 T6-T5. (sag 0.08 of 0.2, hardest piece 67% of its limit)
+- Trap "a pier and nothing else": road L-D1-D2-D3-D4-D5-D6-D7-R; beam m-D4 -> strain (sag 4.67, hardest 348%).
+- Trap "two half trusses and no pier": road L-D1-D2-D3-D4-D5-D6-D7-R; beam D1-T1 D2-T1 D2-T3 D3-T3 L-T1 D4-T3 T1-T2 T2-T3 D7-T7 D6-T7 D6-T5 D5-T5 R-T7 D4-T5 T7-T6 T6-T5 -> strain (sag 15.79, hardest 1522%).
 
 
 ---
@@ -658,9 +684,9 @@ The scroll is an **emaki**: a long hand scroll painting of the river road from A
 | 1 Brook | P1 / P2 / P3 | .18 / .45 / .78 | .66 / .60 / .54 | .16 / .20 / .30 |
 | 2 Mill | P4 / P5 | .30 / .72 | .62 / .58 | .22 / .28 |
 | 3 Gully | P6 / P7 (P8) | .20 / .62 | .64 / .58 | .20 / .36 |
-| 4 Cliffs | P9 / P10 / P11 | .17 / .50 / .82 | .55 / .64 / .50 | .28 / .28 / .30 |
-| 5 Moon | P12 / P13 | .30 / .74 | .60 / .56 | .36 / .36 |
-| 6 Great River | P14 / P15 | .30 / .68 | .50 / .60 | .44 / .50 |
+| 4 Cliffs | P9 / P10 / P11 / P12 | .14 / .38 / .62 / .86 | .55 / .64 / .50 / .58 | .22 / .22 / .22 / .24 |
+| 5 Moon | P13 / P14 | .30 / .74 | .60 / .56 | .36 / .36 |
+| 6 Great River | P15 | .50 | .60 | .80 |
 
 - **Lanterns.** Each solved puzzle hangs one paper lantern beside its bridge (from a small rope on a post). Lit: warm gold `#F2C25B` glow with a vermilion frame, a slow flicker (scale 1 to 1.04, 3 s). The Olivia lantern (P13's arrive scene) burns at 0.7 scale in pale gold with a quicker flicker if she carried the note as it is and has not yet mended it.
 - **Margins.** The bottom margin of the scroll shows her **word seals** (2.6) as small vermilion seals in order; tap one and Sagi says its sentence. The top margin shows Asa on the left edge and Yu on the right edge of the whole scroll (the last panel ends at Yu).
@@ -669,7 +695,7 @@ The scroll is an **emaki**: a long hand scroll painting of the river road from A
 
 ### 5.2 Why this is the right thing to build
 
-It is true to the brief ("a scroll map of the river, each of her own bridges drawn on it exactly as she built them") and it makes the one thing a child cannot easily see (the shape of her own thinking) into a picture she can show to a grown-up. Every bridge is hers: two children's scrolls differ the way their bridges differ (P7 alone has hundreds of valid answers).
+It is true to the brief ("a scroll map of the river, each of her own bridges drawn on it exactly as she built them") and it makes the one thing a child cannot easily see (the shape of her own thinking) into a picture she can show to a grown-up. Every bridge is hers: two children's scrolls differ the way their bridges differ (P7 alone has at least 69 valid eight-beam answers).
 
 ### 5.3 The Workshop (free play, open from the first minute)
 
@@ -761,9 +787,9 @@ Rice-white is never pure white; there is no pure black anywhere (the darkest is 
 | 1 | Asa edge, dawn | Prussian to blue to `#8DB5D1` to pink to `#F7DCC8` | from the left, low; vermilion sun at 22% x, 52% y, halo | thatched houses (indigo roofs), pines, a stone lantern, plum blossom branch, bamboo | pink petals, 24, falling 14 px/s with 8 px sway |
 | 2 | the Mill, morning | pale celadon to rice | from upper left | a water mill, its wheel (r 14% of screen height) turning once per 14 s, mossy rocks, stepping stones, the stream running in white lines | spray dots at the wheel, mist |
 | 3 | the Gully, afternoon; storm night | Prussian top to `#8DB5D1` to rice; storm: `#1D2B63` to `#0F3A5F` | from upper right, cloud-cut | steep cliffs (Prussian and indigo), crooked pines on ledges, a mist band across the gap | storm: 220 rain strokes `--pale` 18 px long at 78 degrees, 700 px/s, a lantern glowing at the bridge end |
-| 4 | the Cliffs, late afternoon | pink to rice to pale celadon | from the right, warm | stratified cliffs with vermilion maple, a rope-hung lantern, a cloud sea below the bridge | maple leaves (vermilion, 14 px), falling and turning |
+| 4 | the Cliffs, late afternoon; the Vine Gorge at the end | pink to rice to pale celadon | from the right, warm | stratified cliffs with vermilion maple, a rope-hung lantern, a cloud sea below the bridge; for P12 two weathered wooden towers and long hanging vines | maple leaves (vermilion, 14 px), falling and turning |
 | 5 | Moon Crossing, dusk | `#1D2B63` to `#0F3A5F` to pink at the horizon | cool from above (the moon) plus warm lantern glow low | a huge rice-white moon (r 14% of height) with a pink halo, stone lanterns, reeds, the moon's reflection in vertical wavy strokes | fireflies (gold dots, 18, drifting, soft blink) |
-| 6 | the Vine Gorge, then the Great River at night | `#0A2742` to `#1D2B63` to pink at the far shore | lantern light from below and the Yu shore glow | tall vines and trees, Yu village on the far bank with lit windows, big foam-claw waves in the foreground, a string of lanterns | lantern sparks, fireflies |
+| 6 | the Great River at night | `#0A2742` to `#1D2B63` to pink at the far shore | lantern light from below and the Yu shore glow | the old pier rock with the stumps of the old bridge on it, Yu village on the far bank with lit windows, big foam-claw waves in the foreground, a string of lanterns | lantern sparks, fireflies |
 
 Every scene has a **foreground frame** (a dark bank band, bamboo or a branch at the edges) so nothing is flat and empty: no large empty area is allowed; in a review, cover any area above 140 by 140 px that has only one flat colour with set dressing or a bokashi.
 
@@ -975,10 +1001,12 @@ One storage key, unchanged: **`sparkle-bridge-builder`**. The code must contain 
   "at": { "stage": "build",           // prologue | open | build | rest | ending
           "chapter": 3,               // 1..6
           "puzzle": "a-truss-for-the-cart",   // an id, or null (prologue, open, rest, ending)
+          "replay": null,             // a DONE puzzle id while she is improving or replaying it (from the scroll or after the ending), else null
           "talk": 0 },                // index of the talk line being shown, 0..60
   "done": ["first-plank", "stones-in-the-stream"],   // puzzle ids, unique, in order
   "bridges": { "first-plank": [["p","L","S"],["p","S","R"]] },  // last passing structure per solved puzzle
-  "draft": { "puzzle": "a-truss-for-the-cart", "members": [["p","L","D1"]] },   // or null
+  "draft": { "puzzle": "a-truss-for-the-cart", "members": [["p","L","D1"]] },   // the open puzzle, or the replay puzzle; or null
+  "storm": null,                      // after the storm scene starts: { "fixed": [...], "pile": {...}, "solution": [...] } (4.3), else null
   "choices": { "first": null, "note": null, "mended": false, "lantern": null },
   "words": ["span"],                  // word seals earned, in order
   "free": { "width": 6, "creek": "shallow", "who": "audrey",
@@ -1004,7 +1032,9 @@ One storage key, unchanged: **`sparkle-bridge-builder`**. The code must contain 
    - `done`: array of known puzzle ids, unique; otherwise `[]`. Then keep only the **longest prefix** that follows the story order (P1, P2, ...); a puzzle cannot be done before its predecessors.
    - `at`: `chapter` an integer 1 to 6, else the chapter of the first puzzle not done; `stage` one of the five, else `build` if started else `prologue`; `puzzle` must be the first not-done puzzle (clamped); `talk` an integer 0 to 60.
    - `bridges`: only for ids in `done`; each structure must pass `legal` for every member, stay inside that puzzle's pile, and have no duplicate pair; the solver is **not** run at load (cheap load); the first time the bridge is drawn on the scroll it is solved once, and if it does not pass it is quietly dropped (then P-n remains done, its drawing falls back to the stored solution).
-   - `draft`: its `puzzle` must be the open puzzle; members legal and inside the pile (members that do not fit are dropped one by one, in order); `fixed` pieces never appear in a draft.
+   - `at.replay`: kept only if it is the id of a done puzzle (and `at.stage` is `build`); otherwise null.
+   - `storm`: members must be legal on P7's pegs and the pile must equal the count of the solution pieces; otherwise null (it is then recomputed from `bridges['a-truss-for-the-cart']` or the canned solution when the storm scene is next entered).
+   - `draft`: its `puzzle` must be the open puzzle, or `at.replay`; members legal and inside the pile (members that do not fit are dropped one by one, in order); `fixed` pieces never appear in a draft.
    - `choices`, `words`, `settings`, `free` (`width` clamped 4 to 8, `creek` one of two, `who` a known traveller id else `audrey`, members legal on the lattice, `shelf` up to 12, `next` an integer 1 to 99999).
    - Unknown keys are dropped.
 5. A chapter start (`stage: open`, `rest`) is kept only if `done` supports it (rest of chapter n needs all of that chapter's puzzles done); otherwise it is recomputed from `done`.
@@ -1090,7 +1120,7 @@ All run without a browser. Fixtures come from `docs/proto` (promote the data, ke
 | `truss.test.js` | a plank over span 1 passes with a train of 1 and use about 0.45; over span 2 fails; a post under a joint holds; a square of beams folds (huge sag) and a triangle does not; a rope pushed goes slack (and a slack-aware second solve); a 3-ken beam fails where a 1-ken beam carries the same load (Euler); a bow arch with pinned feet carries a cart and with soft feet and no tie fails; the tie fixes it; results are identical across 3 runs (determinism); the solver never returns NaN for any puzzle's empty structure or for a random subset of candidate pieces (fuzz, 2,000 sets) |
 | `puzzles.test.js` | every puzzle in the file validates (ids unique, pegs unique, start and end exist, pile known); the section 4.1 assertions: solutions pass inside the 90% bands and the pile and `legal`, traps fail at 125% or have no road; difficulty strictly non-decreasing along the list with the final puzzle at 10; at least 12 puzzles in at least 4 chapters; every chapter has at least one puzzle; every `who` is in `cast.js` |
 | `storm.test.js` | the rule of 4.3 on the three stored P7 solutions: the damaged bridge has no road and restoring the removed pieces passes; the fallback when no bridge is saved; the pile equals the removed pieces |
-| `rules.test.js` | reach, road pegs only for planks, grade, no peg in the line (0.12 ken), one piece per pair, fixed pieces cannot be lifted, pile counts, undo of a placement and of a lift, snap picks the nearest peg inside max(0.45 ken, 32 px), the Workshop lattice (rock columns, bed row, road row) |
+| `rules.test.js` | the chain laid when a drag passes through pegs (P1 `L` to `R`, P14 `F1` to `F2`; one undo step; refused whole if the pile is short), reach, road pegs only for planks, grade, no peg in the line (0.12 ken), one piece per pair, fixed pieces cannot be lifted, pile counts, undo of a placement and of a lift, snap picks the nearest peg inside max(0.45 ken, 32 px), the Workshop lattice (rock columns, bed row, road row) |
 | `verdict.test.js` | the reason priority of 3.4.1 on prepared results (gap, steep, slide, sway, squeeze, pull, slack, sag); tint and bow functions are monotone in use; exaggeration formula and clamp |
 | `hints.test.js` | for every puzzle, from an empty board, rung 1 then 2 then 3 repeated places the stored solution in order and the board passes; with a wrong extra piece present nothing she placed is removed and the pile-empty case lifts the least stressed non-solution piece; the ladder resets on a change; the idle helper fires at 25 s and at most twice (fake timers) |
 | `save.test.js` | fresh on bad JSON, on non-objects, on the gate's two broken payloads; round trip; every field's clamp; prefix rule for `done`; `draft` of another puzzle dropped; members that do not fit dropped; **migration**: a sample legacy payload (including a `post` and a job bridge on `gully`) becomes the expected shelf prints, `started` false, `welcome` true, `done` empty, and writing back removes the legacy shape; `v: 99` valid JSON reads known fields; storage that throws on `getItem`, `setItem` and `removeItem` leaves the game running; only one `sparkle-` string literal exists in the game folder (a test greps for it) |
