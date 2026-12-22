@@ -72,7 +72,7 @@ function arm(sx, sgn, a1, a2, look, { hand = 'mitten', u = 22, l = 21 } = {}) {
   let hd;
   if (hand === 'point') hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)})"><path d="M-4 -2Q-5 5 0 6Q5 5 4 -2ZM-1 5L-1 12Q0 14 1 12L1 5" fill="${SKIN}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
   else if (hand === 'chin') hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)})"><path d="M-5 0Q-6 7 0 8Q6 7 5 0Q0 -4 -5 0Z" fill="${SKIN}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
-  else hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)})"><path d="M-5.5 -1Q-6.5 7 0 8Q6.5 7 5.5 -1Q0 -4 -5.5 -1Z" fill="${SKIN}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-4 1Q-9.5 2 -7.5 6.5Q-5 7 -3 5" fill="${SKIN}" stroke="${K}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+  else hd = `<g transform="translate(${r1(wx)} ${r1(wy)}) rotate(${r1(ang)}) scale(1.25)"><path d="M-5.5 -1Q-6.5 7 0 8.4Q6.5 7 5.5 -1Q0 -4 -5.5 -1Z" fill="${SKIN}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M-4 1Q-9.5 2 -7.5 6.5Q-5 7 -3 5" fill="${SKIN}" stroke="${K}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-2.2 3.6V7.4M0.6 4V8M3.2 3.6V7" stroke="${K}" stroke-width="1.1" stroke-linecap="round" opacity=".75"/></g>`;
   return { art, cuff, hd, wx, wy, ex, ey };
 }
 
@@ -94,17 +94,32 @@ export function person(id, pose = {}) {
   else if (name === 'think') { aL = arm(-16, -1, 6, 4, look); aR = arm(16, 1, 40, 219, look, { u: 21, l: 25 }); tilt = 7; mouth = 'hm'; }
   else if (name === 'wave') { aL = arm(-16, -1, 7, 4, look); aR = arm(16, 1, 118, 160 + Math.sin(t * 12) * 22, look); mouth = 'smile'; }
   else if (name === 'point') { aL = arm(-16, -1, 8, 4, look); aR = arm(16, 1, 84, 92, look, { hand: 'point', u: 22, l: 24 }); mouth = 'smile'; lean = 3; }
+  else if (name === 'proud') { aL = arm(-16, -1, 38, -42, look); aR = arm(16, 1, 38, -42, look); mouth = 'smile'; lean = 1; }
+  else if (name === 'cheer1') { aL = arm(-16, -1, 6, 4, look); aR = arm(16, 1, 154 - Math.sin(t * 6) * 10, 170, look); mouth = 'open'; }
+  else if (name === 'clasp') { aL = arm(-16, -1, 16, -62, look, { u: 20, l: 18 }); aR = arm(16, 1, 16, -62, look, { u: 20, l: 18 }); mouth = 'smile'; }
   else if (name === 'carry') { aL = arm(-16, -1, 42, 228, look, { u: 20, l: 18 }); aR = arm(16, 1, 42, 228, look, { u: 20, l: 18 }); }
   else if (name === 'bow') { aL = arm(-16, -1, 10, 3, look); aR = arm(16, 1, 10, 3, look); lean = 1; tilt = 13; mouth = 'neutral'; }
   else if (name === 'sit') { aL = arm(-16, -1, 26, 40, look); aR = arm(16, 1, 26, 40, look); mouth = 'smile'; }
   else if (name === 'walk') { aL = arm(-16, -1, 8 + swing * 28, 4 + swing * 10, look); aR = arm(16, 1, 8 - swing * 28, 4 - swing * 10, look); mouth = 'smile'; }
-  else { aL = arm(-16, -1, 6 + br, 4, look); aR = arm(16, 1, 6 - br, 4, look); mouth = look.adult ? 'smile' : 'neutral'; }
+  else { aL = arm(-16, -1, 6 + br, 4, look); aR = arm(16, 1, 6 - br, 4, look); mouth = 'smile'; }
   if (pose.lantern) { aR = arm(16, 1, 118, 168 + Math.sin(t * 2.2) * 4, look, { u: 22, l: 20 }); if (name === 'glad') aL = arm(-16, -1, 8, 4, look); mouth = 'smile'; }
-  const blink = (t % 4.2) > 4.06;
-  const eye = (x, sgn) => { const ex = x; return blink ? line(`M${ex - 4.4} -104Q${ex} -102.6 ${ex + 4.4} -104`, 2.2, 1) : `${line(`M${ex - 4.8} -104Q${ex - 0.4} -108.4 ${ex + 4.8} -104.6`, 2.5, 1)}<ellipse cx="${r1(ex + lookx * 0.5)}" cy="-104" rx="1.7" ry="1.4" fill="${K}"/>${line(`M${ex - 5} -111.4Q${ex} ${-113.4 + (sgn > 0 ? 0 : 0)} ${ex + 5} -111.4`, 1.1, 0.7)}`; };
+  const blink = (t % 4.2) > 4.06; const glad = name === 'glad' || name === 'cheer1'; const thinking = name === 'think';
+  const iris = look.adult ? '#3A2C2A' : '#2B3866';
+  // open eyes: a white with a keyline, a dark iris, a pupil and a bright spot, under a firm lid line and a brow
+  const eye = (x, sgn) => {
+    const lx = lookx * 0.55; const cy = -104;
+    const up = thinking && sgn > 0 ? -3.4 : glad ? -2.6 : 0; const out = -sgn * 0; void out;
+    const brow = `<path d="M${x - 5.2} ${-113.2 + up}Q${x - 0.4} ${-116.4 + up} ${x + 5.2} ${-113.8 + up}" fill="none" stroke="${K}" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>`;
+    if (blink || (glad && (t * 3) % 1 > 0.55)) return `${line(`M${x - 5} ${cy + 0.6}Q${x} ${cy + 4.2} ${x + 5} ${cy + 0.6}`, 2.4, 1)}${brow}`;
+    return `<ellipse cx="${x}" cy="${cy}" rx="4.7" ry="4.9" fill="#FBF7EA" stroke="${K}" stroke-width="1.2"/><circle cx="${r1(x + lx)}" cy="${cy + 0.5}" r="3.4" fill="${iris}"/><circle cx="${r1(x + lx)}" cy="${cy + 0.6}" r="1.7" fill="${K}"/><circle cx="${r1(x + lx + 1.3)}" cy="${cy - 1.1}" r="1.1" fill="#FBF7EA"/>${line(`M${x - 5.2} ${cy - 1.6}Q${x} ${cy - 6.8} ${x + 5.2} ${cy - 1.6}`, 1.7, 0.95)}${brow}`;
+  };
   const lips = look.adult || id === 'mia' || id === 'olivia' || id === 'bella' || id === 'audrey' || id === 'mommy' ? PAL.ver : PAL.pinkDeep;
-  const mouthSvg = mouth === 'open' ? `<path d="M-4.5 -93.6Q0 -88 4.5 -93.6Z" fill="${PAL.ver}" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>` : mouth === 'smile' ? `<path d="M-3.6 -93.4Q0 -91 3.6 -93.4" fill="none" stroke="${lips}" stroke-width="2.2" stroke-linecap="round"/>` : mouth === 'hm' ? `<path d="M-2.6 -92.6H2.6" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>` : `<path d="M-2.8 -93H2.8" stroke="${lips}" stroke-width="2.4" stroke-linecap="round"/>`;
-  const face = `${eye(-8, -1)}${eye(8, 1)}${line('M0 -102.5Q2.4 -98.6 -0.8 -97.6', 1.5, 0.8)}${mouthSvg}`;
+  const mouthSvg = mouth === 'open' ? `<path d="M-5.8 -94Q0 -85.4 5.8 -94Z" fill="#7A1F1A" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-2.8 -90.4Q0 -88.6 2.8 -90.4Q0 -87.6 -2.8 -90.4Z" fill="${PAL.pinkDeep}"/>`
+    : mouth === 'smile' ? `<path d="M-4.8 -93.8Q0 -88.2 4.8 -93.8" fill="none" stroke="${lips}" stroke-width="2.6" stroke-linecap="round"/><path d="M-4.8 -93.8Q0 -88.2 4.8 -93.8" fill="none" stroke="${K}" stroke-width="0.9" stroke-linecap="round" opacity=".55"/>`
+    : mouth === 'hm' ? `<path d="M-3.6 -92.4Q0 -94 3.4 -91.6" fill="none" stroke="${K}" stroke-width="1.9" stroke-linecap="round"/>`
+    : `<path d="M-3.4 -93.4Q0 -90.8 3.4 -93.4" fill="none" stroke="${lips}" stroke-width="2.2" stroke-linecap="round"/>`;
+  const cheeks = `<ellipse cx="-12.6" cy="-96.6" rx="3.8" ry="2.5" fill="${PAL.pinkDeep}" opacity="${look.adult ? 0.4 : 0.62}"/><ellipse cx="12.6" cy="-96.6" rx="3.8" ry="2.5" fill="${PAL.pinkDeep}" opacity="${look.adult ? 0.4 : 0.62}"/>`;
+  const face = `${cheeks}${eye(-8.2, -1)}${eye(8.2, 1)}${line('M0 -101.4Q2.4 -98.4 -0.8 -97.4', 1.5, 0.8)}${mouthSvg}`;
   const hairSet = look.hat ? hairOf('short', c.hair, look) : hairOf(c.style, c.hair, look);
   const headFace = part('M-17.5 -106Q-18 -84 0 -84Q18 -84 17.5 -106Q17 -124 0 -124Q-17 -124 -17.5 -106Z', SKIN, OUT - 0.3);
   const neck = part('M-5.5 -86L-5.5 -78H5.5L5.5 -86', SKIN, 2.4);
@@ -138,7 +153,7 @@ export function person(id, pose = {}) {
   pl(leg(-9, -swing)); pl(leg(9, swing));
   const fills = []; const lines = []; const push = (p) => { fills.push(p.f); lines.push(p.l); };
   push(body); if (apron) push(apron); push(obi);
-  const hp = hairSet.parts; const rot = `rotate(${r1(headRot)} 0 -80)`;
+  const hp = hairSet.parts; const rot = `translate(0 -82) rotate(${r1(headRot)}) scale(1.2) translate(0 82)`; // the head is drawn a fifth larger than the body is built for, so a face reads at board size
   const torso = `<g transform="translate(${reg.x} ${reg.y})">${fills.join('')}${neck.f}<g transform="${rot}">${headFace.f}${hp.map((p) => p.f).join('')}</g></g>`
     + `${lines.join('')}${neck.l}${coat}${collar}${tasuki}${aR.art}${aL.art}${look.cuff ? aR.cuff + aL.cuff : ''}${knot}${note}${aL.hd}${aR.hd}${pot}${flute}${bucket}${mallet}${lantern}${lit}`
     + `<g transform="${rot}">${headFace.l}${hp.map((p) => p.l).join('')}${hairSet.sheen}${hairSet.extra || ''}${face}${band}${cloth}${ribbon}${hat}</g>`;

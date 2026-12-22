@@ -49,13 +49,14 @@ export async function mountTalk(G, { beats, ctx, done, onIndex }) {
   if (ctx.scene === 'prologue') { const skip = seal({ name: 'skip', label: UI.skip, icon: 'skip', tone: 'indigo', size: 64, onPress: () => finish() }); skip.style.right = `${G.inset.right + 14}px`; skip.style.top = `${G.inset.top + 10}px`; skip.style.pointerEvents = 'auto'; ui.appendChild(skip); }
   const slipEl = h('div', 'talk-slip slip banded', ui); slipEl.style.pointerEvents = 'auto'; slipEl.setAttribute('role', 'button'); slipEl.tabIndex = 0;
   slipEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (current) G.speak(current.text, current.who); });
-  const opener = h('div', 'opener hidden', ui);
+  const opener = h('div', 'opener hidden', ui); let openerTimer = 0;
 
   function placeSlip(b) {
     const caption = b.who === 'N' || !b.who; const speaker = b.who;
     slipEl.className = `talk-slip slip banded ${caption ? 'caption' : 'speech'}`; slipEl.style.fontSize = `${portrait ? 25 : 27}px`;
     const bottomRoom = G.inset.bottom + 30;
-    if (caption) { slipEl.style.left = `${G.inset.left + 24}px`; slipEl.style.width = `${W - G.inset.left - G.inset.right - 48 - 110}px`; slipEl.style.bottom = `${bottomRoom + 4}px`; slipEl.style.top = 'auto'; slipEl.style.transform = 'none'; }
+    const phone = W < 520;
+    if (caption) { slipEl.style.left = `${G.inset.left + (phone ? 12 : 24)}px`; slipEl.style.width = phone ? `${W - G.inset.left - G.inset.right - 24}px` : `${W - G.inset.left - G.inset.right - 48 - 110}px`; slipEl.style.bottom = `${bottomRoom + (phone ? 104 : 4)}px`; slipEl.style.top = 'auto'; slipEl.style.transform = 'none'; }
     else {
       const sx = ctx.scene === 'prologue' && b.panel === 'p3' ? (speaker === 'luke' ? W * 0.36 : W * 0.64) : (speaker === 'sagi' ? W * 0.72 : W * 0.3);
       slipEl.style.width = `${Math.min(portrait ? 400 : 440, W * 0.46)}px`; slipEl.style.left = `${Math.max(14, Math.min(W - 14 - Math.min(440, W * 0.46), sx - Math.min(220, W * 0.23)))}px`; slipEl.style.top = 'auto'; slipEl.style.bottom = `${bottomRoom + (portrait ? H * 0.31 : H * 0.27) + 0}px`; slipEl.style.transform = 'none';
@@ -76,7 +77,7 @@ export async function mountTalk(G, { beats, ctx, done, onIndex }) {
     ui.querySelectorAll('.bubble').forEach((n) => n.remove());
     if (ctx.scene === 'prologue' && key === 'p3') for (const [who, x] of [['luke', 0.34], ['olivia', 0.66]]) { const bb = h('div', 'bubble slip', ui); bb.textContent = 'I hung it first!'; bb.style.cssText += `;position:absolute;left:${W * x}px;top:${(portrait ? H * 0.2 : H * 0.17) + (who === 'olivia' ? 26 : 0)}px;transform:translateX(-50%);font-size:${portrait ? 20 : 22}px;padding:8px 14px;white-space:nowrap;z-index:7`; }
     const isOpener = !!b.opener; opener.classList.toggle('hidden', !isOpener);
-    if (isOpener) { const c = CHAPTERS[b.opener]; opener.innerHTML = `<div class="open-seal">${b.opener}</div><div class="open-name display">${c.name.split(' ').join('<br>')}</div><div class="open-place">${c.place}</div>`; G.sound.cue('breath', b.opener % 2); }
+    if (isOpener) { const c = CHAPTERS[b.opener]; opener.innerHTML = `<div class="open-seal">${b.opener}</div><div class="open-txt"><div class="open-name display">${c.name}</div><div class="open-place">${c.place}</div></div>`; opener.classList.remove('away'); clearTimeout(openerTimer); openerTimer = setTimeout(() => opener.classList.add('away'), 3600); G.sound.cue('breath', b.opener % 2); }
     live.textContent = b.text; G.speak(b.text, b.who);
     const upcoming = beats.slice(i + 1, i + 3).map((x) => x.text).filter(Boolean); if (upcoming.length) G.prepare(upcoming);
     if (b.word) G.session.words.includes(b.word) || (G.session.words.push(b.word), G.persist());
@@ -87,7 +88,7 @@ export async function mountTalk(G, { beats, ctx, done, onIndex }) {
     c.actors = [];
     const sa = { x: Math.max(50, lay.ox - K * 0.6), y }; const speakerX = Math.min(W - 60, lay.ox + (pz.banks[1] * K) * 0.0 + K * 0.2);
     void speakerX;
-    const sg = c.put('', ''); const lx = Math.max(70, lay.ox + pz.banks[0] * K - K * 0.5); const rx = Math.min(W - 90, lay.ox + pz.banks[1] * K + K * 0.7); c.bank = { lx, rx };
+    const sg = c.put('', ''); const edge = Math.max(70, W * 0.12); const lx = Math.max(edge, lay.ox + pz.banks[0] * K - K * 0.5); const rx = Math.min(W - edge, lay.ox + pz.banks[1] * K + K * 0.7); c.bank = { lx, rx };
     c.actors.push({ el: sg, kind: 'sagi', x: rx, y, s: 0.8 * sc * 1.25 });
     if (b.scene === 'storm') {
       const snap = G.stormSnapshot(); const dpz = { ...pz, fixed: toM(snap.fixed) }; const map = (x, yy) => ({ x: lay.ox + x * K, y: lay.oy - yy * K }); paintBridge(c.svg, dpz, [], map, K, { fixedWeathered: true });
@@ -103,14 +104,15 @@ export async function mountTalk(G, { beats, ctx, done, onIndex }) {
   function drawActors(t) { const c = current; if (!c?.actors) return; const speaker = beats[index]?.who; for (const a of c.actors) { a.el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${a.s})`); if (a.kind === 'sagi') a.el.innerHTML = sagi({ name: speaker === 'sagi' ? 'speaking' : 'idle', t: t / 1000, dir: -1 }); else if (a.kind === 'tama') a.el.innerHTML = tama({ name: 'idle', t: t / 1000, dir: -1 }); else a.el.innerHTML = person(a.who, { name: poseFor(a, speaker, beats[index]?.text || ''), t: t / 1000, dir: 1 }); } }
   /** What a person does while a line is said: the speaker bows to thank, points to show, ponders a question, otherwise waves; the glad stay glad. */
   function poseFor(a, speaker, text) {
-    if (a.glad) return 'glad'; if (speaker !== a.who) return 'idle';
-    if (/thank|sorry/i.test(text)) return 'bow'; if (/\?\s*$/.test(text)) return 'think'; if (/\b(look|there|see|over here|this way|here)\b/i.test(text)) return 'point'; return 'wave';
+    const mix = [...text].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    if (a.glad) return ['glad', 'cheer1', 'proud'][(mix + a.who.length) % 3]; if (speaker !== a.who) return ['idle', 'clasp'][(mix >> 3) % 2];
+    if (/thank|sorry/i.test(text)) return 'bow'; if (/\?\s*$/.test(text)) return 'think'; if (/\b(look|there|see|over here|this way|here)\b/i.test(text)) return 'point'; return ['wave', 'proud', 'cheer1', 'clasp'][mix % 4];
   }
   function advance() { if (busy || G.transition) return; if (index + 1 >= beats.length) return finish(); index++; show(index); }
   function finish() { if (busy) return; G.speak?.(''); done(); }
   await show(index, true);
   return {
-    el: screen, name: 'talk', talkInfo: () => ({ index, total: beats.length, id: uid }), update(dt, t) { tNow = t; current?.st.update(dt, t); if (t - lastDraw > 90) { lastDraw = t; drawActors(t); } }, destroy() { current?.st.destroy(); screen.remove(); },
+    el: screen, name: 'talk', talkInfo: () => ({ index, total: beats.length, id: uid }), update(dt, t) { tNow = t; current?.st.update(dt, t); if (t - lastDraw > 90) { lastDraw = t; drawActors(t); } }, destroy() { clearTimeout(openerTimer); current?.st.destroy(); screen.remove(); },
     rebuild() { G.show(() => mountTalk(G, { beats, ctx: { ...ctx, index }, done, onIndex }), { wipe: false }); }, state: () => ({}),
   };
 }

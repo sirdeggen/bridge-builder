@@ -82,7 +82,6 @@ export async function mountBoard(G, o) {
       v.view.set(restPose(v.m), { K, fixed: !!v.m.fixed, lift, lacquer: v.lacq > 0.5 && !extra });
     }
   }
-  const cap = (n) => n; void cap;
   let modelCache = null;
   function modelFor() {
     if (modelCache) return modelCache; const all = allMembers(); const model = assemble(pz, all);
@@ -92,20 +91,34 @@ export async function mountBoard(G, o) {
   }
 
   // ---- characters ----
-  const sceneScale = K / 100; const trav = Math.min(sceneScale, 1.15) * 0.7; // travellers are in proportion to the bridge, not the screen
+  const sceneScale = K / 100; const trav = Math.min(sceneScale, 1.2) * 0.92; // travellers are in proportion to the bridge, not the screen
   const land = (side) => (side === 'L' ? sx(pz.banks[0]) : sx(pz.banks[1]));
-  const charLayer = { sagi: svgEl('g', {}, gChars), tama: svgEl('g', {}, gChars), recv: svgEl('g', {}, gChars) };
+  const charLayer = { sagi: svgEl('g', {}, gChars), audrey: svgEl('g', {}, gChars), tama: svgEl('g', {}, gChars), recv: svgEl('g', {}, gChars) };
   const groundY = lay.oy + 5 * sceneScale;
-  const fgY = Math.min(lay.tray.y - 6, H - 8); const sagiAt = () => ({ x: Math.max(56, Math.min(land('L') - K * 0.7, W * 0.11)), y: fgY });
-  let sagiPose = 'idle'; let tamaPose = 'idle'; let recvPose = 'idle'; let tamaDir = 1; let lastCharDraw = 0;
+  const fgY = Math.min(lay.tray.y - 6, H - 8);
+  // the corner trio stands where no peg is in the way: the first stretch of the bottom edge, from the left, that is clear of pegs
+  const trioX = (() => {
+    const fgS = Math.max(0.55, Math.min(1.2, Math.min(W, H) / 760)); const w = 236 * fgS; const top = fgY - 200 * fgS;
+    const near = pz.pegs.map((p) => ({ x: sx(p.x), y: sy(p.y) })).filter((p) => p.y > top - 14 && p.y < fgY + 14);
+    const clear = (x0) => near.every((p) => p.x < x0 - 26 || p.x > x0 + w + 26);
+    for (let x0 = 28; x0 + w < Math.min(stageW, W) * 0.62; x0 += 12) if (clear(x0)) return x0 + 56 * fgS;
+    for (let x0 = Math.min(stageW, W) - w - 24; x0 > Math.min(stageW, W) * 0.36; x0 -= 12) if (clear(x0)) return x0 + 56 * fgS;
+    return Math.max(56, Math.min(land('L') - K * 0.7, W * 0.11));
+  })();
+  const sagiAt = () => ({ x: trioX, y: fgY });
+  let sagiPose = 'idle'; let tamaPose = 'idle'; let recvPose = 'idle'; let audreyPose = 'idle'; let tamaDir = 1; let lastCharDraw = 0;
   const recvAt = () => ({ x: Math.min(W - 40, stageW - 40, land('R') + K * 1.1), y: groundY });
   const setIn = (el, key, fn) => { if (el._k !== key) { el._k = key; el.innerHTML = fn(); } };
   function drawChars(t) {
-    const sa = sagiAt(); const s1 = Math.min(0.95, 0.78 * sceneScale + 0.1) * (lay.portrait ? 0.9 : 1) * 0.8;
+    // the corner trio is big enough to love and answers what she does: Sagi points, Audrey points or ponders or cheers, Tama pricks her ears
+    const fgS = Math.max(0.55, Math.min(1.2, Math.min(W, H) / 760)); const sa = sagiAt(); const s1 = 0.86 * fgS * (lay.portrait ? 0.92 : 1);
     charLayer.sagi.setAttribute('transform', `translate(${sa.x} ${sa.y}) scale(${s1})`); setIn(charLayer.sagi, `s|${sagiPose}|${Math.floor(t / 200)}`, () => sagi({ name: sagiPose, t: t / 1000 }));
-    const ta = { x: sa.x + 74 * s1 * 1.5 + 20, y: fgY }; charLayer.tama.setAttribute('transform', `translate(${ta.x} ${ta.y}) scale(${Math.min(0.8, 0.62 * sceneScale + 0.1)})`); setIn(charLayer.tama, `t|${wiggle > 0 ? 'wiggle' : tamaPose}|${tamaDir}|${Math.floor(t / 200)}`, () => tama({ name: wiggle > 0 ? 'wiggle' : tamaPose, t: t / 1000, dir: tamaDir }));
+    const aa = { x: sa.x + 92 * s1 + 24 * fgS, y: fgY }; charLayer.audrey.setAttribute('transform', `translate(${aa.x} ${aa.y}) scale(${1.02 * fgS})`); setIn(charLayer.audrey, `a|${audreyPose}|${Math.floor(t / 160)}`, () => person('audrey', { name: audreyPose, t: t / 1000, dir: 1 }));
+    const ta = { x: aa.x + 60 * fgS, y: fgY }; charLayer.tama.setAttribute('transform', `translate(${ta.x} ${ta.y}) scale(${0.74 * fgS})`); setIn(charLayer.tama, `t|${wiggle > 0 ? 'wiggle' : tamaPose}|${tamaDir}|${Math.floor(t / 200)}`, () => tama({ name: wiggle > 0 ? 'wiggle' : tamaPose, t: t / 1000, dir: tamaDir }));
     if (mt.receiver && mt.receiver !== mt.who) { const ra = recvAt(); charLayer.recv.setAttribute('transform', `translate(${ra.x} ${ra.y}) scale(${trav * 0.95})`); setIn(charLayer.recv, `r|${recvPose}|${Math.floor(t / 200)}`, () => person(mt.receiver, { name: recvPose, t: t / 1000, dir: -1 })); }
   }
+  const showAudrey = (pose, ms) => { audreyPose = pose; clearTimeout(audreyTimer); if (ms) audreyTimer = setTimeout(() => { audreyPose = solved ? 'cheer1' : 'idle'; }, ms); };
+  let audreyTimer = 0;
 
   // ---- UI ----
   const bar = h('div', 'topbar', screen);
@@ -203,7 +216,7 @@ export async function mountBoard(G, o) {
     undo.push({ type: 'place', links: links.map((l) => ({ ...l })) });
     G.sound.cue('clack'); puff(links);
     if (!firstKind.has(links[0].kind)) { firstKind.add(links[0].kind); const line = (P[pz.id]?.first && ((pz.id === 'the-hanging-road' && links[0].kind === 'rope') || (pz.id === 'the-rainbow' && links[0].kind === 'rib'))) ? P[pz.id].first : (PIECE_INTRO[links[0].kind] && !P[pz.id]?.first ? PIECE_INTRO[links[0].kind] : null); if (line) say(line, 'sagi', { hold: 6500 }); }
-    onChange(); void viaHint;
+    onChange();
   }
   function puff(links) {
     for (const l of links) { const a = pegPos(l.a); const b = pegPos(l.b); const x = (a.x + b.x) / 2; const y = (a.y + b.y) / 2; for (let i = 0; i < 3; i++) { const c = svgEl('circle', { cx: x + (i - 1) * 8, cy: y, r: 3, fill: PAL.paperShade, opacity: '.8' }, gFx); fx.push({ el: c, t: 0, dx: (i - 1) * 12, dy: -16 - i * 4, life: 480 }); } }
@@ -473,7 +486,7 @@ export async function mountBoard(G, o) {
   function reasonSay(reason) {
     if (reason === 'squeeze') G.sawSqueeze?.();
     const line = reasonLine(pz.id, reason); const first = !spoken.has(`r:${reason}`); spoken.add(`r:${reason}`); say(line, 'sagi', { speak: first, hold: 9000 });
-    lookAt = weakX(); tamaPose = 'alert'; setTimeout(() => { tamaPose = 'idle'; }, 3000);
+    lookAt = weakX(); tamaPose = 'alert'; setTimeout(() => { tamaPose = 'idle'; }, 3000); showAudrey('think', 4200);
   }
   const weakX = () => null;
   let stuckTimer = 0; // the reason stays on the slip; the kind line follows it, never replaces it
@@ -481,7 +494,7 @@ export async function mountBoard(G, o) {
 
   let passed = false;
   function onPassed() {
-    solved = true; busy = true; passed = true; G.sound.cue('stamp'); setTimeout(() => G.sound.cue('lantern'), 220);
+    solved = true; busy = true; passed = true; showAudrey('cheer1', 0); sagiPose = 'glad'; wiggle = 4200; G.sound.cue('stamp'); setTimeout(() => G.sound.cue('lantern'), 220);
     const lines = [{ t: P[pz.id]?.win || 'The bridge held.', who: 'N' }];
     const first = o.onPass?.(members.map((m) => ({ ...m })), { sag: verdict?.sag }) || {};
     if (workshop) lines[0].t = 'It held. The bridge is lacquered.';
@@ -505,7 +518,7 @@ export async function mountBoard(G, o) {
     const nh = nextHint(pz, placed, (m) => 0); clearGhost();
     if (!nh) { say(P[pz.id]?.look || 'Look at the whole bridge.', 'sagi', { hold: 7000 }); return; }
     const { piece } = nh;
-    if (r === 1) { say(P[pz.id]?.look || 'Look here.', 'sagi', { hold: 8000 }); pegView.get(piece.a).glow(true); pegView.get(piece.b).glow(true); glowTimer = setTimeout(() => { for (const v of pegView.values()) v.glow(false); }, 4000); sagiPose = 'pointing'; setTimeout(() => { sagiPose = 'idle'; }, 3000); }
+    if (r === 1) { say(P[pz.id]?.look || 'Look here.', 'sagi', { hold: 8000 }); pegView.get(piece.a).glow(true); pegView.get(piece.b).glow(true); glowTimer = setTimeout(() => { for (const v of pegView.values()) v.glow(false); }, 4000); sagiPose = 'pointing'; setTimeout(() => { sagiPose = 'idle'; }, 3000); showAudrey('point', 3200); }
     else if (r === 2 || (r === 3 && nh.lift)) {
       if (nh.lift && r === 3) { say(REFUSE.liftfirst, 'sagi', { hold: 6000 }); lifted = nh.lift; const pv = pieceViews.get(keyOf(nh.lift)); if (pv) { const a = pegPos(nh.lift.a); const b = pegPos(nh.lift.b); liftSeal.classList.remove('hidden'); positionLift((a.x + b.x) / 2, (a.y + b.y) / 2); drawRest(); } return; }
       say(P[pz.id]?.rung2 || 'Like this.', 'sagi', { hold: 8000 }); ghost = makePiece(piece.kind, 'ghost', gFx); ghost.set({ a: pegPos(piece.a), b: pegPos(piece.b), use: 0, mode: 'calm' }, { K, hint: true }); ghost.g.setAttribute('class', 'piece hintghost'); ghost.g.style.opacity = ''; hintHand = svgEl('g', { 'pointer-events': 'none' }, gFx); hintHand.innerHTML = handArt(0); hintAt = pegPos(piece.a);
@@ -514,7 +527,7 @@ export async function mountBoard(G, o) {
     }
     refreshRack();
   }
-  const idle = createIdle({ first: pz.id === 'first-plank' || pz.id === 'stones-in-the-stream' ? 8000 : 25000, onWiggle: (n) => { wiggle = 2000; G.sound.cue('tama'); const nh = !solved && nextHint(pz, members.map((m) => ({ ...m }))); tamaDir = nh ? (pegs.get(nh.piece.a).x > (pz.banks[0] + pz.banks[1]) / 2 ? 1 : -1) : 1; void n; } });
+  const idle = createIdle({ first: pz.id === 'first-plank' || pz.id === 'stones-in-the-stream' ? 8000 : 25000, onWiggle: (n) => { wiggle = 2000; showAudrey('wave', 2400); G.sound.cue('tama'); const nh = !solved && nextHint(pz, members.map((m) => ({ ...m }))); tamaDir = nh ? (pegs.get(nh.piece.a).x > (pz.banks[0] + pz.banks[1]) / 2 ? 1 : -1) : 1; void n; } });
   idle.poke();
 
   // ---- teaching by showing (docs/DESIGN.md 3.7): the first plank is demonstrated until she touches the board; the poke is shown once ----
@@ -556,7 +569,6 @@ export async function mountBoard(G, o) {
   let last = performance.now(); let hiddenPaused = false;
   function update(dt, t) {
     stage.update(dt, t); const now = performance.now();
-    if (!crossing && !poke && !relax) { /* still scene */ }
     if (wiggle > 0) wiggle -= dt;
     stepDemo(now); stepTeach(now); edgePan(dt);
     if (hintHand) { const p = G.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 380); hintHand.setAttribute('transform', `translate(${hintAt.x + 3} ${hintAt.y + 4 + p * 7}) scale(.66) rotate(-8)`); }
@@ -571,14 +583,13 @@ export async function mountBoard(G, o) {
 
   // ---- first paint ----
   sync(); resetPegs(); drawRest(); drawWaiting(); drawChars(0); refreshRack(); refreshPegs(); setAsk(); updateTeach();
-  if (o.members?.length === 0 || !o.members) { /* nothing yet */ }
   if (o.solved) { solved = true; passed = true; pieceViews.forEach((v) => { v.lacq = 1; }); drawRest(); tryBtn.classList.add('hidden'); nextBtn.classList.remove('hidden'); hintBtn.classList.add('hidden'); sayText.textContent = P[pz.id]?.win || ''; }
   setTimeout(() => { if (!o.quiet) say(askLine(pz.id, Object.values(pz.pile).reduce((a, b) => a + b, 0)), 'sagi'); }, 400);
   G.live(askText());
 
   const api = {
     el: screen, update, visibility, name: workshop ? 'workshop' : 'board', tryNow: tryCross, hintNow: hint,
-    destroy() { clearTimeout(stuckTimer); if (drag?.piece) drag.piece.remove(); drag = null; poke = null; idle.stop(); clearTimeout(sayTimer); clearTimeout(glowTimer); clearTimeout(armedTimer); G.sound.cue('humOff'); stage.destroy(); screen.remove(); },
+    destroy() { clearTimeout(stuckTimer); clearTimeout(audreyTimer); if (drag?.piece) drag.piece.remove(); drag = null; poke = null; idle.stop(); clearTimeout(sayTimer); clearTimeout(glowTimer); clearTimeout(armedTimer); G.sound.cue('humOff'); stage.destroy(); screen.remove(); },
     state() { return { puzzleId: pz.id, members: fromM(members), fixed: fromM(pz.fixed), pile: pileLeft(pz, members), selected, busy: (busy && !solved) || (!!crossing && crossing.phase !== 'done'), verdict, solved, hintRung: ladder.rung }; },
     solution() { return fromM(pz.solutions[0] || []); },
     pegPoint(id) { const p = pegs.get(id); if (!p) return null; const r = svg.getBoundingClientRect(); return { x: r.left + sx(p.x), y: r.top + sy(p.y) }; },

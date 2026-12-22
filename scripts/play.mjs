@@ -55,11 +55,12 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   s = await waitFor((n) => n.screen === 'board' && !n.busy, 12000, 'the board after Continue');
   assert(s.puzzleId === before, `Continue returns to ${before}, got ${s.puzzleId}`); assert(s.members.length === 1, `the half-built board came back (${s.members.length} pieces)`);
   const continued = true;
-  await reload(); await waitFor((n) => n.screen === 'title', 12000, 'the title again');
+  await reload(); s = await waitFor((n) => n.screen === 'title', 12000, 'the title again');
+  const solved = s.done.length; assert(solved >= 2, `two puzzles were solved by pointer and saved (${solved})`); // counted from the save, before New game puts it away
   await press('new'); s = await waitFor((n) => n.screen === 'confirm', 6000, 'the new-game question'); assert(s.screen === 'confirm', 'New game asks first');
   await press('confirm-new');
   s = await waitFor((n) => n.screen === 'title' && n.started === false && n.done.length === 0 && !n.busy, 12000, 'a fresh title');
   assert(s.done.length === 0, 'the story is put away');
   await sleep(400); await shot('fresh');
-  return { solved: 2, continued, reset: true };
+  return { solved, continued, reset: true };
 }
