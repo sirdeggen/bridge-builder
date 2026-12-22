@@ -88,3 +88,10 @@ test('"seen a squeeze" is saved, and an older save that already has the word kee
   const old = JSON.parse(JSON.stringify(good({ done: ORDER.slice(0, 4), words: ['span', 'buckle'] }))); delete old.seen;
   assert.equal(parseSave(JSON.stringify(old)).seen.squeeze, true);
 });
+
+test('a saved bridge that rests on pegs a puzzle no longer has is dropped whole, not kept without its posts', () => {
+  const road = [['p', 'L', 'A'], ['p', 'A', 'B'], ['p', 'B', 'R']];
+  const old = parseSave(JSON.stringify(good({ done: ORDER.slice(0, 4), bridges: { 'short-and-sturdy': [...road, ['b', 'm2', 'A'], ['b', 'm3', 'B']], 'first-plank': [['p', 'L', 'S'], ['p', 'S', 'R']] } })));
+  assert.equal(old.bridges['short-and-sturdy'], undefined);
+  assert.equal(old.bridges['first-plank'].length, 2);
+});

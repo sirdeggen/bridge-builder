@@ -95,7 +95,7 @@ function sanitize(o) {
   // bridges
   if (isObj(o.bridges)) for (const id of s.done) {
     if (id === 'the-storm' || !puzzleById(id)) { if (id === 'the-storm') { /* validated against the storm snapshot below */ } continue; }
-    const m = cleanMembers(hydrate(puzzleById(id)), o.bridges[id]); if (m.length) s.bridges[id] = m;
+    const m = cleanMembers(hydrate(puzzleById(id)), o.bridges[id]); if (m.length && Array.isArray(o.bridges[id]) && m.length === o.bridges[id].length) s.bridges[id] = m; // a bridge on pegs that no longer exist is dropped; the scroll draws the stored answer instead
   }
   // storm snapshot
   if (isObj(o.storm)) {

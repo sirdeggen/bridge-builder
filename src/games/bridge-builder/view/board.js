@@ -98,7 +98,7 @@ export async function mountBoard(G, o) {
     const sa = sagiAt(); const s1 = Math.min(0.95, 0.78 * sceneScale + 0.1) * (lay.portrait ? 0.9 : 1) * 0.8;
     charLayer.sagi.setAttribute('transform', `translate(${sa.x} ${sa.y}) scale(${s1})`); charLayer.sagi.innerHTML = sagi({ name: sagiPose, t: t / 1000 });
     const ta = { x: sa.x + 74 * s1 * 1.5 + 20, y: fgY }; charLayer.tama.setAttribute('transform', `translate(${ta.x} ${ta.y}) scale(${Math.min(0.8, 0.62 * sceneScale + 0.1)})`); charLayer.tama.innerHTML = tama({ name: wiggle > 0 ? 'wiggle' : tamaPose, t: t / 1000, dir: tamaDir });
-    if (mt.receiver && mt.receiver !== mt.who) { const ra = recvAt(); charLayer.recv.setAttribute('transform', `translate(${ra.x} ${ra.y}) scale(${0.85 * sceneScale})`); charLayer.recv.innerHTML = person(mt.receiver, { name: recvPose, t: t / 1000, dir: -1 }); }
+    if (mt.receiver && mt.receiver !== mt.who) { const ra = recvAt(); charLayer.recv.setAttribute('transform', `translate(${ra.x} ${ra.y}) scale(${trav * 0.95})`); charLayer.recv.innerHTML = person(mt.receiver, { name: recvPose, t: t / 1000, dir: -1 }); }
   }
 
   // ---- UI ----
@@ -335,7 +335,7 @@ export async function mountBoard(G, o) {
     const tn = trainName();
     if (tn === 'light' || tn === 'basket' || tn === 'cat') {
       const q = spot(front); const p = tn === 'cat' ? '' : person(who, { name: wavePose ? 'wave' : (tn === 'basket' ? (walk ? 'walk' : 'carry') : name), t, dir: dirFlip });
-      svgS += `<g transform="translate(${q.x} ${q.y}) rotate(${clampAng(q.ang) * 0.5}) scale(${sc})">${tn === 'cat' ? tama({ name: 'idle', t, dir: 1 }) : p}${tn === 'basket' ? `<g transform="translate(18 -44)">${cargo(mt.carries)}</g>` : ''}</g>`;
+      svgS += `<g transform="translate(${q.x} ${q.y}) rotate(${clampAng(q.ang) * 0.5}) scale(${sc})">${tn === 'cat' ? tama({ name: 'idle', t, dir: 1 }) : p}${tn === 'basket' ? `<g transform="translate(0 -56)">${cargo(mt.carries)}</g>` : ''}</g>`;
     } else if (tn === 'cart' || tn === 'wagon' || tn === 'ox') {
       const span = loads[1].dx * K; const back = spot(front - loads[1].dx); const fr = spot(front);
       const mid = { x: (back.x + fr.x) / 2, y: (back.y + fr.y) / 2 }; const ang = Math.atan2(back.y - fr.y, fr.x - back.x) * 180 / Math.PI * -1;
@@ -345,7 +345,7 @@ export async function mountBoard(G, o) {
       const p = tn === 'ox' ? spot(front + 0.15) : spot(front + 0.35);
       svgS += `<g transform="translate(${p.x + (tn === 'ox' ? K * 0.45 : 0)} ${p.y}) scale(${sc})">${person(who, { name: wavePose ? 'wave' : walk ? 'walk' : 'idle', t })}</g>`;
     } else if (tn === 'lanterns') {
-      loads.slice().reverse().forEach((ld, i) => { const idx = loads.length - 1 - i; const q = spot(front - ld.dx); svgS += `<g transform="translate(${q.x} ${q.y}) scale(${sc * 0.9})">${person(WHO_LANTERN[idx], { name: wavePose ? 'wave' : walk ? 'walk' : 'carry', t: t + idx * 0.3 })}<g transform="translate(22 -62)">${lanternSvg()}</g></g>`; });
+      loads.slice().reverse().forEach((ld, i) => { const idx = loads.length - 1 - i; const q = spot(front - ld.dx); svgS += `<g transform="translate(${q.x} ${q.y}) scale(${sc * 0.9})">${person(WHO_LANTERN[idx], { name: wavePose ? 'wave' : walk ? 'walk' : 'idle', t: t + idx * 0.3, lantern: !wavePose })}</g>`; });
     }
     travFig.innerHTML = svgS;
     if (poking) pokeFig.innerHTML = '';
@@ -357,9 +357,9 @@ export async function mountBoard(G, o) {
     const a = pegPos(pz.start); const sc = trav; const tn = trainName();
     const x = a.x - K * (tn === 'ox' || tn === 'cart' || tn === 'wagon' ? 0.55 : 0.4); const y = a.y - thickness('plank', K) / 2 + 1;
     let s = '';
-    if (tn === 'lanterns') { ['luke', 'olivia', 'audrey', 'mia', 'bella'].forEach((w, i) => { s += `<g transform="translate(${a.x - K * (0.5 + i * 0.7)} ${y}) scale(${sc * 0.85})">${person(w, { name: 'idle', t: i + tt })}<g transform="translate(22 -62)">${lanternSvg()}</g></g>`; }); }
+    if (tn === 'lanterns') { ['luke', 'olivia', 'audrey', 'mia', 'bella'].forEach((w, i) => { s += `<g transform="translate(${a.x - K * (0.5 + i * 0.7)} ${y}) scale(${sc * 0.85})">${person(w, { name: 'idle', t: i + tt, lantern: true })}</g>`; }); }
     else if (tn === 'cat') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${tama({ name: 'idle', t: 0 })}</g>`;
-    else if (tn === 'light' || tn === 'basket') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${person(mt.who, { name: tn === 'basket' ? 'carry' : fails >= 2 ? 'think' : 'idle', t: tt })}${tn === 'basket' ? `<g transform="translate(18 -44)">${cargo(mt.carries)}</g>` : ''}</g>`;
+    else if (tn === 'light' || tn === 'basket') s = `<g transform="translate(${a.x} ${y}) scale(${sc})">${person(mt.who, { name: tn === 'basket' ? 'carry' : fails >= 2 ? 'think' : 'idle', t: tt })}${tn === 'basket' ? `<g transform="translate(0 -56)">${cargo(mt.carries)}</g>` : ''}</g>`;
     else { const bx = a.x - K * 1.1; const span = (train[1]?.dx || 1.2) * K; s = `${tn === 'ox' ? `<g transform="translate(${a.x + K * 0.15} ${y}) scale(${sc * 0.82})">${oxArt(0, false)}</g>` : ''}<g transform="translate(${Math.max(a.x - span / 2 - K * 0.1, 8 + span / 2 + 22 * sc)} ${y}) scale(${sc})">${cartBody(span / sc, tn, mt.carries, 0)}</g><g transform="translate(${a.x + K * (tn === 'ox' ? 0.7 : 0.35)} ${y}) scale(${sc})">${person(mt.who, { name: fails >= 2 ? 'think' : 'idle', t: tt })}</g>`; void bx; void x; }
     travFig.innerHTML = s;
   }

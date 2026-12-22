@@ -95,10 +95,11 @@ export function person(id, pose = {}) {
   else if (name === 'wave') { aL = arm(-16, -1, 7, 4, look); aR = arm(16, 1, 118, 160 + Math.sin(t * 12) * 22, look); mouth = 'smile'; }
   else if (name === 'point') { aL = arm(-16, -1, 8, 4, look); aR = arm(16, 1, 84, 92, look, { hand: 'point', u: 22, l: 24 }); mouth = 'smile'; lean = 3; }
   else if (name === 'carry') { aL = arm(-16, -1, 42, 228, look, { u: 20, l: 18 }); aR = arm(16, 1, 42, 228, look, { u: 20, l: 18 }); }
-  else if (name === 'bow') { aL = arm(-16, -1, 20, 12, look); aR = arm(16, 1, 20, 12, look); lean = 30; mouth = 'neutral'; }
+  else if (name === 'bow') { aL = arm(-16, -1, 10, 3, look); aR = arm(16, 1, 10, 3, look); lean = 1; tilt = 13; mouth = 'neutral'; }
   else if (name === 'sit') { aL = arm(-16, -1, 26, 40, look); aR = arm(16, 1, 26, 40, look); mouth = 'smile'; }
   else if (name === 'walk') { aL = arm(-16, -1, 8 + swing * 28, 4 + swing * 10, look); aR = arm(16, 1, 8 - swing * 28, 4 - swing * 10, look); mouth = 'smile'; }
   else { aL = arm(-16, -1, 6 + br, 4, look); aR = arm(16, 1, 6 - br, 4, look); mouth = look.adult ? 'smile' : 'neutral'; }
+  if (pose.lantern) { aR = arm(16, 1, 118, 168 + Math.sin(t * 2.2) * 4, look, { u: 22, l: 20 }); if (name === 'glad') aL = arm(-16, -1, 8, 4, look); mouth = 'smile'; }
   const blink = (t % 4.2) > 4.06;
   const eye = (x, sgn) => { const ex = x; return blink ? line(`M${ex - 4.4} -104Q${ex} -102.6 ${ex + 4.4} -104`, 2.2, 1) : `${line(`M${ex - 4.8} -104Q${ex - 0.4} -108.4 ${ex + 4.8} -104.6`, 2.5, 1)}<ellipse cx="${r1(ex + lookx * 0.5)}" cy="-104" rx="1.7" ry="1.4" fill="${K}"/>${line(`M${ex - 5} -111.4Q${ex} ${-113.4 + (sgn > 0 ? 0 : 0)} ${ex + 5} -111.4`, 1.1, 0.7)}`; };
   const lips = look.adult || id === 'mia' || id === 'olivia' || id === 'bella' || id === 'audrey' || id === 'mommy' ? PAL.ver : PAL.pinkDeep;
@@ -121,7 +122,8 @@ export function person(id, pose = {}) {
   const mallet = look.mallet ? `<g transform="translate(17 -48) rotate(-26)"><rect x="-2.6" y="-4" width="5.2" height="27" rx="1.5" fill="#B58A4E" stroke="${K}" stroke-width="2"/><rect x="-9.5" y="-15" width="19" height="13" rx="2" fill="${PAL.cedar}" stroke="${K}" stroke-width="2.4"/><path d="M-9.5 -11H9.5" stroke="${K}" stroke-width="1" opacity=".6"/></g>` : '';
   const note = look.note ? `<g transform="translate(-14 -50) rotate(10)"><rect x="-5" y="-6" width="10" height="13" fill="${PAL.paper}" stroke="${K}" stroke-width="1.8"/><path d="M-3 -2H3M-3 1H3" stroke="${K}" stroke-width="1"/></g>` : '';
   const pot = look.pot && name !== 'wave' ? `<g transform="translate(${r1(aL.wx - 1)} ${r1(aL.wy + 9)})"><path d="M-8 0Q-12 -8 -6 -13H6Q12 -8 8 0Q0 4 -8 0Z" fill="${PAL.celMid}" stroke="${K}" stroke-width="2.2"/><path d="M-6 -13Q0 -17 6 -13" fill="none" stroke="${K}" stroke-width="2"/><path d="M-9 -6H9" stroke="${PAL.paper}" stroke-width="1.6" opacity=".8"/></g>` : '';
-  const lantern = look.lantern && name !== 'wave' && name !== 'glad' ? `<g transform="translate(${r1(aR.wx + 1)} ${r1(aR.wy + 4)})"><path d="M0 -3V3" stroke="${K}" stroke-width="2"/><ellipse cy="14" rx="9.5" ry="12" fill="${PAL.lantern}" stroke="${K}" stroke-width="2.4"/><path d="M-8.5 9q8.5 4 17 0M-8.5 19q8.5 4 17 0" stroke="${PAL.ver}" stroke-width="2" fill="none"/><path d="M-4 2h8" stroke="${K}" stroke-width="3"/></g>` : '';
+  const lit = pose.lantern ? `<g transform="translate(${r1(aR.wx + 1)} ${r1(aR.wy + 1)})"><path d="M0 -2V6" stroke="${K}" stroke-width="2"/><ellipse cy="17" rx="9.5" ry="12" fill="${PAL.lantern}" stroke="${K}" stroke-width="2.4"/><path d="M-8.5 12q8.5 4 17 0M-8.5 22q8.5 4 17 0" stroke="${PAL.ver}" stroke-width="2" fill="none"/><path d="M-4 5h8" stroke="${K}" stroke-width="3"/></g>` : '';
+  const lantern = look.lantern && !pose.lantern && name !== 'wave' && name !== 'glad' ? `<g transform="translate(${r1(aR.wx + 1)} ${r1(aR.wy + 4)})"><path d="M0 -3V3" stroke="${K}" stroke-width="2"/><ellipse cy="14" rx="9.5" ry="12" fill="${PAL.lantern}" stroke="${K}" stroke-width="2.4"/><path d="M-8.5 9q8.5 4 17 0M-8.5 19q8.5 4 17 0" stroke="${PAL.ver}" stroke-width="2" fill="none"/><path d="M-4 2h8" stroke="${K}" stroke-width="3"/></g>` : '';
   const flute = look.flute && name !== 'wave' ? `<g transform="translate(${r1(aR.wx)} ${r1(aR.wy + 3)}) rotate(-62)"><path d="M-4 0H30" stroke="${K}" stroke-width="6.6" stroke-linecap="round"/><path d="M-4 0H30" stroke="${PAL.bamboo}" stroke-width="3.4" stroke-linecap="round"/><path d="M10 0h1M16 0h1M22 0h1" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/></g>` : '';
   const bucket = look.bucket && name !== 'wave' ? `<g transform="translate(${r1(aL.wx)} ${r1(aL.wy + 10)})"><path d="M-9 -12Q0 -26 9 -12" fill="none" stroke="${K}" stroke-width="2"/><path d="M-10 -12H10L8 4Q0 7 -8 4Z" fill="${PAL.cedar}" stroke="${K}" stroke-width="2.4"/><path d="M-9 -5H9M-8.5 0H8.5" stroke="${PAL.cedarShade}" stroke-width="1.4"/></g>` : '';
   let hat = '';
@@ -138,9 +140,9 @@ export function person(id, pose = {}) {
   push(body); if (apron) push(apron); push(obi);
   const hp = hairSet.parts; const rot = `rotate(${r1(headRot)} 0 -80)`;
   const torso = `<g transform="translate(${reg.x} ${reg.y})">${fills.join('')}${neck.f}<g transform="${rot}">${headFace.f}${hp.map((p) => p.f).join('')}</g></g>`
-    + `${lines.join('')}${neck.l}${coat}${collar}${tasuki}${aR.art}${aL.art}${look.cuff ? aR.cuff + aL.cuff : ''}${knot}${note}${aL.hd}${aR.hd}${pot}${flute}${bucket}${mallet}${lantern}`
+    + `${lines.join('')}${neck.l}${coat}${collar}${tasuki}${aR.art}${aL.art}${look.cuff ? aR.cuff + aL.cuff : ''}${knot}${note}${aL.hd}${aR.hd}${pot}${flute}${bucket}${mallet}${lantern}${lit}`
     + `<g transform="${rot}">${headFace.l}${hp.map((p) => p.l).join('')}${hairSet.sheen}${hairSet.extra || ''}${face}${band}${cloth}${ribbon}${hat}</g>`;
-  const tf = bow ? `rotate(${lean} 0 -30)` : sit ? 'translate(0 14)' : '';
+  const tf = bow ? 'translate(0 9) scale(1 .93)' : sit ? 'translate(0 14)' : '';
   const legs = sit ? `<g transform="translate(${reg.x} ${reg.y})"><path d="M-31 2Q-36 -9 -21 -17H21Q36 -9 31 2Z" fill="url(#pt-${id})"/></g><path d="M-31 2Q-36 -9 -21 -17H21Q36 -9 31 2Z" fill="none" stroke="${K}" stroke-width="${OUT}" stroke-linejoin="round"/><path d="M-20 -8Q0 -3 20 -8" fill="none" stroke="${K}" stroke-width="1.4" opacity=".5"/><path d="M-12 2H-4M6 2H14" stroke="${PAL.paper}" stroke-width="5" stroke-linecap="round"/>` : `<g transform="translate(${reg.x} ${reg.y})">${legsF.join('')}</g>${legsL.join('')}${sandal(-9, -swing)}${sandal(9, swing)}`;
   const seat = '';
   return `<defs>${pattern(id, look)}</defs><g transform="scale(${r1(s * dir)} ${s})"><g transform="translate(${r1(sway)} ${r1(bob)})">`

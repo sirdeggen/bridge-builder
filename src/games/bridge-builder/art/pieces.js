@@ -111,14 +111,16 @@ export function makePeg(peg, parent) {
   const sel = el('circle', { r: '14', fill: 'none', stroke: PAL.paper, 'stroke-width': '4', opacity: '0' }, g);
   const disc = el('circle', { r: '9', fill: PAL.paper, stroke: PAL.key, 'stroke-width': '3' }, g);
   const dot = el('circle', { r: '3', fill: PAL.ver }, g);
+  let swellOn = false; let dimK = 1;
+  const sizeDisc = () => disc.setAttribute('r', String((swellOn ? 12 : 9) * dimK));
   return {
     g,
     place(x, y, k = 1) { g.setAttribute('transform', `translate(${r1(x)} ${r1(y)}) scale(${r1(k)})`); },
-    swell(on) { disc.setAttribute('r', on ? '12' : '9'); },
+    swell(on) { swellOn = on; sizeDisc(); },
     select(on) { sel.setAttribute('opacity', on ? '1' : '0'); sel.setAttribute('r', on ? '15.5' : '14'); g.classList.toggle('breath', !!on); },
     glow(on) { glow.setAttribute('opacity', on ? '0.9' : '0'); glow.setAttribute('r', on ? '19' : '0'); },
     hide(on) { g.style.display = on ? 'none' : ''; },
-    dim(o, k = 1) { g.style.opacity = String(o); g.style.transform = ''; disc.setAttribute('r', String(9 * k)); },
+    dim(o, k = 1) { g.style.opacity = String(o); dimK = k; sizeDisc(); },
   };
 }
 export { el as svgEl };

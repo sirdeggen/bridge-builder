@@ -565,12 +565,12 @@ Notes the engineer needs:
 
 #### P5 `the-long-lean` (chapter 2, difficulty 4)
 
-- Train: `ox`. Start `L`, end `R`. Land ends at x=0 (left) and x=4 (right); water at y=-2.6; lowest drawn y=-3.4.
-- Pegs: L(0,0,P,d) A(1,0,d) B(2,0,d) C(3,0,d) R(4,0,P,d) lL(0,-1.6,P) lR(4,-1.6,P) kL(0,-0.8,P) kR(4,-0.8,P)
+- Train: `ox`. Start `L`, end `R`. Land ends at x=0 (left) and x=4 (right); water at y=-3.1; lowest drawn y=-3.9.
+- Pegs: L(0,0,P,d) A(1,0,d) B(2,0,d) C(3,0,d) R(4,0,P,d) lL(0,-2.8,P) lR(4,-2.8,P) kL(0,-1.0,P) kR(4,-1.0,P)
 - Pile: 4 planks, 4 beams.
-- Stored solution 1: road L-A-B-C-R; beam lL-A lL-B lR-C lR-B. (sag 0.05 of 0.12, hardest piece 78% of its limit)
-- Stored solution 2: road L-A-B-C-R; beam kL-A kL-B kR-C kR-B. (sag 0.05 of 0.12, hardest piece 88% of its limit)
-- Trap "only the near pegs": road L-A-B-C-R; beam lL-A lR-C -> strain (sag 0.2, hardest 109%).
+- Stored solution: road L-A-B-C-R; beam kL-A kL-B kR-C kR-B (the near ledges). The only answer: round 1 moved the low ledges down to -2.8 so a lean from them is 3.4 ken long and bows (hardest piece 137% of its limit; the stored solution is at 84%).
+- Trap "long leans from the low ledges": road L-A-B-C-R; beam lL-A lL-B lR-C lR-B -> strain (the leans buckle, so she sees a squeeze and meets the word).
+- Trap "only the near pegs": road L-A-B-C-R; beam kL-A kR-C -> strain (the middle joint hangs).
 
 #### P6 `the-square-that-leans` (chapter 3, difficulty 4)
 

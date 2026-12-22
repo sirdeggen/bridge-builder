@@ -23,7 +23,7 @@ export function mountGrownups(G, { onAgain }) {
     sound = seal({ name: 'sound', label: 'Sound', aria: 'Sound', icon: s.sound === false ? 'mute' : 'speaker', tone: 'cel', size: 72, onPress: () => { G.setSetting('sound', s.sound === false); rebuild(); } }); wrap(sound);
     voice = seal({ name: 'voice', label: 'Voice', icon: s.voice === false ? 'mute' : 'speaker', tone: 'cel', size: 72, onPress: () => { G.setSetting('voice', s.voice === false); rebuild(); } }); wrap(voice);
     againW = wrap(seal({ name: 'again', label: phone ? 'Again' : 'Begin again', aria: 'Begin again', icon: 'undo', tone: 'indigo', size: 72, onPress: () => onAgain() }));
-    closeW = wrap(seal({ name: 'close', label: 'Close', icon: 'next', tone: 'ver', size: 72, aria: 'Close', onPress: () => G.closeOverlay() }));
+    closeW = wrap(seal({ name: 'close', label: 'Close', icon: 'back', tone: 'ver', size: 72, aria: 'Close', onPress: () => G.closeOverlay() }));
   };
   let againW; let closeW; rebuild();
   return { el, name: 'grownups', destroy() { el.remove(); }, update() {} };
