@@ -9,7 +9,7 @@ import { h, screenEl, homeSeal, liveRegion } from './ui.js';
 import { bindPress } from '../../../press.js';
 
 const cardArt = (o) => {
-  if (o.who) return `<svg viewBox="-40 -150 80 160" width="96" height="120" aria-hidden="true">${person(o.who, { name: 'idle', t: 0 })}${o.icon === 'lantern' ? `<g transform="translate(26 -50)"><ellipse rx="10" ry="12" fill="${PAL.lantern}" stroke="${PAL.key}" stroke-width="2.4"/></g>` : ''}</svg>`;
+  if (o.who) return `<svg viewBox="-46 -178 92 190" width="88" height="120" aria-hidden="true">${person(o.who, { name: 'idle', t: 0 })}${o.icon === 'lantern' ? `<g transform="translate(26 -50)"><ellipse rx="10" ry="12" fill="${PAL.lantern}" stroke="${PAL.key}" stroke-width="2.4"/></g>` : ''}</svg>`;
   return `<svg viewBox="-24 -24 48 48" width="96" height="96" aria-hidden="true" style="margin:12px 0"><g transform="scale(1.15)">${icon(o.icon, 1)}</g></svg>`.replace(PAL.paper, PAL.key).replace(new RegExp(PAL.pink, 'g'), PAL.paper);
 };
 

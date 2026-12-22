@@ -12,7 +12,7 @@ export const LOOK = {
   luke: { robe: PAL.prus, pat: 'stripes', patCol: PAL.pale, sash: PAL.cel, note: true, h: 1.03 },
   mommy: { robe: PAL.celMid, pat: 'plain', sash: PAL.paper, apron: PAL.paper, adult: true, tasuki: true, h: 1.2 },
   olivia: { robe: PAL.pink, pat: 'asanoha', patCol: PAL.ver, sash: PAL.indigo, lantern: true, longSleeve: true, h: 0.98 },
-  bella: { robe: PAL.paperShade, pat: 'plain', sash: '#9a6a4a', apron: '#9a6a4a', pot: true, h: 1.0 },
+  bella: { robe: PAL.paperShade, pat: 'plain', sash: '#9a6a4a', apron: '#9a6a4a', pot: true, flute: true, h: 1.0 },
   hugh: { robe: PAL.straw, pat: 'stripes', patCol: '#B58A4E', sash: PAL.cedarShade, hat: 'reed', bucket: true, h: 1.04 },
   tristan: { robe: PAL.indigo, pat: 'dust', patCol: PAL.paper, sash: PAL.paperShade, apron: PAL.paper, cloth: true, h: 1.02 },
   daddy: { robe: PAL.indigo, pat: 'seigaiha', patCol: PAL.pale, sash: PAL.ver, hat: 'straw', cuff: PAL.ver, adult: true, h: 1.24 },
@@ -124,6 +124,7 @@ export function person(id, pose = {}) {
   const note = look.note ? `<g transform="translate(-14 -50) rotate(10)"><rect x="-5" y="-6" width="10" height="13" fill="${PAL.paper}" stroke="${K}" stroke-width="1.8"/><path d="M-3 -2H3M-3 1H3" stroke="${K}" stroke-width="1"/></g>` : '';
   const pot = look.pot && name !== 'wave' ? `<g transform="translate(${r1(aL.wx - 1)} ${r1(aL.wy + 9)})"><path d="M-8 0Q-12 -8 -6 -13H6Q12 -8 8 0Q0 4 -8 0Z" fill="${PAL.celMid}" stroke="${K}" stroke-width="2.2"/><path d="M-6 -13Q0 -17 6 -13" fill="none" stroke="${K}" stroke-width="2"/><path d="M-9 -6H9" stroke="${PAL.paper}" stroke-width="1.6" opacity=".8"/></g>` : '';
   const lantern = look.lantern && name !== 'wave' && name !== 'glad' ? `<g transform="translate(${r1(aR.wx + 1)} ${r1(aR.wy + 4)})"><path d="M0 -3V3" stroke="${K}" stroke-width="2"/><ellipse cy="14" rx="9.5" ry="12" fill="${PAL.lantern}" stroke="${K}" stroke-width="2.4"/><path d="M-8.5 9q8.5 4 17 0M-8.5 19q8.5 4 17 0" stroke="${PAL.ver}" stroke-width="2" fill="none"/><path d="M-4 2h8" stroke="${K}" stroke-width="3"/></g>` : '';
+  const flute = look.flute && name !== 'wave' ? `<g transform="translate(${r1(aR.wx)} ${r1(aR.wy + 3)}) rotate(-62)"><path d="M-4 0H30" stroke="${K}" stroke-width="6.6" stroke-linecap="round"/><path d="M-4 0H30" stroke="${PAL.bamboo}" stroke-width="3.4" stroke-linecap="round"/><path d="M10 0h1M16 0h1M22 0h1" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/></g>` : '';
   const bucket = look.bucket && name !== 'wave' ? `<g transform="translate(${r1(aL.wx)} ${r1(aL.wy + 10)})"><path d="M-9 -12Q0 -26 9 -12" fill="none" stroke="${K}" stroke-width="2"/><path d="M-10 -12H10L8 4Q0 7 -8 4Z" fill="${PAL.cedar}" stroke="${K}" stroke-width="2.4"/><path d="M-9 -5H9M-8.5 0H8.5" stroke="${PAL.cedarShade}" stroke-width="1.4"/></g>` : '';
   const poleOld = look.pole ? `<g transform="translate(-30 -134) rotate(-10 30 60)"><path d="M0 0L${(name === 'walk') ? 68 : 62} 4" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M0 0L${(name === 'walk') ? 68 : 62} 4" stroke="${PAL.bamboo}" stroke-width="3" stroke-linecap="round"/><path d="M10 2V28M52 3V30" stroke="${K}" stroke-width="1.6"/><path d="M2 28H18L16 40H4ZM44 30H60L58 42H46Z" fill="${PAL.cedar}" stroke="${K}" stroke-width="2"/></g>` : '';
   let hat = '';
@@ -140,7 +141,7 @@ export function person(id, pose = {}) {
   push(body); if (apron) push(apron); push(obi);
   const hp = hairSet.parts; const rot = `rotate(${r1(headRot)} 0 -80)`;
   const torso = `<g transform="translate(${reg.x} ${reg.y})">${fills.join('')}${neck.f}<g transform="${rot}">${headFace.f}${hp.map((p) => p.f).join('')}</g></g>`
-    + `${lines.join('')}${neck.l}${coat}${collar}${tasuki}${aR.art}${aL.art}${look.cuff ? aR.cuff + aL.cuff : ''}${knot}${note}${aL.hd}${aR.hd}${pot}${bucket}${mallet}${lantern}`
+    + `${lines.join('')}${neck.l}${coat}${collar}${tasuki}${aR.art}${aL.art}${look.cuff ? aR.cuff + aL.cuff : ''}${knot}${note}${aL.hd}${aR.hd}${pot}${flute}${bucket}${mallet}${lantern}`
     + `<g transform="${rot}">${headFace.l}${hp.map((p) => p.l).join('')}${hairSet.sheen}${hairSet.extra || ''}${face}${band}${cloth}${ribbon}${hat}</g>`;
   const tf = bow ? `rotate(${lean} 0 -30)` : sit ? 'translate(0 14)' : '';
   const legs = sit ? `<g transform="translate(${reg.x} ${reg.y})"><path d="M-31 2Q-36 -9 -21 -17H21Q36 -9 31 2Z" fill="url(#pt-${id})"/></g><path d="M-31 2Q-36 -9 -21 -17H21Q36 -9 31 2Z" fill="none" stroke="${K}" stroke-width="${OUT}" stroke-linejoin="round"/><path d="M-20 -8Q0 -3 20 -8" fill="none" stroke="${K}" stroke-width="1.4" opacity=".5"/><path d="M-12 2H-4M6 2H14" stroke="${PAL.paper}" stroke-width="5" stroke-linecap="round"/>` : `<g transform="translate(${reg.x} ${reg.y})">${legsF.join('')}</g>${legsL.join('')}${sandal(-9, -swing)}${sandal(9, swing)}`;

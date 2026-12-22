@@ -4,7 +4,7 @@ import { PAL } from '../art/palette.js';
 import { icon } from '../art/icons.js';
 import { VOICE_CREDIT } from '../../../sound.js';
 import { GROWNUPS, UI } from '../story.js';
-import { h, screenEl } from './ui.js';
+import { h, screenEl, liveRegion } from './ui.js';
 
 const dim = (cls) => { const el = screenEl(`overlay ${cls}`); el.style.cssText += ';background:rgba(11,20,48,.62);z-index:40'; return el; };
 
@@ -38,6 +38,7 @@ export function mountConfirm(G, { onYes, onNo }) {
   const row = h('div', 'seal-row', el); row.style.cssText = `position:absolute;left:0;right:0;top:${portrait ? '52%' : '62%'};gap:44px`;
   const no = seal({ name: 'keep-story', label: UI.newNo, icon: 'scroll', tone: 'cel', size: 84, onPress: () => { G.speak?.(''); onNo(); } });
   const yes = seal({ name: 'confirm-new', label: UI.newYes, icon: 'undo', tone: 'cel', size: 84, onPress: () => onYes() });
+  const lr = liveRegion(el); lr.textContent = UI.newAsk;
   row.append(no, yes); G.speak(UI.newAsk, 'narrator'); setTimeout(() => no.focus?.(), 50);
   return { el, name: 'confirm', destroy() { el.remove(); }, update() {} };
 }
