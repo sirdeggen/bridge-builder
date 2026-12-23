@@ -5,6 +5,22 @@ import { withMix } from '../../sound.js';
 const D5 = 587.33; const E5 = 659.25; const G5 = 783.99; const A5 = 880; const B5 = 987.77; const D4 = 293.66; const A3 = 220;
 export const YO = [D4, 329.63, 392, 440, 493.88, D5, E5, G5, A5, B5];
 
+// A lowpass inside a feedback loop must have no resonance. The default Q (1 dB) lifts some notes by 1.25,
+// so the loop gain passes 1 and the sound grows into a scream. At this Q the filter never lifts anything.
+export const LOOP_Q = -3.02;
+export const PLUCK_FEEDBACK = 0.94;
+/** One plucked string: a short burst in a damped delay loop. The loop is cut after the note. */
+export function pluckInto(ctx, dest, t, freq, gain) {
+  const len = Math.max(2, Math.round(ctx.sampleRate / freq));
+  const burst = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.005), ctx.sampleRate); const d = burst.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = burst; const del = ctx.createDelay(1); del.delayTime.value = len / ctx.sampleRate;
+  const fb = ctx.createGain(); fb.gain.setValueAtTime(PLUCK_FEEDBACK, t); fb.gain.setValueAtTime(0, t + 1.4);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000; lp.Q.value = LOOP_Q; const out = ctx.createGain();
+  out.gain.setValueAtTime(gain, t); out.gain.exponentialRampToValueAtTime(0.0001, t + 1.35); out.gain.linearRampToValueAtTime(0, t + 1.4);
+  src.connect(del); del.connect(lp); lp.connect(fb); fb.connect(del); lp.connect(out); out.connect(dest); src.start(t); src.stop(t + 0.01);
+  return () => { for (const n of [del, lp, fb, out]) { try { n.disconnect(); } catch { /* done */ } } };
+}
+
 export function createSound(audio, settings) {
   let lastClack = 0; let bed = null; let phraseTimer = null; const creaks = new Map(); let humNode = null;
   const on = () => settings.sound !== false;
@@ -16,15 +32,7 @@ export function createSound(audio, settings) {
     const src = ctx.createBufferSource(); src.buffer = buf; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = ctx.createGain(); g.gain.value = gain;
     src.connect(f); f.connect(g); g.connect(dest); src.start(t);
   };
-  const pluck = (freq, delay = 0, gain = 0.03) => mix((ctx, dest, now) => {
-    const t = now + delay; const len = Math.max(2, Math.round(ctx.sampleRate / freq));
-    const burst = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.005), ctx.sampleRate); const d = burst.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const src = ctx.createBufferSource(); src.buffer = burst; const del = ctx.createDelay(1); del.delayTime.value = len / ctx.sampleRate;
-    const fb = ctx.createGain(); fb.gain.value = 0.94; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000; const out = ctx.createGain();
-    out.gain.setValueAtTime(gain, t); out.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-    src.connect(del); del.connect(lp); lp.connect(fb); fb.connect(del); lp.connect(out); out.connect(dest); src.start(t); src.stop(t + 0.01);
-    setTimeout(() => { try { del.disconnect(); fb.disconnect(); } catch { /* done */ } }, 1800);
-  });
+  const pluck = (freq, delay = 0, gain = 0.03) => mix((ctx, dest, now) => { const end = pluckInto(ctx, dest, now + delay, freq, gain); setTimeout(end, 1800 + delay * 1000); });
   const breath = (freq, dur = 2.4) => mix((ctx, dest, t) => {
     const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = freq; const lfo = ctx.createOscillator(); lfo.frequency.value = 5; const lg = ctx.createGain(); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(4, t + 0.5 + 0.5); lfo.connect(lg); lg.connect(o.frequency);
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.012, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
